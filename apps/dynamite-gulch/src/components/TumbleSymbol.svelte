@@ -32,11 +32,13 @@
 		getSymbolInfo({ rawSymbol: props.tumbleSymbol.rawSymbol, state: 'pending' }).type === 'spine',
 	);
 	/**
-	 * A symbol dropping in from ABOVE the window shows its plain picture until its tile
-	 * is well inside: the tumble board lies over the reel frame, so a rig (a character's
-	 * idle, an armed dynamite) entering in the unmasked layer crossed the top beam with
-	 * its whole tile (Evtim, 2026-11-26). A survivor dropping inside the window keeps
-	 * its loop (an armed dynamite must not go plain for the length of a drop).
+	 * A symbol dropping in from ABOVE the window shows its plain picture, in the masked
+	 * layer (clipped to the reel window), until its tile is well inside: the board lies
+	 * over the reel frame, and unclipped it crossed the top beam with its whole tile
+	 * (Evtim, 2026-11-26). Everything else is in the unmasked layer, like the reel
+	 * board's cells at rest (ReelSymbol `atRest`): pictures, rigs, landings, bursts. A
+	 * survivor dropping inside the window keeps its loop (an armed dynamite must not go
+	 * plain for the length of a drop).
 	 */
 	const entering = $derived(
 		props.tumbleSymbol.symbolY.current !== props.tumbleSymbol.symbolY.target &&
@@ -104,7 +106,7 @@
 	x={getSymbolX(props.reelIndex)}
 	y={props.tumbleSymbol.symbolY.current}
 	zIndex={detonating ? 2 : getSymbolZIndex({ rawSymbol: props.tumbleSymbol.rawSymbol })}
-	animating={symbolInfo.type === 'spine' || popping}
+	animating={!entering}
 >
 	<Container scale={plateScale.current} alpha={plateAlpha.current}>
 		<!-- explode / explodeWild: the bomb rig completes the state itself (it ends empty / on the Wild) -->

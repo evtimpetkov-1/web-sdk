@@ -1,22 +1,35 @@
 <script lang="ts">
-	import { Rectangle, Sprite } from 'pixi-svelte';
+	import { Container, Rectangle, Sprite } from 'pixi-svelte';
+	import { FadeContainer } from 'components-pixi';
 
 	import { getContext } from '../game/context';
-	import { BACKGROUND_ART } from '../game/heistArt';
+	import { sceneCover } from '../game/scene';
+	import SceneLife from './SceneLife.svelte';
+	import { SCENE_ZOOM } from '../game/stateGame.svelte';
 
 	/**
-	 * The vault corridor (background/background.png), cover-fitted to the canvas about
-	 * its centre. One painting for every shape and for free spins too: there is no
-	 * portrait cut and no free-spins scene yet. On an upright phone the cover fit
-	 * keeps only the painting's middle third (the wall behind the reels).
+	 * The scene, cover-fitted to the canvas about its centre: the vault corridor
+	 * (background/background.png) in the base game, the vault itself (fs_bg) in free
+	 * spins. The free-spins painting fades in over the corridor on gameType, which flips
+	 * behind the closed curtains, so the fade is only seen on a reload inside the feature.
+	 * On an upright screen each scene shows its portrait cut (game/scene.ts).
+	 * SceneLife lays the scene's moving light over the painting (lamps, glints, dust, the floor's shimmer).
 	 */
 	const context = getContext();
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
-	const cover = $derived.by(() => {
-		const scale = Math.max(canvas.width / BACKGROUND_ART.width, canvas.height / BACKGROUND_ART.height);
-		return { width: BACKGROUND_ART.width * scale, height: BACKGROUND_ART.height * scale };
-	});
+	const base = $derived(sceneCover('base', canvas));
+	const free = $derived(sceneCover('free', canvas));
+	// no zoom while the intro is up (the board has no layout to lean in on yet)
+	const zoom = $derived(context.stateGameDerived.zoomOn(SCENE_ZOOM.scene));
 </script>
 
 <Rectangle {...canvas} backgroundColor={0x000000} zIndex={-3} />
-<Sprite key="phBg" anchor={0.5} x={canvas.width / 2} y={canvas.height / 2} {...cover} zIndex={-2} />
+<!-- the scene takes a part of the camera's lean-in (sceneZoom), about the same point as the board -->
+<Container zIndex={-2} x={zoom.focus.x * (1 - zoom.scale)} y={zoom.focus.y * (1 - zoom.scale)} scale={zoom.scale}>
+	<Sprite key={base.key} anchor={0.5} x={canvas.width / 2} y={canvas.height / 2} width={base.width} height={base.height} />
+	<FadeContainer show={context.stateGame.gameType === 'freegame'}>
+		<Sprite key={free.key} anchor={0.5} x={canvas.width / 2} y={canvas.height / 2} width={free.width} height={free.height} />
+	</FadeContainer>
+	<!-- the scene's light and dust, over whichever painting is up -->
+	<SceneLife />
+</Container>

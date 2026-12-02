@@ -1,8 +1,8 @@
 // MADE UP BY THE FRONT END (2026-11-24), NOT MATH. There is no math for 3 Pots Heist
 // yet: these rounds only let the game be seen playing (tools/stake-review/play.mjs
 // --books, the stories). The shape is the math SDK's standard ways book; the boards,
-// wins and amounts are invented and follow no paytable. Coin values use the SDK's
-// `multiplier` attribute, which is an assumption. Replace with real books when they exist.
+// wins and amounts are invented and follow no paytable. Coin values use `prize` in book
+// units (100 = 1x bet), as the real server sends them. Replace with real books when they exist.
 // Each reel = [top padding, rows 1-4, bottom padding]; positions index that padded reel.
 // The array below must stay a plain literal: the review tools evaluate it as it stands.
 export default [
@@ -14,12 +14,12 @@ export default [
 				index: 0,
 				type: 'reveal',
 				board: [
-					[{ name: 'L2' }, { name: 'H3' }, { name: 'L4' }, { name: 'L1' }, { name: 'H5' }, { name: 'L3' }],
-					[{ name: 'H1' }, { name: 'L2' }, { name: 'C', multiplier: 2 }, { name: 'H4' }, { name: 'L5' }, { name: 'L1' }],
-					[{ name: 'L4' }, { name: 'P1' }, { name: 'L3' }, { name: 'H2' }, { name: 'L2' }, { name: 'H5' }],
-					[{ name: 'L5' }, { name: 'L1' }, { name: 'H1' }, { name: 'C', multiplier: 10 }, { name: 'L4' }, { name: 'H2' }],
-					[{ name: 'H3' }, { name: 'L5' }, { name: 'W' }, { name: 'L3' }, { name: 'H4' }, { name: 'L2' }],
-					[{ name: 'L1' }, { name: 'H2' }, { name: 'L2' }, { name: 'P3' }, { name: 'L5' }, { name: 'H1' }],
+					[{ name: 'K' }, { name: 'H3' }, { name: 'J' }, { name: 'A' }, { name: 'H5' }, { name: 'Q' }],
+					[{ name: 'H1' }, { name: 'K' }, { name: 'C', prize: 200 }, { name: 'H4' }, { name: 'T' }, { name: 'A' }],
+					[{ name: 'J' }, { name: 'P1' }, { name: 'Q' }, { name: 'H2' }, { name: 'K' }, { name: 'H5' }],
+					[{ name: 'T' }, { name: 'A' }, { name: 'H1' }, { name: 'C', prize: 1000 }, { name: 'J' }, { name: 'H2' }],
+					[{ name: 'H3' }, { name: 'T' }, { name: 'W' }, { name: 'Q' }, { name: 'H4' }, { name: 'K' }],
+					[{ name: 'A' }, { name: 'H2' }, { name: 'K' }, { name: 'P3' }, { name: 'T' }, { name: 'H1' }],
 				],
 				paddingPositions: [3, 11, 20, 7, 31, 14],
 				gameType: 'basegame',
@@ -37,12 +37,12 @@ export default [
 				index: 0,
 				type: 'reveal',
 				board: [
-					[{ name: 'L3' }, { name: 'H1' }, { name: 'L1' }, { name: 'H1' }, { name: 'L4' }, { name: 'L2' }],
-					[{ name: 'L5' }, { name: 'L1' }, { name: 'H1' }, { name: 'C', multiplier: 5 }, { name: 'L2' }, { name: 'H3' }],
-					[{ name: 'H4' }, { name: 'W' }, { name: 'L3' }, { name: 'L1' }, { name: 'P1' }, { name: 'L5' }],
-					[{ name: 'L2' }, { name: 'H2' }, { name: 'L1' }, { name: 'L4' }, { name: 'H5' }, { name: 'L3' }],
-					[{ name: 'H2' }, { name: 'L5' }, { name: 'H3' }, { name: 'P2' }, { name: 'L2' }, { name: 'L4' }],
-					[{ name: 'L1' }, { name: 'H4' }, { name: 'L3' }, { name: 'L5' }, { name: 'C', multiplier: 2 }, { name: 'H2' }],
+					[{ name: 'Q' }, { name: 'H1' }, { name: 'A' }, { name: 'H1' }, { name: 'J' }, { name: 'K' }],
+					[{ name: 'T' }, { name: 'A' }, { name: 'H1' }, { name: 'C', prize: 500 }, { name: 'K' }, { name: 'H3' }],
+					[{ name: 'H4' }, { name: 'W' }, { name: 'Q' }, { name: 'A' }, { name: 'P1' }, { name: 'T' }],
+					[{ name: 'K' }, { name: 'H2' }, { name: 'A' }, { name: 'J' }, { name: 'H5' }, { name: 'Q' }],
+					[{ name: 'H2' }, { name: 'T' }, { name: 'H3' }, { name: 'P2' }, { name: 'K' }, { name: 'J' }],
+					[{ name: 'A' }, { name: 'H4' }, { name: 'Q' }, { name: 'T' }, { name: 'C', prize: 200 }, { name: 'H2' }],
 				],
 				paddingPositions: [9, 2, 27, 18, 5, 33],
 				gameType: 'basegame',
@@ -66,7 +66,7 @@ export default [
 						meta: { ways: 2, globalMult: 1, winWithoutMult: 200, symbolMult: 0 },
 					},
 					{
-						symbol: 'L1',
+						symbol: 'A',
 						kind: 4,
 						win: 120,
 						positions: [
@@ -93,12 +93,12 @@ export default [
 				index: 0,
 				type: 'reveal',
 				board: [
-					[{ name: 'L1' }, { name: 'H2' }, { name: 'H5' }, { name: 'H3' }, { name: 'H4' }, { name: 'L5' }],
-					[{ name: 'H1' }, { name: 'H3' }, { name: 'H2' }, { name: 'H5' }, { name: 'L2' }, { name: 'L4' }],
-					[{ name: 'L3' }, { name: 'H5' }, { name: 'W' }, { name: 'H4' }, { name: 'H3' }, { name: 'L1' }],
-					[{ name: 'L4' }, { name: 'L1' }, { name: 'H2' }, { name: 'H5' }, { name: 'H3' }, { name: 'H1' }],
-					[{ name: 'H4' }, { name: 'H3' }, { name: 'L3' }, { name: 'H2' }, { name: 'H5' }, { name: 'L2' }],
-					[{ name: 'L5' }, { name: 'H5' }, { name: 'L4' }, { name: 'H1' }, { name: 'H2' }, { name: 'L3' }],
+					[{ name: 'A' }, { name: 'H2' }, { name: 'H5' }, { name: 'H3' }, { name: 'H4' }, { name: 'T' }],
+					[{ name: 'H1' }, { name: 'H3' }, { name: 'H2' }, { name: 'H5' }, { name: 'K' }, { name: 'J' }],
+					[{ name: 'Q' }, { name: 'H5' }, { name: 'W' }, { name: 'H4' }, { name: 'H3' }, { name: 'A' }],
+					[{ name: 'J' }, { name: 'A' }, { name: 'H2' }, { name: 'H5' }, { name: 'H3' }, { name: 'H1' }],
+					[{ name: 'H4' }, { name: 'H3' }, { name: 'Q' }, { name: 'H2' }, { name: 'H5' }, { name: 'K' }],
+					[{ name: 'T' }, { name: 'H5' }, { name: 'J' }, { name: 'H1' }, { name: 'H2' }, { name: 'Q' }],
 				],
 				paddingPositions: [22, 30, 4, 12, 16, 8],
 				gameType: 'basegame',

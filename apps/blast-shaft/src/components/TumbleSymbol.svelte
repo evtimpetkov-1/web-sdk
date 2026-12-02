@@ -116,7 +116,7 @@
 	{#if blasted && burstStarted}
 		<!-- a bomb's neighbour: its pieces are blown out from under the fire hit -->
 		{#if SHATTER}
-			<SymbolShatter rawSymbol={props.tumbleSymbol.rawSymbol} />
+			<SymbolShatter rawSymbol={props.tumbleSymbol.rawSymbol} quick />
 		{/if}
 		<BlastBurst oncomplete={props.tumbleSymbol.oncomplete} />
 	{/if}

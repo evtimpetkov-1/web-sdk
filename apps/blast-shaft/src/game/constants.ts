@@ -45,6 +45,10 @@ export const SYMBOL_GAP = 1;
 // the Scatter is a tile like the rest and fills exactly its cell (Chaos Lab's bonus
 // disc was drawn 1.15x and spilled over the neighbours)
 export const BONUS_SCALE = 1;
+// a winning symbol shakes, swells and cracks for this long before it explodes (Chaos Lab
+// 2's build-up, 2026-11-26; the rig's FUSE in art-review/blast-shaft/build_shatter.py:
+// keep the two equal). The break's burst sound waits for it.
+export const SHATTER_FUSE_MS = 280;
 // vertical headroom the board mask allows beyond the reel window, so an oversized
 // bonus on the top/bottom row is hidden by the pipe frame, not cut flat by the mask
 export const SYMBOL_OVERFLOW = SYMBOL_SIZE * 0.1;

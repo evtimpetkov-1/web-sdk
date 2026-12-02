@@ -26,7 +26,8 @@
 			x={context.stateGameDerived.boardLayout().x}
 			y={context.stateGameDerived.boardLayout().y}
 		>
-			<ParticleEmitter {config} key="msWinParticles" emit={props.emit} />
+			<!-- heist loot (art-review/3-pots-heist/bigwin/build_bigwin.py particles()) -->
+			<ParticleEmitter {config} key="phWinParticles" emit={props.emit} />
 		</Container>
 	</MainContainer>
 {/if}

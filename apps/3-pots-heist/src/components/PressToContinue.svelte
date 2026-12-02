@@ -24,7 +24,7 @@
 	 * breathing slowly (a fade, never a bounce). Replaces the template's sheet of
 	 * per-language images. Taps anywhere and Space both count.
 	 */
-	const FONT_SIZE = 46;
+	const FONT_SIZE = 38;
 	const MAX_WIDTH = 760;
 	const BOTTOM_MARGIN = 28;
 	const BREATH_MS = 900;

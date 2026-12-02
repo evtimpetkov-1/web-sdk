@@ -68,10 +68,15 @@
 </script>
 
 <!--
-	The wrapper never unmounts, so the board keeps its slot UNDER the pipe frame.
-	pixi-svelte appends a (re)mounted child at the end of its parent: without it,
-	the first boardHide/boardShow (every tumble) re-added both layers after
-	BoardFrame and GlobalMultiplier, and the board drew over them.
+	Mounted by Game.svelte inside BoardFrame, between the frame's timber and its life.
+	Two layers: the masked one clips to the reel window and holds what is in motion (a
+	symbol falling out, falling in or landing: it must not cross the frame); the
+	unmasked one holds everything at rest, every animation and the win FX, which may
+	stand in front of the frame (a hat over the top beam, the Scatter's coins over the
+	posts). ReelSymbol picks the layer per cell (`animating`).
+	The wrapper never unmounts, so the board keeps its slot. pixi-svelte appends a
+	(re)mounted child at the end of its parent: without it, the first
+	boardHide/boardShow (every tumble) re-added both layers after FrameLife.
 -->
 <Container>
 	{#if show}

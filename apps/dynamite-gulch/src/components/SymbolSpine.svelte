@@ -12,6 +12,7 @@
 		y?: number;
 		listener: SpineTrackProps['listener'];
 		loop?: boolean;
+		startAt?: () => number;
 	};
 
 	const props: Props = $props();
@@ -31,4 +32,5 @@
 	symbolInfo={props.symbolInfo}
 	listener={props.listener}
 	loop={props.loop}
+	startAt={props.startAt}
 />

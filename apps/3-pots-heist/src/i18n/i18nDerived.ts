@@ -32,6 +32,36 @@ export const i18nDerived = {
 	 * (freeSpins / win / bet / confirm, spread in above), already translated
 	 * there; the SDK's catalogs merge last, so the game never redefines them.
 	 */
+	/**
+	 * 3 Pot Heist's intro screen and free spins popup (English only for now: the other
+	 * languages show these until they are translated, the keys are not in their files).
+	 * The pot features' names are Evtim's (intro design and popup preview).
+	 */
+	introBaseGame: () => t('BASE GAME'),
+	introCoins: () => t('COINS'),
+	introCoinsText: () => t('LAND WITH VALUES'),
+	introCollectText: () => t('AWARDS THE SUM OF COINS'),
+	// __0__ = 1, 2, 3
+	introPot: () => t('POT __0__'),
+	introPotExpand: () => t('+2 ROWS'),
+	// his lettering art's words (PotRow draws the art in English, these in the other languages)
+	introPotCollector: () => t('MOVING COLLECT (WILD)'),
+	introPotMultiplier: () => t('MULTIPLIER REEL'),
+	// the shop's offers and the mode names (2026-12-01; the names are placeholders awaiting Evtim's)
+	offerPotBoost: () => t('POT BOOST'),
+	offerSuperPotBoost: () => t('SUPER POT BOOST'),
+	offerSinglePot: () => t('SINGLE POT FREE SPINS'),
+	offerDoublePot: () => t('DOUBLE POT FREE SPINS'),
+	offerTriplePot: () => t('TRIPLE POT FREE SPINS'),
+	// __0__ = the number of free spins
+	offerSinglePotText: () => t('__0__ Free Spins with one Pot feature, drawn at random.'),
+	offerDoublePotText: () => t('__0__ Free Spins with two Pot features, drawn at random.'),
+	offerTriplePotText: () => t('__0__ Free Spins with all three Pot features.'),
+	popupWith: () => t('WITH'),
+	wild: () => t('WILD'),
+	featureExpand: () => t('EXPAND'),
+	featureCollector: () => t('ROAMING COLLECT'),
+	featureMultiplier: () => t('MULTIPLIER REEL'),
 	// the art's words, for the languages without the art (showsBakedArt)
 	congratulations: () => t('CONGRATULATIONS!'),
 	youWon: () => t('YOU WON'),

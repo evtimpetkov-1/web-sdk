@@ -15,6 +15,8 @@
 		rawSymbol: RawSymbol;
 		oncomplete?: () => void;
 		loop?: boolean;
+		/** a rig's one-shot enters this many seconds in (TrackStart): a landing carried over between board layers */
+		startAt?: () => number;
 	};
 
 	const props: Props = $props();
@@ -48,6 +50,7 @@
 	})}
 	<SymbolSpine
 		loop={props.loop}
+		startAt={props.startAt}
 		{symbolInfo}
 		{symbolBackgroundInfo}
 		x={props.x}

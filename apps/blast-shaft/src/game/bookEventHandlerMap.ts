@@ -10,6 +10,7 @@ import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
 import {
 	BOARD_DIMENSIONS,
 	SCATTERS_TO_TRIGGER,
+	SHATTER_FUSE_MS,
 	TURBO_FS_MIN_BOARD_MS,
 } from './constants';
 import {
@@ -451,15 +452,20 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'boardHide' });
 		eventEmitter.broadcast({ type: 'tumbleBoardShow' });
 		eventEmitter.broadcast({ type: 'tumbleBoardInit', addingBoard: bookEvent.newSymbols });
-		// the winners' build ends here: at normal speed it is just running out, under turbo or a
-		// stop press the break comes early and the burst takes over from it
-		eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_win_build' });
 		// a bomb tumble bangs on the rig's `detonate` event instead (Symbol.svelte). The
 		// break-up's burst (round 6, 2026-11-26: a lighter, brighter cut of the cloners' gold
 		// eruption) rings longer than a turbo cascade, and a sound still playing is skipped
-		// without forcePlay
-		if (!stateGame.bombPending) {
-			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_shatter', forcePlay: true });
+		// without forcePlay. The winners shake, swell and crack first (SHATTER_FUSE_MS, Chaos
+		// Lab 2's build-up): the burst waits for the moment they explode, and the winners'
+		// build (stretched to run through the fuse) ends there; under turbo or a stop press
+		// the break comes early and the burst takes over from it
+		if (stateGame.bombPending) {
+			eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_win_build' });
+		} else {
+			void waitForTimeout(SHATTER_FUSE_MS / stateBetDerived.timeScale()).then(() => {
+				eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_win_build' });
+				eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_shatter', forcePlay: true });
+			});
 		}
 		await eventEmitter.broadcastAsync({
 			type: 'tumbleBoardExplode',

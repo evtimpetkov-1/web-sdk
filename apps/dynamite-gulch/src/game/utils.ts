@@ -164,11 +164,14 @@ export const getSymbolInfo = ({
 	return SYMBOL_INFO_MAP[symbolKey][state];
 };
 
-// symbols drawn larger than their cell sort above their neighbours: the Scatter's sack,
-// and the dynamite, whose armed loop thumps its tile and throws its sunburst, sparks
-// and smoke past the cell's edges (2026-11-26)
+// Symbols drawn larger than their cell (the Scatter's sack and coins, the armed
+// dynamite's sunburst and sparks) sort above the cells BESIDE and ABOVE them, never
+// above the row below: a lower row always draws over an upper one, so a hat under a
+// Scatter is not covered by its coins (Evtim, 2026-11-27). The step is therefore
+// smaller than SymbolWrap's row step (0.001) and larger than its whole column range
+// (5 x 0.00005).
 export const getSymbolZIndex = ({ rawSymbol }: { rawSymbol: RawSymbol }) =>
-	rawSymbol.name === 'S' || rawSymbol.name === 'B' ? 1 : 0;
+	rawSymbol.name === 'S' || rawSymbol.name === 'B' ? 0.0005 : 0;
 
 export const getSymbolBackgroundInfo = ({
 	rawSymbol,

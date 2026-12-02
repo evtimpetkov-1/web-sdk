@@ -3,6 +3,7 @@
 	import { stateBetDerived } from 'state-shared';
 
 	import BombHeartbeatLock from './BombHeartbeatLock.svelte';
+	import TrackStart from './TrackStart.svelte';
 	import { getSymbolInfo } from '../game/utils';
 	import { BOMB_HEARTBEAT, SYMBOL_SIZE } from '../game/constants';
 
@@ -12,6 +13,7 @@
 		y?: number;
 		listener: SpineTrackProps['listener'];
 		loop?: boolean;
+		startAt?: () => number;
 	};
 
 	const props: Props = $props();
@@ -39,5 +41,8 @@
 	/>
 	{#if heartbeat}
 		<BombHeartbeatLock />
+	{/if}
+	{#if props.startAt}
+		<TrackStart animation={props.symbolInfo.animationName} seconds={props.startAt} />
 	{/if}
 </SpineProvider>

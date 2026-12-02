@@ -30,7 +30,6 @@
 	import LoadingScreen from './LoadingScreen.svelte';
 	import BoardFrame from './BoardFrame.svelte';
 	import Board from './Board.svelte';
-	import BoardOver from './BoardOver.svelte';
 	import CashRespinBoard from './CashRespinBoard.svelte';
 	import CashRespinFx from './CashRespinFx.svelte';
 	import BoardBacking from './BoardBacking.svelte';
@@ -189,18 +188,25 @@
 				<BoardBacking />
 				<!-- scatter anticipation: under every symbol layer, so only empty cells show it -->
 				<AnticipationField />
-				<Board />
 				<!-- Chaos Lab 2's Cash Respins grid: where the reels are, under the pipes -->
 				<CashRespinBoard />
-				<!-- winning symbols stand in front of the frame's timber (BoardOver) -->
+				<!-- The reel board and the tumble board share ONE slot: over the frame's
+				     timber, under the frame's own life (lanterns, dust, light) and the
+				     plate. They take turns through a round (the tumble board shows between
+				     cascades); while the first sat under the frame and the second over it,
+				     the frame's dark inner rim covered the edge tiles at rest and vanished
+				     the moment the cascade began (Evtim, 2026-11-27: "some jumping around
+				     the reels frame"), and nothing at rest could stand in front of the
+				     frame. What must NOT cross the frame (a symbol still falling in) is
+				     clipped to the reel window by the boards' masked layer. -->
 				<BoardFrame>
-					<BoardOver />
+					<Board />
+					<TumbleBoard />
 				</BoardFrame>
 				<GlobalMultiplier />
 			</MainContainer>
 
 			<MainContainer>
-				<TumbleBoard />
 				<!-- Cash Respins' blasts, casts and thrown values: over the pipes, like the tumble's -->
 				<CashRespinFx />
 				<ClusterWinAmounts />

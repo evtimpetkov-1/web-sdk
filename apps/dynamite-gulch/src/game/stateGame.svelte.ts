@@ -278,7 +278,29 @@ const WIDE_MAX_FRAME = 0.53; // the frame's share of the visible width, at most 
  * DESK_SIDE = false = the plate and counters above the frame, as on landscape.
  */
 const DESK_SIDE = true;
-const sideLayout = () => WIDE_GROW && DESK_SIDE && stateLayoutDerived.layoutType() === 'desktop';
+/**
+ * Phone landscape and Stake's popouts (Popout S 400x225, Popout L 800x450: their short side is
+ * under 480 px, so the SDK classes them as `landscape`, not `desktop`). Evtim, 2026-11-27: "in
+ * popup s and popup L I see the multiplier plate on top of the reels board and not on the
+ * side". The side layout was desktop's alone, because on this layout the right of the frame is
+ * the generic bar's button column. So here there is ONE column, left of the frame: the logo,
+ * the plate under it, WIN / TOTAL WIN under the plate and RESPINS LEFT under that. Nothing
+ * stands above the frame, and the board takes that room (its bottom beam stays behind the
+ * bar's strip, as before).
+ * LAND_SIDE = false = the plate and counters above the frame again.
+ */
+const LAND_SIDE = true;
+const sideLayout = () => {
+	const layout = stateLayoutDerived.layoutType();
+	return WIDE_GROW && ((DESK_SIDE && layout === 'desktop') || (LAND_SIDE && layout === 'landscape'));
+};
+/** the side layout's one-column form (landscape): everything left of the frame */
+const sideIsLeft = () => stateLayoutDerived.layoutType() === 'landscape';
+// GameLogo's box on these layouts, board-local: its bottom edge under the board's top
+// (the logo is 0.34 of the board's height and centred 0.18 of its own height under the top)
+const LOGO_BOTTOM = BOARD_SIZES.height * 0.34 * (0.18 + 0.5);
+const LEFT_PLATE_GAP = SYMBOL_SIZE * 0.14; // the logo's bottom to the plate
+const LEFT_COUNTER_STEP = SYMBOL_SIZE * 0.92; // one counter (label + value) to the next
 // frame.webp: the side post's width (right of the window; the left is 69)
 const FRAME_SIDE = ((FRAME_ART.width - FRAME_ART.window.x - FRAME_ART.window.width) * BOARD_SIZES.width) / FRAME_ART.window.width;
 const SIDE_GAP = 24; // the frame's outer edge to the plate
@@ -288,10 +310,21 @@ const FRAME_OPAQUE_BOTTOM = 846; // frame.webp: the bottom beam's last row (the 
 const sideColumns = () => {
 	const plate = plateSize();
 	const reach = FRAME_SIDE + SIDE_GAP + plate.width / 2;
+	if (sideIsLeft()) {
+		// one column: `right` (the win counters) is the same column as `left`; `leftY` is
+		// the second counter's line (RESPINS LEFT), under the win's
+		const plateY = LOGO_BOTTOM + LEFT_PLATE_GAP + plate.height / 2;
+		const y = plateY + plate.height / 2 + SIDE_COUNTER_GAP + SIDE_LABEL;
+		return { left: -reach, right: -reach, y, leftY: y + LEFT_COUNTER_STEP, plateX: -reach, plateY, room: plate.width };
+	}
+	const y = plate.height + SIDE_COUNTER_GAP + SIDE_LABEL;
 	return {
 		left: -reach,
 		right: BOARD_SIZES.width + reach,
-		y: plate.height + SIDE_COUNTER_GAP + SIDE_LABEL,
+		y,
+		leftY: y,
+		plateX: BOARD_SIZES.width + reach,
+		plateY: plate.height / 2,
 		room: plate.width,
 	};
 };
@@ -307,11 +340,12 @@ const wideStage = (layout: 'desktop' | 'landscape') => {
 			main.scale;
 	const side = layout === 'desktop' && sideLayout();
 	// at scale 1, above the reel window: the frame's top beam, and the plate over it unless it
-	// is in the side column; below it (side layout only): the frame's bottom beam, which then
-	// stays in view above the bar instead of going behind it
+	// is in a side column (desktop's right one, landscape's left one); below it (desktop's side
+	// layout only): the frame's bottom beam, which then stays in view above the bar instead of
+	// going behind it
 	const above =
 		FRAME_ART.window.y * FRAME_UNIT_Y +
-		(side ? 0 : plateSize().height * (1 - MULT_PLATE_OVERLAP));
+		(sideLayout() ? 0 : plateSize().height * (1 - MULT_PLATE_OVERLAP));
 	const below = side
 		? (FRAME_OPAQUE_BOTTOM - FRAME_ART.window.y - FRAME_ART.window.height) * FRAME_UNIT_Y
 		: 0;
@@ -360,10 +394,14 @@ const frameLayout = () => {
 
 // the plate is centred over the reels on every layout (in portrait it used to
 // slide left of the mascot; she left the game on 2026-11-13), except desktop's side
-// layout: right of the frame, its top level with the reels' top
+// layout: right of the frame, its top level with the reels' top (landscape and the
+// popouts: left of the frame, under the logo)
 const multiplierPlateLayout = () => {
 	const { width, height } = plateSize();
-	if (sideLayout()) return { x: sideColumns().right, y: height / 2, width, height };
+	if (sideLayout()) {
+		const side = sideColumns();
+		return { x: side.plateX, y: side.plateY, width, height };
+	}
 	// frame sprite top edge in board-local coords
 	const frameTop = -FRAME_ART.window.y * FRAME_UNIT_Y;
 	return {

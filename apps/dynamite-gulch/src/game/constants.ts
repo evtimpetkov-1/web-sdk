@@ -69,9 +69,6 @@ export const REST_IDLE: readonly string[] = ['H1', 'H2', 'H3', 'H4'];
 export const PORTRAIT_DECK: 'shade' | 'planks' = 'shade';
 // the wash: colour (the strip's walnut, darker) and how much of the ground it hides
 export const PORTRAIT_SHADE = { color: 0x140d09, alpha: 0.6 };
-// vertical headroom the board mask allows beyond the reel window, so an oversized
-// bonus on the top/bottom row is hidden by the pipe frame, not cut flat by the mask
-export const SYMBOL_OVERFLOW = SYMBOL_SIZE * 0.1;
 
 // reel centre in cells: reels are centred in their column (the sample's 0.53 offset
 // left a gap on the left of reel 1 and pushed reel 6 under the frame)
@@ -179,18 +176,9 @@ export const HIGH_SYMBOLS = ['H1', 'H2', 'H3', 'H4'];
 // Symbols that skip the generic win FX (overload charge): scatters have their own
 // trigger celebration, multipliers are collected by the multiplier board.
 export const WIN_CHARGE_EXCLUDED: string[] = ['S', 'M'];
-// What the board draws IN FRONT of the reel frame (BoardOver.svelte); everything else
-// lies under it, where the top beam covers a top-row hat.
-//   'rigs'    every animated state: the winners, and every idle loop (the four
-//             characters breathe at rest, so their hats, the feather and the cowgirl's
-//             elbow stand over the frame all the time; the Scatter and the armed
-//             dynamite during a round), the cloner's cast / in / out and covers.
-//             Evtim, 2026-11-26: "move the idle animations on top of the reels frame too"
-//   'winners' only a symbol in its win (his first ask that day)
-//   'off'     nothing, as before
-// A landing is never in front: its bounce starts half a row above the cell and would
-// carry the top row's tile over the beam.
-export const OVER_FRAME: 'rigs' | 'winners' | 'off' = 'rigs';
+// (2026-11-27: the OVER_FRAME switch is gone. The whole board is mounted over the reel
+// frame's timber now, Game.svelte / Board.svelte: everything at rest may stand in front
+// of the frame, a symbol in motion is clipped to the reel window.)
 
 export const INITIAL_SYMBOL_STATE: SymbolState = 'static';
 

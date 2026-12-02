@@ -32,3 +32,13 @@
 	font-display: swap;
 	src: url('./black-ops-one.woff2') format('woff2');
 }
+/* Poppins Black Italic (OFL, Indian Type Foundry; licence in poppins.OFL.txt): the
+   lettering face of 3 Pot Heist's intro and popups, the nearest free face to the heavy
+   italic lettering of Evtim's art. Subset to Latin and Latin Extended. */
+@font-face {
+	font-family: 'Poppins';
+	font-style: italic;
+	font-weight: 900;
+	font-display: swap;
+	src: url('./poppins-black-italic.woff2') format('woff2');
+}

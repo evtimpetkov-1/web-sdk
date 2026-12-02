@@ -12,7 +12,7 @@
 	import { getContext } from '../game/context';
 	import FrameLife from './FrameLife.svelte';
 
-	/** drawn over the timber and under the frame's life: the winners' layer (BoardOver) */
+	/** drawn over the timber and under the frame's life: the reel board and the tumble board */
 	const props: { children?: Snippet } = $props();
 	const context = getContext();
 	// the free-spins frame is the same cut with blood on the pipes; cross-faded on gameType

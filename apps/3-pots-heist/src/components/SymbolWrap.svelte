@@ -4,7 +4,8 @@
 	import { Container } from 'pixi-svelte';
 	import { getContextBoard } from 'components-shared';
 
-	import { SYMBOL_SIZE, BOARD_SIZES } from '../game/constants';
+	import { SYMBOL_SIZE } from '../game/constants';
+	import { stateGame } from '../game/stateGame.svelte';
 
 	type Props = {
 		x: number;
@@ -23,7 +24,7 @@
 	// A spinning reel's strip is many cells long: only those in or beside the window
 	// are drawn. The window is the mask plus a cell each way, so nothing pops in or out
 	// inside it.
-	const inFrame = $derived(props.y >= -SYMBOL_SIZE && props.y <= BOARD_SIZES.height + SYMBOL_SIZE);
+	const inFrame = $derived(props.y >= -SYMBOL_SIZE && props.y <= (stateGame.rows + 1) * SYMBOL_SIZE);
 </script>
 
 {#if show && inFrame}

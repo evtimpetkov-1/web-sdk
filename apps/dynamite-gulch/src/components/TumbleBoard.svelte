@@ -227,11 +227,12 @@
 </script>
 
 <!--
-	The wrapper never unmounts, so the tumble board keeps its slot UNDER the
-	cascade win amounts (ClusterWinAmounts, next in Game.svelte's container).
-	pixi-svelte appends a (re)mounted child at the end of its parent: without it,
-	every tumble re-added both layers after the amounts, and the floating amounts
-	slid behind the goo bursts and the dropping symbols (Evtim, 2026-10-26).
+	Mounted by Game.svelte inside BoardFrame, right after the reel board: the same slot
+	and the same two layers (see Board.svelte), so nothing shifts against the frame when
+	the two boards take turns. The wrapper never unmounts, so the tumble board keeps that
+	slot, under the frame's life and the cascade win amounts (ClusterWinAmounts).
+	pixi-svelte appends a (re)mounted child at the end of its parent: without it, every
+	tumble re-added both layers on top (Evtim, 2026-10-26).
 -->
 <Container>
 	{#if show}

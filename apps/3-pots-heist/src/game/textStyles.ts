@@ -43,10 +43,14 @@ const OUTLINE = {
 export const BLACK_OPS_CAP_OFFSET = 0.04;
 
 export const counterText = (fontSize: number): TextStyleOptions => ({
-	...OUTLINE,
-	fontFamily: blackOps(),
-	fill: '#f2b53a',
+	// the game's lettering (Poppins Black Italic): the logo's gold with the art's ink line
+	fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+	fontStyle: 'italic',
+	fontWeight: '900',
+	align: 'center',
+	fill: '#ffc21a',
 	fontSize,
+	stroke: { color: '#1a1008', width: Math.max(2, Math.round(fontSize * 0.2)), join: 'round' },
 });
 
 /**
@@ -54,10 +58,15 @@ export const counterText = (fontSize: number): TextStyleOptions => ({
  * win): the counters' voice.
  */
 export const promptText = (fontSize: number): TextStyleOptions => ({
-	...OUTLINE,
-	fontFamily: blackOps(),
-	fill: '#f2b53a',
+	// the game's lettering (Poppins Black Italic), cream with the art's ink line
+	fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+	fontStyle: 'italic',
+	fontWeight: '900',
+	align: 'center',
+	fill: '#fff0c8',
 	fontSize,
+	stroke: { color: '#1a1008', width: Math.round(fontSize * 0.16), join: 'round' },
+	dropShadow: { color: '#000000', alpha: 0.9, blur: 6, distance: 3, angle: Math.PI / 2 },
 });
 
 /**
@@ -113,3 +122,42 @@ export const coinValueText = (fontSize: number): TextStyleOptions => ({
 	fontSize,
 	stroke: { color: '#231204', width: Math.round(fontSize * 0.2), join: 'round' },
 });
+
+/**
+ * The game's lettering (Lettering.svelte): Poppins Black Italic, self-hosted (Latin and
+ * Latin Extended; other scripts fall back to Inter bold), a flat fill, the art's dark
+ * outline and a short hard shadow down-right, as on Evtim's intro and popup art.
+ */
+const LETTER_INK = '#1a1008';
+export const LETTERING = {
+	/** cream, as YOU WON and the intro's small print */
+	cream: { fill: '#fff0c8', stroke: LETTER_INK },
+	/** the logo's gold-orange, as the pot titles */
+	gold: { fill: '#ffc21a', stroke: LETTER_INK },
+	/** dark ink with no outline, for the yellow swash and the tan plates */
+	ink: { fill: '#22140a', stroke: null },
+	/** the free spins count and the big figures: orange */
+	orange: { fill: '#ff9a14', stroke: LETTER_INK },
+	/** white with the ink line: the free spins outro's total (Evtim, 2026-12-02: "better white - not orange") */
+	white: { fill: '#ffffff', stroke: LETTER_INK },
+} as const;
+export type LetteringLook = keyof typeof LETTERING;
+export const letteringText = (fontSize: number, look: LetteringLook, wordWrapWidth?: number): TextStyleOptions => {
+	const { fill, stroke } = LETTERING[look];
+	return {
+		fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+		fontStyle: 'italic',
+		fontWeight: '900',
+		align: 'center',
+		fill,
+		fontSize,
+		lineHeight: fontSize * 1.02,
+		...(wordWrapWidth ? { wordWrap: true, wordWrapWidth } : {}),
+		...(stroke
+			? {
+					stroke: { color: stroke, width: Math.round(fontSize * 0.16), join: 'round' },
+					dropShadow: { color: stroke, alpha: 1, blur: 0, distance: fontSize * 0.07, angle: Math.PI / 3 },
+				}
+			: {}),
+	};
+};

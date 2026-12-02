@@ -1,0 +1,6 @@
+anticipation_top.webp
+size:256,512
+filter:Linear,Linear
+scale:1
+ghost
+bounds:0,0,254,300

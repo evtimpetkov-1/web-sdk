@@ -1,0 +1,289 @@
+{
+    "round": {
+        "betID": 469298754,
+        "amount": 1000000,
+        "payout": 7400000,
+        "payoutMultiplier": 7.4,
+        "active": true,
+        "mode": "BASE",
+        "state": [
+            {
+                "index": 0,
+                "type": "reveal",
+                "board": [
+                    [
+                        {
+                            "name": "H5"
+                        },
+                        {
+                            "name": "C",
+                            "prize": 100
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "H2"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "H5"
+                        },
+                        {
+                            "name": "H5"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "C",
+                            "prize": 100
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "H4"
+                        },
+                        {
+                            "name": "H4"
+                        },
+                        {
+                            "name": "K"
+                        },
+                        {
+                            "name": "K"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "J"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "A"
+                        },
+                        {
+                            "name": "A"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "X",
+                            "collect": true
+                        },
+                        {
+                            "name": "H2"
+                        },
+                        {
+                            "name": "H2"
+                        },
+                        {
+                            "name": "H2"
+                        }
+                    ]
+                ],
+                "paddingPositions": [
+                    13,
+                    38,
+                    3,
+                    53,
+                    11,
+                    4
+                ],
+                "gameType": "basegame",
+                "anticipation": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            },
+            {
+                "index": 1,
+                "type": "collectCoins",
+                "collectors": [
+                    {
+                        "reel": 5,
+                        "row": 2,
+                        "roaming": false,
+                        "amount": 200
+                    }
+                ],
+                "coins": [
+                    {
+                        "reel": 2,
+                        "row": 3,
+                        "prize": 100
+                    },
+                    {
+                        "reel": 0,
+                        "row": 1,
+                        "prize": 100
+                    }
+                ],
+                "coinSum": 200,
+                "multiplier": 1,
+                "totalWin": 200
+            },
+            {
+                "index": 2,
+                "type": "winInfo",
+                "totalWin": 740,
+                "wins": [
+                    {
+                        "symbol": "Q",
+                        "kind": 4,
+                        "win": 540,
+                        "positions": [
+                            {
+                                "reel": 0,
+                                "row": 2
+                            },
+                            {
+                                "reel": 0,
+                                "row": 3
+                            },
+                            {
+                                "reel": 0,
+                                "row": 4
+                            },
+                            {
+                                "reel": 1,
+                                "row": 1
+                            },
+                            {
+                                "reel": 1,
+                                "row": 2
+                            },
+                            {
+                                "reel": 1,
+                                "row": 3
+                            },
+                            {
+                                "reel": 2,
+                                "row": 1
+                            },
+                            {
+                                "reel": 2,
+                                "row": 2
+                            },
+                            {
+                                "reel": 2,
+                                "row": 4
+                            },
+                            {
+                                "reel": 3,
+                                "row": 1
+                            }
+                        ],
+                        "meta": {
+                            "ways": 27,
+                            "globalMult": 1,
+                            "winWithoutMult": 540
+                        }
+                    },
+                    {
+                        "symbol": "X",
+                        "kind": 2,
+                        "win": 200,
+                        "positions": [
+                            {
+                                "reel": 2,
+                                "row": 3
+                            },
+                            {
+                                "reel": 0,
+                                "row": 1
+                            },
+                            {
+                                "reel": 5,
+                                "row": 2
+                            }
+                        ],
+                        "meta": {
+                            "ways": 0,
+                            "globalMult": 1,
+                            "winWithoutMult": 200,
+                            "collect": true
+                        }
+                    }
+                ]
+            },
+            {
+                "index": 3,
+                "type": "setWin",
+                "amount": 740,
+                "winLevel": 5
+            },
+            {
+                "index": 4,
+                "type": "setTotalWin",
+                "amount": 740
+            },
+            {
+                "index": 5,
+                "type": "finalWin",
+                "amount": 740
+            }
+        ]
+    },
+    "balance": {
+        "amount": 994000000,
+        "currency": "USD"
+    }
+}

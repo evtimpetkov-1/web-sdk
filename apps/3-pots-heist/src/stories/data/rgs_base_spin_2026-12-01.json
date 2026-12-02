@@ -1,0 +1,187 @@
+{
+    "round": {
+        "betID": 469277631,
+        "amount": 1000000,
+        "payout": 0,
+        "payoutMultiplier": 0.0,
+        "active": false,
+        "mode": "BASE",
+        "state": [
+            {
+                "index": 0,
+                "type": "reveal",
+                "board": [
+                    [
+                        {
+                            "name": "H3"
+                        },
+                        {
+                            "name": "H3"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "H2"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "H1"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "H1"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "H4"
+                        },
+                        {
+                            "name": "A"
+                        },
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "T"
+                        },
+                        {
+                            "name": "H3"
+                        },
+                        {
+                            "name": "H3"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "J"
+                        },
+                        {
+                            "name": "J"
+                        },
+                        {
+                            "name": "J"
+                        },
+                        {
+                            "name": "H5"
+                        },
+                        {
+                            "name": "H5"
+                        },
+                        {
+                            "name": "K"
+                        }
+                    ],
+                    [
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "P2",
+                            "pot": true
+                        },
+                        {
+                            "name": "H3"
+                        },
+                        {
+                            "name": "Q"
+                        },
+                        {
+                            "name": "Q"
+                        }
+                    ]
+                ],
+                "paddingPositions": [
+                    2,
+                    74,
+                    8,
+                    41,
+                    50,
+                    79
+                ],
+                "gameType": "basegame",
+                "anticipation": [
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0
+                ]
+            },
+            {
+                "index": 1,
+                "type": "setTotalWin",
+                "amount": 0
+            },
+            {
+                "index": 2,
+                "type": "potTrigger",
+                "pots": [
+                    {
+                        "reel": 5,
+                        "row": 2,
+                        "potType": 2
+                    }
+                ],
+                "potTypes": [
+                    2
+                ],
+                "triggered": false,
+                "features": [],
+                "openPots": []
+            },
+            {
+                "index": 3,
+                "type": "finalWin",
+                "amount": 0
+            }
+        ]
+    },
+    "balance": {
+        "amount": 998000000,
+        "currency": "USD"
+    }
+}

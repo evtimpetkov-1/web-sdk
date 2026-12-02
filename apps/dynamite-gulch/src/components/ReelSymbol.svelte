@@ -1,10 +1,16 @@
+<script lang="ts" module>
+	// when each cell's landing began (performance.now()), shared by the cell's two layer
+	// copies: the one that takes a top-row landing over enters it at the time already played
+	const landStart = new Map<string, number>();
+</script>
+
 <script lang="ts">
 	import Symbol from './Symbol.svelte';
 	import SymbolWrap from './SymbolWrap.svelte';
 	import WinCharge from './WinCharge.svelte';
 	import CloneFx from './CloneFx.svelte';
 	import { getCellKey, getSymbolInfo, getSymbolX, getSymbolZIndex } from '../game/utils';
-	import { BOARD_DIMENSIONS, REST_IDLE, WIN_CHARGE_EXCLUDED, OVER_FRAME } from '../game/constants';
+	import { BOARD_DIMENSIONS, REST_IDLE, WIN_CHARGE_EXCLUDED } from '../game/constants';
 	import { getContext } from '../game/context';
 	import type { ReelSymbol } from '../game/stateGame.svelte';
 	import type { SymbolState } from '../game/types';
@@ -65,10 +71,9 @@
 	/**
 	 * A symbol that is still FALLING shows its plain picture, never a rig. The reel
 	 * sets every new symbol 'static' while it hangs above the window, so a character
-	 * (whose idle also runs at rest) was already idling on its way down; rigs are
-	 * drawn in front of the reel frame (OVER_FRAME), and the whole tile fell in over
-	 * the top beam (Evtim, 2026-11-26). Falling, it is a sprite in the masked layer
-	 * under the frame; it comes forward once it has landed.
+	 * (whose idle also runs at rest) was already idling on its way down, in the layer
+	 * that is not clipped: the whole tile fell in over the top beam (Evtim,
+	 * 2026-11-26). Falling, it is a sprite in the masked layer (`atRest` below).
 	 */
 	const falling = $derived(props.reelSymbol.symbolY.current !== props.reelSymbol.symbolY.target);
 
@@ -114,25 +119,34 @@
 	// (splat: the cell becomes a cloner; flood: the cloner becomes the paying symbol)
 	const cloneFx = $derived(context.stateGame.cloneFx[cellKey]);
 
-	// Which board layer draws this cell. The board's own two layers lie UNDER the reel
-	// frame, where the top beam covers a top-row hat; BoardOver's lies in front of it
-	// (Evtim, 2026-11-26; OVER_FRAME in constants.ts).
-	//   `animated`  what used to pick the unmasked layer: every rig state (win, idle,
-	//               the cloner's cast / in / out), a symbol in its win FX and a cell
-	//               under a goo cover. Never a landing.
-	//   `over`      in front of the frame: all of that ('rigs'), or the winners alone
-	// A cell's FX and covers always go where its symbol goes: they sort against each
-	// other inside one container.
-	const winning = $derived(
-		props.reelSymbol.symbolState === 'win' || props.reelSymbol.symbolState === 'postWinStatic',
+	// Which of the board's two layers draws this cell (Board.svelte). Both lie over the
+	// reel frame's timber. The MASKED layer clips to the reel window: a symbol goes there
+	// while it would otherwise show outside the window, i.e. while it falls out or in.
+	// Everything else is in the unmasked layer, picture or rig, and may stand in front of
+	// the frame: a top-row hat over the beam, the Scatter's coins over a post (Evtim,
+	// 2026-11-27: "the statics are below the frame, ideally we want them on top").
+	// LANDINGS. The reel stops a symbol half a cell ABOVE its cell, marks it 'land' and
+	// slides it home (the bounce). In rows 2-5 that slide is inside the window, so the
+	// landing is unclipped from its first frame. In the TOP row the tile is above the
+	// window for the length of the slide: it is clipped until the slide ends, then moves
+	// to the unclipped layer in front of the frame (Evtim, 2026-11-27: "they should land
+	// on top of the frame, but not be visible outside of the frame during landing").
+	// Moving layers mounts a new rig, so the landing is entered at the time already
+	// played (`landResume`, TrackStart) instead of starting again.
+	const topRow = $derived(props.symbolIndex === 1);
+	const atRest = $derived(
+		props.reelSymbol.symbolState !== 'spin' && !(falling && (displayState !== 'land' || topRow)),
 	);
-	const animated = $derived(
-		displayState !== 'land' &&
-			(symbolInfo.type === 'spine' || fxPhase !== undefined || cloneFx !== undefined),
-	);
-	const over = $derived(OVER_FRAME === 'rigs' ? animated : OVER_FRAME === 'winners' && winning);
-	const fxOver = OVER_FRAME !== 'off';
-	const coverOver = OVER_FRAME === 'rigs';
+	$effect(() => {
+		if (props.reelSymbol.symbolState === 'land') {
+			if (!landStart.has(cellKey)) landStart.set(cellKey, performance.now());
+		} else landStart.delete(cellKey);
+	});
+	const landResume = () => {
+		const began = landStart.get(cellKey);
+		return began === undefined ? 0 : (performance.now() - began) / 1000;
+	};
+
 </script>
 
 {#if !isPadding}
@@ -151,34 +165,28 @@
 		outline sits at 0.5 and a winner is lifted to 0.6 while its charge plays.
 	-->
 	{#if fxPhase}
-		<SymbolWrap {x} {y} over={fxOver} animating={true} zIndex={0.5}>
+		<SymbolWrap {x} {y} animating={true} zIndex={0.5}>
 			<WinCharge layer="under" phase={fxPhase} />
 		</SymbolWrap>
 	{/if}
 
 	<!--
-		`animating` picks the unmasked board layer, and with OVER_FRAME 'rigs' the layer
-		in FRONT of the reel frame instead (`over`). Every rig state (win, idle, the
-		cloner's cast/in/out) lives there, as does a held symbol (its halo is not
-		clipped by the board mask and sorts under it) and a cell under a goo cover
-		(symbol and cover must share one container to sort against each other).
-		`land` is the exception: the spin's bounce starts it half a row above the
-		cell, and unmasked the top row's plate rose over the top pipe (Evtim,
-		2026-10-26). Land rigs stay within about a cell, so the mask, which sits under
-		the pipes, cuts nothing visible at rest. That includes the land after a
-		cloner flood, so dropping the cover mid-land never moves (and restarts) it.
+		`animating` picks the unmasked board layer (`atRest`): every cell that is not
+		falling, with its win FX and cloner cover, which must share one container with
+		the symbol to sort against it. A falling symbol is in the masked layer, clipped to
+		the reel window.
 	-->
 	<SymbolWrap
 		{x}
 		{y}
-		{over}
 		zIndex={fxPhase ? zIndex + 0.6 : zIndex}
-		animating={animated}
+		animating={atRest}
 	>
 		<Symbol
 			state={displayState}
 			loop={displayState === 'idle' || displayState === 'pending'}
 			rawSymbol={props.reelSymbol.rawSymbol}
+			startAt={displayState === 'land' && topRow ? landResume : undefined}
 			oncomplete={() => {
 				const { symbolState } = props.reelSymbol;
 				// a loop boundary: the round is over, let the idle rig go static here
@@ -204,7 +212,7 @@
 	</SymbolWrap>
 
 	{#if fxPhase}
-		<SymbolWrap {x} {y} over={fxOver} animating={true} zIndex={1}>
+		<SymbolWrap {x} {y} animating={true} zIndex={1}>
 			<WinCharge
 				layer="over"
 				phase={fxPhase}
@@ -215,7 +223,7 @@
 
 	<!-- over the symbol: the swap underneath happens while the cell is fully covered -->
 	{#if cloneFx}
-		<SymbolWrap {x} {y} over={coverOver} animating={true} zIndex={3}>
+		<SymbolWrap {x} {y} animating={true} zIndex={3}>
 			<CloneFx kind={cloneFx.kind} onswap={cloneFx.onSwap} oncomplete={cloneFx.oncomplete} />
 		</SymbolWrap>
 	{/if}

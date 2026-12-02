@@ -6,17 +6,34 @@
 	 *   1), its strength is trauma squared (a small hit stays small), and it runs out at
 	 *   `decay` per second.
 	 * - `kick` (0-1): one damped downward thump, for slams and impacts.
+	 * Options a preset may add (they hold while it is the strongest shake running):
+	 * - `buzz`: a new offset every 1/60 s that flips side each time, in place of the smooth noise;
+	 * - `roll`: how much of the roll it has (1 when left out);
+	 * - `restart`: a new one starts again at full strength instead of adding to the one running.
 	 * Where each fires:
+	 * - hit: every impact of an ordinary win, after Harbour of Hell (Evtim's reference video of
+	 *   2026-12-01, which shakes six times in a 1.2x win): a win frame landing (WinMarks), a
+	 *   multiplier merging into an amount (WinMarks), a Coin's value reaching the Collect and the
+	 *   collected total punching up, a pot symbol landing in its bag, a value reaching the counter
+	 *   (BoardFx). Measured there: 0.4-0.5% of the board's height, about 0.18 s, no roll, no thump.
+	 * - specialLand: a Coin or a pot symbol landing in view (stateGame createBoard)
 	 * - featureTrigger: free spins being triggered (freeSpinTrigger): a long low rumble
 	 * - bigWin / megaWin / epicWin: each title slamming in (WinAnimation)
-	 * Few triggers on purpose: a shake loses its impact when it is frequent.
 	 */
+	type ShakeSpec = { trauma?: number; decay?: number; kick?: number; buzz?: boolean; roll?: number; restart?: boolean };
 	export const SHAKE_PRESETS = {
+		hit: { trauma: 0.36, decay: 1.8, buzz: true, roll: 0, restart: true },
 		featureTrigger: { trauma: 0.6, decay: 0.45 },
 		bigWin: { trauma: 0.5, decay: 1.3, kick: 0.5 },
 		megaWin: { trauma: 0.68, decay: 1.1, kick: 0.6 },
 		epicWin: { trauma: 0.9, decay: 0.9, kick: 0.7 },
-	} satisfies Record<string, { trauma?: number; decay?: number; kick?: number }>;
+		// the frame growing by two rows (pot 1): a rumble while it rises, a thump as it locks
+		expand: { trauma: 0.5, decay: 0.75 },
+		// one short thump: the grown frame locking, the multiplier reel arriving or stopping on a big value
+		thump: { kick: 0.4 },
+		// a Coin or a pot symbol landing on the board (the reel's onSymbolLand): a short quake with a thump
+		specialLand: { trauma: 0.5, decay: 1.7, kick: 0.35, roll: 0.5, restart: true },
+	} satisfies Record<string, ShakeSpec>;
 
 	export type ShakePreset = keyof typeof SHAKE_PRESETS;
 	export type EmitterEventSceneShake = { type: 'sceneShake'; preset: ShakePreset };
@@ -27,6 +44,7 @@
 	import { Container } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
+	import { SCENE_ZOOM } from '../game/stateGame.svelte';
 
 	type Props = { children: Snippet };
 
@@ -54,8 +72,19 @@
 		};
 	});
 
+	const zoom = $derived(context.stateGameDerived.zoomOn(SCENE_ZOOM.board));
+
 	let trauma = 0;
 	let decay = 1;
+	// the strongest shake's options (ShakeSpec)
+	let rollScale = 1;
+	let buzz = false;
+	// the buzz: its clock, the side it is on and its offset (about -1..1 each way)
+	const BUZZ_STEP_S = 1 / 60;
+	let buzzClock = 0;
+	let buzzSide = 1;
+	let buzzX = 0;
+	let buzzY = 0;
 	let kicks: { amount: number; age: number }[] = [];
 	let time = 0;
 	let offsetX = $state(0);
@@ -76,12 +105,17 @@
 	context.eventEmitter.subscribeOnMount({
 		sceneShake: ({ preset }) => {
 			if (reducedMotion()) return;
-			const p: { trauma?: number; decay?: number; kick?: number } = SHAKE_PRESETS[preset];
+			const p: ShakeSpec = SHAKE_PRESETS[preset];
 			if (p.trauma) {
-				// a lighter hit joining a stronger shake keeps that shake's decay, so a
-				// cascade landing cannot cut a bomb's rumble short
-				if (p.trauma >= trauma) decay = p.decay ?? 1;
-				trauma = Math.min(1, trauma + p.trauma);
+				// a lighter hit joining a stronger shake keeps that shake's decay (and options), so a
+				// small hit cannot cut a big rumble short
+				if (p.trauma >= trauma) {
+					decay = p.decay ?? 1;
+					rollScale = p.roll ?? 1;
+					buzz = !!p.buzz;
+					buzzClock = BUZZ_STEP_S;
+				}
+				trauma = p.restart ? Math.max(trauma, p.trauma) : Math.min(1, trauma + p.trauma);
 			}
 			if (p.kick) {
 				// bombs detonating together arrive on one frame: one thump, the strongest
@@ -113,20 +147,31 @@
 					KICK_OFFSET * kick.amount * Math.exp(-KICK_DAMP * kick.age) * Math.sin(2 * Math.PI * KICK_HZ * kick.age);
 			}
 			kicks = kicks.filter((kick) => kick.age < KICK_LIFE_S);
-			offsetX = MAX_OFFSET * size * shake * noise(time, 1.0);
-			offsetY = MAX_OFFSET * size * shake * noise(time, 4.2) + kickY * size;
-			roll = MAX_ROLL * shake * noise(time, 7.7);
+			if (buzz) {
+				buzzClock += dt;
+				if (buzzClock >= BUZZ_STEP_S) {
+					buzzClock %= BUZZ_STEP_S;
+					buzzSide = -buzzSide;
+					buzzX = buzzSide * (0.55 + 0.45 * Math.random());
+					buzzY = -buzzSide * (0.55 + 0.45 * Math.random()) * (Math.random() < 0.75 ? 1 : -1);
+				}
+			}
+			offsetX = MAX_OFFSET * size * shake * (buzz ? buzzX : noise(time, 1.0));
+			offsetY = MAX_OFFSET * size * shake * (buzz ? buzzY : noise(time, 4.2)) + kickY * size;
+			roll = MAX_ROLL * rollScale * shake * noise(time, 7.7);
 		};
 		app.ticker.add(tick);
 		return () => app.ticker.remove(tick);
 	});
 </script>
 
-<!-- the pivot is the board's centre, so the roll turns the slot about itself -->
+<!-- the pivot is the board's centre, so the roll turns the slot about itself; the camera's lean-in
+     (sceneZoom) scales the group about its focus: x' = focus + (x - focus) * scale -->
 <Container
 	pivot={{ x: pivot.x, y: pivot.y }}
-	x={pivot.x + offsetX}
-	y={pivot.y + offsetY}
+	x={zoom.focus.x * (1 - zoom.scale) + pivot.x * zoom.scale + offsetX}
+	y={zoom.focus.y * (1 - zoom.scale) + pivot.y * zoom.scale + offsetY}
+	scale={zoom.scale}
 	rotation={roll}
 >
 	{@render props.children()}

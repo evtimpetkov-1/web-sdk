@@ -28,7 +28,7 @@
 	 * `?studio=false` in the URL skips it (development, automated checks).
 	 *
 	 * No new art for the motion: the ears are the head drawn again through two cuts
-	 * (clip-paths) and turned about their roots; the eyelids are two small patches; the
+	 * (clip-paths) and turned about their roots; the eyelids are painted frames (eleven per eye, from just closing to shut, close_eyes.py); the
 	 * mouth does not move (tried and dropped, Evtim 2026-11-18: "its not looking good
 	 * ... remove it"); every whisker and eyebrow whisker is a layer of its own that
 	 * turns about its root (see the .hair rules).
@@ -79,7 +79,11 @@
 	const head = find('head');
 	const crown = find('crown');
 	const banner = find('banner');
-	const lids = pieces.filter((piece) => piece.name.startsWith('lid_'));
+	// eleven pieces an eye, the frames of it shutting: lid1_* .. lid10_* = both lids on
+	// their way, lid_* = shut (frame 11). LID_FRAMES = $lid-frames in the styles
+	const LID_FRAMES = 10;
+	const lids = pieces.filter((piece) => /^lid\d*_/.test(piece.name));
+	const lidClass = (lid: Piece) => `s${lid.name.match(/^lid(\d+)/)?.[1] ?? LID_FRAMES + 1} eye_${lid.name.slice(-1)}`;
 	const hairs = pieces.filter((piece) => piece.name.startsWith('whisk_') || piece.name.startsWith('brow_'));
 	// how each whisker moves: --up turns its tip upwards (the left ones point left, the
 	// right ones right, so the same turn is mirrored), --i its place in its fan from the
@@ -128,7 +132,7 @@
 								><i class="strand"></i></i>
 							{/each}
 							{#each lids as lid (lid.name)}
-								<i class={`lid ${lid.name}`} style={`${boxIn(lid, head)}; ${sprite(lid)};`}></i>
+								<i class={`lid ${lidClass(lid)}`} style={`${boxIn(lid, head)}; ${sprite(lid)};`}></i>
 							{/each}
 						</div>
 						<div class="crown" style={`${boxIn(crown, head)}; ${sprite(crown)};`}>
@@ -313,20 +317,31 @@
 	}
 
 	/* the eyelids: shut for a moment at the knock, a plain blink later, then one wink.
-	   No fill mode, so outside those moments they are simply not there */
+	   An eye shuts over ELEVEN frames (Evtim, 2026-11-27: "it should be smoother with more
+	   frames", then "even smoother, lets say 10 frames"): frames 1-10 bring the upper lid
+	   down and the lower lid up, frame 11 is the eye shut; then 10-1 on the way back. One
+	   frame is shown at a time (stepped keyframes below). The way down takes 160 ms, so a
+	   60 Hz screen shows a new frame on every refresh. No fill mode, so outside those
+	   moments the lids are simply not there */
+	$lid-frames: 10; /* the pieces lid1_* .. lid10_*: keep with LID_FRAMES and close_eyes.py's STEPS */
+	$lid-step: 0.1; /* 1 / $lid-frames */
 	.lid {
 		position: absolute;
 		background: var(--atlas) var(--px) var(--py) / var(--sx) var(--sy) no-repeat;
 		opacity: 0;
-		animation:
-			rc-blink 190ms 800ms linear,
-			rc-blink 150ms 1640ms linear;
 	}
-	.lid_l {
-		animation:
-			rc-blink 190ms 800ms linear,
-			rc-blink 150ms 1640ms linear,
-			rc-blink 320ms 2330ms linear;
+	@for $k from 1 through $lid-frames + 1 {
+		.lid.s#{$k} {
+			animation:
+				rc-blink-#{$k} 450ms 760ms step-end,
+				rc-blink-#{$k} 450ms 1600ms step-end;
+		}
+		.lid.s#{$k}.eye_l {
+			animation:
+				rc-blink-#{$k} 450ms 760ms step-end,
+				rc-blink-#{$k} 450ms 1600ms step-end,
+				rc-wink-#{$k} 620ms 2230ms step-end;
+		}
 	}
 
 	/* ================================================================ the crown */
@@ -617,16 +632,55 @@
 		}
 	}
 
-	@keyframes rc-blink {
-		0%,
-		100% {
-			opacity: 0;
+	/* an eye shutting and opening, one frame at a time (step-end: a value holds until the
+	   next key). $close and $hold are the shares of the whole spent shutting and shut;
+	   the rest is the way back, which is slower. Frame k is on for one step of the way
+	   down and one step of the way back; the last frame (shut) for the hold */
+	@mixin lid-frames($name, $close, $hold) {
+		$open: 1 - $close - $hold;
+		@for $k from 1 through $lid-frames {
+			@keyframes #{$name}-#{$k} {
+				// frame 1 is up from the start; written as @if, not the if() function (deprecated in Dart Sass)
+				$from: 0;
+				@if $k == 1 {
+					$from: 1;
+				}
+				0% {
+					opacity: $from;
+				}
+				@if $k > 1 {
+					#{$close * ($k - 1) * $lid-step * 100%} {
+						opacity: 1;
+					}
+				}
+				#{$close * $k * $lid-step * 100%} {
+					opacity: 0;
+				}
+				#{($close + $hold + $open * ($lid-frames - $k) * $lid-step) * 100%} {
+					opacity: 1;
+				}
+				@if $k > 1 {
+					#{($close + $hold + $open * ($lid-frames + 1 - $k) * $lid-step) * 100%} {
+						opacity: 0;
+					}
+				}
+			}
 		}
-		12%,
-		88% {
-			opacity: 1;
+		@keyframes #{$name}-#{$lid-frames + 1} {
+			0% {
+				opacity: 0;
+			}
+			#{$close * 100%} {
+				opacity: 1;
+			}
+			#{($close + $hold) * 100%} {
+				opacity: 0;
+			}
 		}
 	}
+	/* blink 450 ms: 160 down, 70 shut, 220 back; wink 620 ms: 160 down, 220 shut, 240 back */
+	@include lid-frames(rc-blink, 0.356, 0.156);
+	@include lid-frames(rc-wink, 0.258, 0.355);
 
 	@keyframes rc-crown {
 		0% {

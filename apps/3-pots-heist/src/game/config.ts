@@ -1,15 +1,19 @@
 /**
- * 3 Pots Heist. THERE IS NO MATH YET (2026-11-24): everything below the identity is a
- * front-end placeholder so the game can be built and seen, and is replaced by the
- * math's own config when it exists:
- * - `betModes`: the base mode only, with no RTP or max win (0 = not known);
- * - `symbols`: the symbol set of Evtim's brief with made-up ways pays (3 to 6 of a
- *   kind on adjacent reels from the left);
- * - `paddingReels`: made-up strips, used only as the filler that passes while the
- *   reels spin. They decide nothing: every landing comes from the book.
+ * 3 Pot Heist. Figures from the math's spec of 2026-12-01 (iCloud "3 Pots Heist/3 Pot Heist - Game
+ * Rules Specification.docx"; memory reference_3_pot_heist_spec.md):
+ * - `symbols`: the spec's pays PER WAY, x base bet, for 3 / 4 / 5 / 6 of a kind (checked against a real
+ *   round: H4, 4 of a kind, 12 ways paid 4.8x);
+ * - `betModes`: the spec's six modes, cost and RTP (96.50% each). `max_win` is 0 = NOT KNOWN: the spec
+ *   gives none, it comes off the Stake dashboard per mode.
+ *   The keys are the RGS mode names (sent uppercase). CONFIRMED by Evtim, 2026-12-01: BUY_DOUBLE (my guess
+ *   BUY_DOUBLE_POT was refused with ERR_VAL "invalid amount"), so the buys are buy_single / buy_double /
+ *   buy_triple. STILL A GUESS: ante_1, ante_2 (no bet in them has been seen). Rename them HERE and nowhere
+ *   else: the shop, the mode meta and the mode names key off these.
+ * - `paddingReels`: made-up strips, used only as the filler that passes while the reels spin. They
+ *   decide nothing: every landing comes from the book.
  */
 
-// x total bet for 3 / 4 / 5 / 6 of a kind (PLACEHOLDER figures)
+// x base bet PER WAY for 3 / 4 / 5 / 6 of a kind (the spec's table)
 const pays = (three: number, four: number, five: number, six: number) => ({
 	paytable: [{ 6: six }, { 5: five }, { 4: four }, { 3: three }],
 });
@@ -34,9 +38,9 @@ const strip = <T extends string>(seed: number, weights: Record<T, number>, lengt
 };
 
 const FILLER_WEIGHTS = {
-	L1: 9, L2: 9, L3: 9, L4: 9, L5: 9,
+	A: 9, K: 9, Q: 9, J: 9, T: 9,
 	H1: 5, H2: 5, H3: 5, H4: 5, H5: 4,
-	W: 2, C: 4, CL: 1, P1: 1, P2: 1, P3: 1,
+	W: 2, C: 4, X: 1, P1: 1, P2: 1, P3: 1,
 }; // prettier-ignore
 
 const NUM_REELS = 6;
@@ -49,36 +53,44 @@ export default {
 	providerName: 'royal_cat_gaming',
 	gameName: '3_pots_heist',
 	gameID: '3-pots-heist',
-	rtp: 0,
+	// the game's top win, x bet (Evtim, 2026-12-02: "the max win x58,726 should be added in the intro"). The per-mode
+	// `max_win` below stay 0 = not known: which mode this figure belongs to, and the others', come off the dashboard.
+	topMaxWin: 58726,
+	rtp: 0.965,
+	// the spec's obtainable values, x base bet: what a Coin can carry, what the multiplier reel can stop on
+	coinValues: [1, 2, 3, 5, 8, 10, 15, 25, 50, 100],
+	multiplierValues: [1, 2, 3, 5, 10, 25, 100],
+	// the spec's ways counts (6x4 and, with Pot 1, 6x6)
+	ways: { base: 4096, expanded: 46656 },
 	numReels: NUM_REELS,
 	numRows: [4, 4, 4, 4, 4, 4],
 	betModes: {
-		base: {
-			cost: 1.0,
-			feature: true,
-			buyBonus: false,
-			rtp: 0,
-			max_win: 0,
-			description: 'main game',
-		},
+		base: { cost: 1.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'main game' },
+		// the antes: free spins trigger more often (2x / 10x), more Wilds and Collects in the base game
+		ante_1: { cost: 2.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'ante 1' },
+		ante_2: { cost: 6.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'ante 2' },
+		// the buys: straight into 10 free spins with one / two / all three Pot features (drawn at random)
+		buy_single: { cost: 60, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy single pot' },
+		buy_double: { cost: 120, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy double pot' },
+		buy_triple: { cost: 600, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy triple pot' },
 	},
 	symbols: {
 		// the four thieves and the vault (Evtim's T1-T5)
-		H1: pays(1, 2.5, 5, 10),
-		H2: pays(0.8, 2, 4, 8),
-		H3: pays(0.6, 1.5, 3, 6),
-		H4: pays(0.5, 1.2, 2.5, 5),
-		H5: pays(0.4, 1, 2, 4),
+		H1: pays(0.5, 1, 1.5, 2.5),
+		H2: pays(0.3, 0.5, 0.8, 2),
+		H3: pays(0.3, 0.5, 0.8, 2),
+		H4: pays(0.2, 0.4, 0.7, 1.5),
+		H5: pays(0.2, 0.4, 0.7, 1.5),
 		// A K Q J 10
-		L1: pays(0.3, 0.6, 1.2, 2.5),
-		L2: pays(0.3, 0.6, 1.2, 2.5),
-		L3: pays(0.2, 0.5, 1, 2),
-		L4: pays(0.2, 0.5, 1, 2),
-		L5: pays(0.2, 0.4, 0.8, 1.5),
+		A: pays(0.1, 0.2, 0.5, 1),
+		K: pays(0.1, 0.2, 0.5, 1),
+		Q: pays(0.1, 0.2, 0.5, 1),
+		J: pays(0.1, 0.2, 0.5, 1),
+		T: pays(0.1, 0.2, 0.5, 1),
 		W: { special_properties: ['wild'] },
 		// Coin: carries a value (x total bet); Collect awards the sum of the Coins in view
 		C: { special_properties: ['coin'] },
-		CL: { special_properties: ['collect'] },
+		X: { special_properties: ['collect'] },
 		// the pot symbols: cash, gems, gold. Each fills its bag over the reels.
 		P1: { special_properties: ['pot'] },
 		P2: { special_properties: ['pot'] },

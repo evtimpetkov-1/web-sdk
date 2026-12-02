@@ -4,7 +4,7 @@
 	import { EnablePixiExtension } from 'components-pixi';
 	import { EnableHotkey } from 'components-shared';
 	import { MainContainer } from 'components-layout';
-	import { App } from 'pixi-svelte';
+	import { App, BlurFilter, Container } from 'pixi-svelte';
 	import { stateBet, stateModal, stateUrlDerived } from 'state-shared';
 
 	import {
@@ -24,7 +24,10 @@
 	import Background from './Background.svelte';
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SceneShake from './SceneShake.svelte';
+	import { sceneBlur } from '../game/stateGame.svelte';
 	import Board from './Board.svelte';
+	import GameLogo from './GameLogo.svelte';
+	import Prewarm from './Prewarm.svelte';
 	import WinCounter from './WinCounter.svelte';
 	import Win from './Win.svelte';
 	import FreeSpinIntro from './FreeSpinIntro.svelte';
@@ -60,7 +63,7 @@
 		applyBetModeMeta();
 		// Pixi Text rasterises with whatever font is resolved at first draw: warm
 		// the self-hosted faces while the loading screen is up (fonts.css)
-		for (const face of ['32px "Alfa Slab One"', '32px "Black Ops One"', '700 32px Inter', '400 32px Inter']) {
+		for (const face of ['32px "Alfa Slab One"', '32px "Black Ops One"', 'italic 900 32px Poppins', '700 32px Inter', '400 32px Inter']) {
 			document.fonts?.load(face).catch(() => undefined);
 		}
 	});
@@ -87,6 +90,27 @@
 		await tick();
 		await context.eventEmitter.broadcastAsync({ type: 'transitionOpen' });
 	};
+
+	// The whole scene out of focus while the free spins intro builds (stateGame sceneBlur): one blur for the
+	// background and one for the board group, at half resolution (a soft picture needs no more, and a
+	// full-screen blur is paid every frame it is on). No filter at all while it is 0.
+	const BLUR_STRENGTH = 9;
+	const makeBlur = () => {
+		const filter = new BlurFilter({ strength: 0, quality: 3, resolution: 0.5 });
+		// the screen's edge is repeated, not faded: no dark rim round the blurred picture
+		filter.repeatEdgePixels = true;
+		return filter;
+	};
+	const blurs = [makeBlur(), makeBlur()];
+	// An EMPTY LIST takes the filter off. `undefined` does not: pixi-svelte skips undefined props, so the filter
+	// stayed on at strength 0 and at half resolution, and the whole game was drawn soft from the first free spins
+	// on, with effects off their marks (Evtim, 2026-12-02: "the logo, the reelsboard the multiplier reel are kind
+	// of blurred ... when the feature ends ... the whole container seems blurry in base game too").
+	const NO_FILTERS: BlurFilter[] = [];
+	const blurred = $derived(sceneBlur.current > 0.01);
+	$effect(() => {
+		for (const filter of blurs) filter.strength = BLUR_STRENGTH * sceneBlur.current;
+	});
 </script>
 
 <App>
@@ -95,7 +119,9 @@
 	<EnableGameActor />
 	<EnablePixiExtension />
 
-	<Background />
+	<Container filters={blurred ? [blurs[0]] : NO_FILTERS}>
+		<Background />
+	</Container>
 
 	<!-- sound waits for the loading screen's press (startGame); a story that
 	     skips the loading screen has no press, so it mounts with the game -->
@@ -107,10 +133,16 @@
 		<LoadingScreen onstart={startGame} />
 	{:else}
 		<ResumeBet />
+		<Prewarm />
 
-		<!-- the board shakes with its big moments: its layers move as one, the
-		     background, bar and popups stay still (SceneShake) -->
+		<!-- the board shakes with its impacts: its layers and the logo move as one, the
+		     background, bar and popups stay still (SceneShake; as in Harbour of Hell, Evtim's
+		     reference of 2026-12-01, where the logo shakes with the reels) -->
+		<Container filters={blurred ? [blurs[1]] : NO_FILTERS}>
 		<SceneShake>
+			<!-- behind the board group: on a narrow window the frame may lap its edge -->
+			<GameLogo />
+
 			<MainContainer>
 				<!-- the frame, the reels, the loot bags, the acting symbols -->
 				<Board />
@@ -124,6 +156,7 @@
 				<FreeSpinTotalWin />
 			</MainContainer>
 		</SceneShake>
+		</Container>
 
 		{#if stateUrlDerived.replay()}
 			<!-- replay keeps only the readouts the approval docs ask to stay
@@ -162,7 +195,7 @@
 	buys={BUY_OPTIONS}
 	onconfirm={() => context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_buy_confirm' })}
 />
-<GenericInfo name="3 Pots Heist">
+<GenericInfo name="3 Pot Heist">
 	{#snippet paytable()}
 		<PayTable />
 	{/snippet}

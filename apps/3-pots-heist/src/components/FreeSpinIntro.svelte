@@ -1,241 +1,231 @@
 <script lang="ts" module>
-	import type { LoadedSpine } from 'pixi-svelte';
+	import type { FeatureKey } from '../game/types';
 
 	export type EmitterEventFreeSpinIntro =
 		| { type: 'freeSpinIntroShow' }
 		| { type: 'freeSpinIntroHide' }
-		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number };
-
-	// msFsPopup content in rig px (1600x1000 box, centre y 500): the plate's width
-	// and middle row, the top of the lamp's hoses (it hangs above the box), the
-	// top of the lamp fixture itself, and the plate's bottom
-	const POPUP_PLATE_WIDTH = 937;
-	const POPUP_PLATE_Y = 560;
-	const POPUP_TOP = -300;
-	const POPUP_FIXTURE_TOP = -220;
-	const POPUP_BOTTOM = 833;
-	const POPUP_PORTRAIT_FILL = 0.94; // plate width, of the canvas width
-	const POPUP_PORTRAIT_MAX_HEIGHT = 0.82; // lamp + plate, of the canvas height
-	// the plate's middle, of the canvas height (a quarter of the free height above
-	// the lamp still sat too low, Evtim 2026-10-26)
-	const POPUP_PORTRAIT_PLATE_AT = 0.48;
+		/** `features`: the pots that opened; resolves when the player has pressed through */
+		| { type: 'freeSpinIntroUpdate'; totalFreeSpins: number; features?: FeatureKey[] };
 
 	/**
-	 * The intro/outro popup's box (SpineProvider width + centre), shared with
-	 * FreeSpinOutro. Wide canvases fit the 1600 box to the canvas width, capped
-	 * so the lamp and plate stay on screen in landscape. A portrait canvas only
-	 * showed the plate at ~59% of its width (Evtim, 2026-10-26): the plate now
-	 * spans POPUP_PORTRAIT_FILL of it and sits mid-screen; the lamp hangs from
-	 * the top edge (its hoses run off it), but the fixture never leaves the screen.
+	 * The popup rig's figures (art-review/3-pots-heist/popup/out/fspopup_info.json): its box is
+	 * Evtim's PSD canvas, origin at the canvas centre, y down here. `top` / `main` / `total` are
+	 * the centres and sizes of YOU WON, 10 FREE SPINS and TOTAL WIN; `amountY` the outro's amount row.
 	 */
-	export const popupBox = (canvas: { width: number; height: number }) => {
-		const x = canvas.width / 2;
-		if (canvas.height <= canvas.width) {
-			return { x, y: canvas.height / 2, width: Math.min(canvas.width, canvas.height * 1.55) };
-		}
-		const width = Math.min(
-			(canvas.width * POPUP_PORTRAIT_FILL * 1600) / POPUP_PLATE_WIDTH,
-			(canvas.height * POPUP_PORTRAIT_MAX_HEIGHT * 1600) / (POPUP_BOTTOM - POPUP_TOP),
-		);
-		// rig px -> canvas px; the box centre is rig y 500
-		const k = width / 1600;
-		const y = Math.max(
-			canvas.height * POPUP_PORTRAIT_PLATE_AT - (POPUP_PLATE_Y - 500) * k,
-			(500 - POPUP_FIXTURE_TOP) * k,
-		);
-		return { x, y, width };
+	export const POPUP_RIG = {
+		width: 1336,
+		height: 466,
+		amountY: 330,
+		top: { width: 913, height: 227 },
+		main: { width: 989, height: 238 },
+		total: { width: 965, height: 284 },
 	};
-
-	/**
-	 * Languages without the popup's title art (showsBakedArt) draw its words as
-	 * text in the title slots, so the baked lettering goes, with its glow and
-	 * light sweep (both cut to the English words). Fading them by attachment
-	 * colour keeps the rig's slot alpha keys, which the text follows. The rig's
-	 * data is shared by every instance and the language never changes in a
-	 * session, so this runs once per data object.
-	 */
-	const TITLE_ART_SLOTS = [
-		'congrats',
-		'congrats_glow',
-		'congrats_sweep',
-		'youwon',
-		'totalwin',
-		'totalwin_glow',
-		'totalwin_sweep',
-	];
-	export const hidePopupTitleArt = (data: LoadedSpine | undefined) => {
-		if (!data) return;
-		const slots = TITLE_ART_SLOTS.map((name) => data.findSlot(name)?.index);
-		for (const skin of data.skins) {
-			for (const { slotIndex, attachment } of skin.getAttachments()) {
-				const color = (attachment as { color?: { a: number } }).color;
-				if (color && slots.includes(slotIndex)) color.a = 0;
-			}
-		}
-	};
-
-	// the text in the title slots, in rig px, sized to the board's recessed panel
-	// (630 wide, build_popups.py). The rows sit 88 px apart
-	// (congrats / youwon bones), so the two cap heights stay under that.
-	export const POPUP_TITLE_MAX_WIDTH = 630;
-	export const CONGRATS_SIZE = 84;
-	export const YOU_WON_SIZE = 68;
-	export const TOTAL_WIN_SIZE = 112;
 </script>
 
 <script lang="ts">
+	import { Tween } from 'svelte/motion';
+	import { backOut, cubicIn, cubicOut } from 'svelte/easing';
+
 	import { CanvasSizeRectangle } from 'components-layout';
-	import { FadeContainer, ResponsiveText } from 'components-pixi';
-	import { waitForResolve } from 'utils-shared/wait';
-	import {
-		BitmapText,
-		Container,
-		SpineProvider,
-		SpineSlot,
-		SpineTrack,
-		Sprite,
-		Text,
-	} from 'pixi-svelte';
+	import { FadeContainer } from 'components-pixi';
+	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
+	import { Container, SpineProvider, SpineSlot, SpineTrack, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
-	import { ART_RED, ART_STONE, ART_YELLOW, BLACK_OPS_CAP_OFFSET, artTitleText } from '../game/textStyles';
+	import { UI_ART } from '../game/heistArt';
+	import { FEATURE_KEYS } from '../game/types';
 	import { i18nDerived, showsBakedArt } from '../i18n/i18nDerived';
 	import PressToContinue from './PressToContinue.svelte';
+	import Lettering from './Lettering.svelte';
+	import PotRow, { potRowSize } from './PotRow.svelte';
 
 	/**
-	 * Free-spins intro (Evtim's mockup, 2026-09-08): the surgical lamp drops in
-	 * and switches on over the riveted plate — CONGRATULATIONS! / YOU WON /
-	 * "<n> FREE SPINS". One rig (spines/msFsPopup, art-review/madscience/fsintro/
-	 * build_fsintro.py): intro_in -> intro_idle (loop) -> press -> intro_out ->
-	 * resolves the book event. The count line is mounted by the app in the
-	 * rig's slot_line so any spin count lays out: digits in the fsintro-digits
-	 * face beside the FREE SPINS word art. Languages other than English draw
-	 * the titles and that word as text (showsBakedArt, hidePopupTitleArt).
+	 * The free spins intro: over the dimmed game, YOU WON 10 FREE SPINS, WITH, and the pots
+	 * that opened as the game intro shows them (PotRow: the bag on a stone plate with its
+	 * feature in his lettering).
+	 * The title is a RIG since 2026-12-02 (Evtim: "change free spins intro outro animations",
+	 * with his layered psds/intro_outro_plates.psd): spines/fspopup, built by
+	 * art-review/3-pots-heist/popup/build_popup.py.
+	 *   intro_in    the paint is brushed on, the plate is thrown on and rings, YOU WON then
+	 *               10 FREE SPINS are punched on, loot is blown out, the crown is sprayed on
+	 *   intro_idle  loops: the words hop, a light crosses the letters, twinkles, the crown rocks
+	 *   intro_out   the words are thrown at the viewer, the plate drops, the paint is drawn back
+	 * Its events: `thump` (the plate hits) and `slam` (10 FREE SPINS hits) shake the scene,
+	 * `pots` brings WITH and the pots in one by one. A press sends it all away and resolves
+	 * the book event.
+	 * His art bakes the figure 10 and the English words: any other count or language plays
+	 * the `_txt` animations (the same moves without the word art) and the game's lettering
+	 * rides the rig's `slot_top` / `slot_main`; WITH is then text too.
+	 * The code-slammed flat title this replaced: art-review/3-pots-heist/app/alt/
+	 * mult_reel_and_fs_popups_before_2026-12-02/restore.sh
 	 */
-	type Phase = 'in' | 'idle' | 'out';
-
 	const context = getContext();
-	const box = $derived(popupBox(context.stateLayoutDerived.canvasSizes()));
-	const bakedArt = showsBakedArt();
-
-	// count line, in rig px: fsintro-digits cell = glyph height, advance 0.75 of the size
-	const DIGIT_SIZE = 96;
-	const DIGIT_ADVANCE = 0.75;
-	const FS_HEIGHT = 86;
-	const FS_WIDTH = (FS_HEIGHT * 1623) / 297;
-	const GAP = 22;
-	// the translated FREE SPINS word (no art): its size, and the widest the line may run
-	const WORD_SIZE = 96;
-	const LINE_MAX_WIDTH = 636;
+	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 
 	let show = $state(false);
-	let phase = $state<Phase>('in');
 	let total = $state(0);
+	let features = $state<FeatureKey[]>([]);
 	let oncomplete = $state(() => {});
-	// the translated word's width at WORD_SIZE, measured off an unscaled copy
-	let wordNaturalWidth = $state(0);
+	// the rig is mounted while a phase is set, so every show starts it from its first frame
+	let phase = $state<'in' | 'idle' | 'out' | null>(null);
+	// presses count once the title stands (a press mid-slam would cut to the exit)
+	let ready = false;
+	let leaving = false;
 
-	const textWidth = $derived(String(total).length * DIGIT_SIZE * DIGIT_ADVANCE);
-	const wordStyle = artTitleText(WORD_SIZE, ART_YELLOW, '#3b1704');
-	const wordScale = $derived(
-		Math.min(1, (LINE_MAX_WIDTH - textWidth - GAP) / (wordNaturalWidth || 1)),
-	);
-	const wordWidth = $derived(bakedArt ? FS_WIDTH : wordNaturalWidth * wordScale);
-	const lineWidth = $derived(textWidth + GAP + wordWidth);
-	const animationName = $derived(`intro_${phase}`);
+	// 0 = not there yet, 1 = in place
+	const tab = new Tween(0);
+	const plates = FEATURE_KEYS.map(() => new Tween(0));
+	const exit = new Tween(0);
+	let run = 0;
+	let potsRun = 0;
+
+	const pots = async () => {
+		if (potsRun === run) return;
+		const mine = (potsRun = run);
+		ready = true;
+		for (let index = 0; index < features.length && mine === run; index++) {
+			if (index === 0) tab.set(1, { duration: 220, easing: cubicOut });
+			plates[index].set(1, { duration: 300, easing: backOut });
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_reel_land', forcePlay: true, rate: 1 + index * 0.08 });
+			await waitForTimeout(190);
+		}
+	};
+
+	const enter = async () => {
+		const mine = ++run;
+		leaving = false;
+		ready = false;
+		phase = null;
+		exit.set(0, { duration: 0 });
+		for (const tween of [tab, ...plates]) tween.set(0, { duration: 0 });
+		await waitForTimeout(160);
+		if (mine !== run) return;
+		phase = 'in';
+		// the rig's `pots` event brings the pots in (0.87 s); should it never come, they come anyway
+		await waitForTimeout(2500);
+		if (mine === run) void pots();
+	};
 
 	context.eventEmitter.subscribeOnMount({
-		freeSpinIntroShow: () => {
-			if (!bakedArt) hidePopupTitleArt(context.stateApp.loadedAssets?.msFsPopup as LoadedSpine);
-			phase = 'in';
-			show = true;
+		freeSpinIntroShow: () => (show = true),
+		freeSpinIntroHide: () => {
+			show = false;
+			phase = null;
 		},
-		freeSpinIntroHide: () => (show = false),
 		freeSpinIntroUpdate: async (emitterEvent) => {
 			total = emitterEvent.totalFreeSpins;
+			// in the pots' order, whatever order the book lists them in
+			features = FEATURE_KEYS.filter((key) => emitterEvent.features?.includes(key));
+			void enter();
 			await waitForResolve((resolve) => (oncomplete = resolve));
 		},
 	});
 
-	// a press during the entrance skips straight to the exit
-	const onpress = () => {
-		if (phase === 'out') return;
-		phase = 'out';
+	const onpress = async () => {
+		if (leaving || !show || !ready) return;
+		leaving = true;
+		run += 1;
 		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_popup_out' });
+		phase = 'out';
+		// intro_out is 0.5 s; the pots leave with it
+		await exit.set(1, { duration: 420, easing: cubicIn });
+		oncomplete();
 	};
+
+	// ---- layout, in the design's px (origin = the block's centre) ----
+	const baked = $derived(showsBakedArt() && total === 10);
+	const animationName = $derived(`intro_${phase ?? 'in'}${baked ? '' : '_txt'}`);
+	const tall = $derived(canvas.height > canvas.width * 1.05);
+	const plan = $derived.by(() => {
+		const count = Math.max(1, features.length);
+		const width = tall ? 900 : 1350;
+		const gap = tall ? 22 : 50;
+		// three pots fill the block's width; fewer keep that size on a wide screen and grow a little on a tall one
+		const plateWidth = Math.min(tall ? 400 : 416, (width - (count - 1) * gap) / count);
+		const row = potRowSize(count, plateWidth, gap);
+		// the rig's box (his PSD canvas) at this width
+		const titleWidth = tall ? 880 : 1060;
+		const titleHeight = titleWidth * (POPUP_RIG.height / POPUP_RIG.width);
+		const withWidth = tall ? 220 : 250;
+		const withHeight = withWidth * (UI_ART.txt_with[1] / UI_ART.txt_with[0]);
+		// WITH stands between the title and the bags, lapping both a little
+		const between = features.length ? withHeight * 0.62 : 0;
+		const height = titleHeight + between + (features.length ? row.height : 0);
+		const top = -height / 2;
+		return {
+			size: { width, height },
+			title: { y: top + titleHeight / 2, width: titleWidth },
+			with: { y: top + titleHeight + between * 0.42, width: withWidth, height: withHeight },
+			pots: { plateTop: top + titleHeight + between + row.plateTop, plateWidth, gap },
+		};
+	});
+	const block = $derived.by(() => ({
+		x: canvas.width / 2,
+		// the prompt keeps the screen's foot
+		y: canvas.height * 0.46,
+		scale: Math.min((canvas.width * 0.96) / plan.size.width, (canvas.height * 0.8) / plan.size.height),
+	}));
 </script>
 
 <FadeContainer {show}>
-	<CanvasSizeRectangle backgroundColor={0x000000} backgroundAlpha={0.7} />
+	<!-- over the scene, which is out of focus behind it (stateGame sceneBlur): lighter than it was (0.74), so the
+	     blurred vault and board still show -->
+	<CanvasSizeRectangle backgroundColor={0x000000} backgroundAlpha={0.58} />
 
-	<SpineProvider key="msFsPopup" x={box.x} y={box.y} width={box.width}>
-		<SpineTrack
-			trackIndex={0}
-			{animationName}
-			loop={phase === 'idle'}
-			listener={{
-				complete: () => {
-					if (phase === 'in') phase = 'idle';
-					else if (phase === 'out') oncomplete();
-				},
-			}}
-		/>
-		<SpineSlot slotName="slot_line">
-			<Container x={-lineWidth / 2}>
-				<BitmapText
-					x={textWidth / 2}
-					anchor={0.5}
-					text={String(total)}
-					style={{ fontFamily: 'fsintro-digits', fontSize: DIGIT_SIZE, fill: 0xffffff }}
-				/>
-				{#if bakedArt}
-					<Sprite
-						key="fsIntroFreeSpinsTxt"
-						anchor={0.5}
-						x={textWidth + GAP + FS_WIDTH / 2}
-						width={FS_WIDTH}
-						height={FS_HEIGHT}
+	<Container x={block.x} y={block.y} scale={block.scale}>
+		<!-- YOU WON n FREE SPINS: the rig -->
+		<Container y={plan.title.y}>
+			{#if phase}
+				<SpineProvider key="phFsPopup" width={plan.title.width}>
+					<SpineTrack
+						trackIndex={0}
+						{animationName}
+						loop={phase === 'idle'}
+						listener={{
+							complete: () => {
+								if (phase === 'in') phase = 'idle';
+							},
+							event: (_entry, event) => {
+								if (event.data.name === 'thump') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'hit' });
+								else if (event.data.name === 'slam') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'thump' });
+								else if (event.data.name === 'pots') void pots();
+							},
+						}}
 					/>
-				{:else}
-					<Container visible={false}>
-						<Text
-							text={i18nDerived.freeSpins()}
-							style={wordStyle}
-							onresize={(sizes) => (wordNaturalWidth = sizes.width)}
-						/>
-					</Container>
-					<Text
-						anchor={0.5}
-						x={textWidth + GAP + wordWidth / 2}
-						y={-WORD_SIZE * BLACK_OPS_CAP_OFFSET * wordScale}
-						scale={wordScale}
-						text={i18nDerived.freeSpins()}
-						style={wordStyle}
-					/>
-				{/if}
+					{#if !baked}
+						<SpineSlot slotName="slot_top">
+							<Lettering text={i18nDerived.youWon()} look="cream" size={230} maxWidth={POPUP_RIG.top.width} maxHeight={POPUP_RIG.top.height * 1.5} />
+						</SpineSlot>
+						<SpineSlot slotName="slot_main">
+							<Lettering
+								text={`${total} ${i18nDerived.freeSpins()}`}
+								look="orange"
+								size={205}
+								maxWidth={POPUP_RIG.main.width * 0.94}
+								maxHeight={POPUP_RIG.main.height * 1.3}
+							/>
+						</SpineSlot>
+					{/if}
+				</SpineProvider>
+			{/if}
+		</Container>
+
+		{#if features.length}
+			<!-- the pots that opened, then WITH over the bags' tops -->
+			<Container scale={1 - 0.12 * exit.current} alpha={1 - exit.current}>
+				<Container y={plan.pots.plateTop}>
+					<PotRow {features} plateWidth={plan.pots.plateWidth} gap={plan.pots.gap} pops={plates.map((tween) => tween.current)} alive={show} />
+				</Container>
+				<Container y={plan.with.y - 26 * (1 - tab.current)} alpha={tab.current}>
+					{#if showsBakedArt()}
+						<Sprite key="txt_with.png" anchor={0.5} width={plan.with.width} height={plan.with.height} />
+					{:else}
+						<Lettering text={i18nDerived.popupWith()} look="cream" size={plan.with.height * 0.62} maxWidth={plan.with.width * 1.4} />
+					{/if}
+				</Container>
 			</Container>
-		</SpineSlot>
-		{#if !bakedArt}
-			<SpineSlot slotName="congrats">
-				<ResponsiveText
-					anchor={0.5}
-					y={-CONGRATS_SIZE * BLACK_OPS_CAP_OFFSET}
-					maxWidth={POPUP_TITLE_MAX_WIDTH}
-					text={i18nDerived.congratulations()}
-					style={artTitleText(CONGRATS_SIZE, ART_RED, '#2a0705')}
-				/>
-			</SpineSlot>
-			<SpineSlot slotName="youwon">
-				<ResponsiveText
-					anchor={0.5}
-					y={-YOU_WON_SIZE * BLACK_OPS_CAP_OFFSET}
-					maxWidth={POPUP_TITLE_MAX_WIDTH}
-					text={i18nDerived.youWon()}
-					style={artTitleText(YOU_WON_SIZE, ART_STONE, '#16110d')}
-				/>
-			</SpineSlot>
 		{/if}
-	</SpineProvider>
+	</Container>
 
 	<PressToContinue {onpress} />
 </FadeContainer>

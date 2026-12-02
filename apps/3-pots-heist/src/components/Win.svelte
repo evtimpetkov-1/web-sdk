@@ -14,11 +14,12 @@
 </script>
 
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
 
-	import { Container, Rectangle, Sprite } from 'pixi-svelte';
-	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
+	import { Container, Rectangle, Sprite, SpineProvider, SpineTrack } from 'pixi-svelte';
+	import { FadeContainer, WinCountUpProvider } from 'components-pixi';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToWinCurrencyString } from 'utils-shared/amount';
 	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
@@ -27,6 +28,8 @@
 	import WinCoins from './WinCoins.svelte';
 	import WinAnimation, { WIN_TIERS, type WinTier } from './WinAnimation.svelte';
 	import PressToContinue from './PressToContinue.svelte';
+	import Lettering from './Lettering.svelte';
+	import { drawnOrder } from '../i18n/format';
 	import { SYMBOL_SIZE } from '../game/constants';
 	import { getContext } from '../game/context';
 	import { reachesTotalBet } from '../game/utils';
@@ -48,12 +51,11 @@
 	};
 
 	/**
-	 * The winbox face: static/assets/bs/tickup-win (asset `tickupWin`).
+	 * The amounts are drawn in the game's lettering (Lettering.svelte).
 	 * Wins are formatted with the WIN string, not the balance one — payouts are
 	 * multiples of 0.1x, so sub-$0.10 bets pay in thousandths and two decimals
 	 * rendered them as $0.00 (Stake raised this against Kraken's shipped build).
 	 */
-	const WIN_FONT = 'tickup-win';
 	// the final figure stays up this long before the box leaves (a press skips it)
 	const FINAL_AMOUNT_HOLD_MS = 2000;
 	// ...but a press closes the box only once the final figure has been up this long:
@@ -64,14 +66,28 @@
 	/**
 	 * Readability of the (non-big) winbox: its stone glyphs share the royals'
 	 * look, so on a board of low symbols the amount melted into them. The reel
-	 * window dims, the amount sits on a soft black ellipse (msWinShadow), and
+	 * window dims, the amount sits on a soft black ellipse (phWinShadow), and
 	 * it pops in with an overshoot instead of just fading up.
 	 */
 	const WIN_DIM_ALPHA = 0.45;
+	// a big win's block: this share of the room's height below the room's middle
+	const BIG_WIN_DROP = 0.03;
 	const POP_FROM = 0.4;
 	const POP_MS = 420;
 	const popScale = new Tween(1);
 	const board = $derived(context.stateGameDerived.boardLayout());
+
+	/**
+	 * The title rig's page (4096 x 2048) is uploaded to the GPU on its first draw, and
+	 * that draw would be the first frame of BIG WIN (a stall of several frames: see
+	 * Prewarm.svelte). So the rig is drawn once, far off the screen, while the game
+	 * opens, and then taken away again.
+	 */
+	let warming = $state(true);
+	onMount(() => {
+		const timer = setTimeout(() => (warming = false), 1500);
+		return () => clearTimeout(timer);
+	});
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -121,6 +137,21 @@
 	});
 </script>
 
+{#if warming}
+	<Container x={-20000} y={-20000}>
+		<SpineProvider key="phBigwin" width={8}>
+			<SpineTrack trackIndex={0} animationName="epic_idle" />
+		</SpineProvider>
+	</Container>
+{/if}
+
+<!-- no coins for a win below the total bet (Evtim, 2026-10-24) -->
+{#snippet shower(emit: boolean)}
+	{#if reachesTotalBet(amount)}
+		<WinCoins {emit} levelAlias={winLevelData?.alias} />
+	{/if}
+{/snippet}
+
 <FadeContainer {show}>
 	{#if winLevelData}
 		{@const isBigWin = winLevelData.type === 'big'}
@@ -146,10 +177,24 @@
 					}}
 				/>
 
+				<!-- a big win: the shower falls BEHIND the title, so BIG / MEGA / EPIC WIN and the
+				     amount stay readable (the rig throws its own few pieces in front) -->
+				{#if isBigWin}
+					{@render shower(!countUpCompleted)}
+				{/if}
+
 				<MainContainer>
+					<!-- a big win is centred on the SCREEN, sideways: with the multiplier reel out, the board stands left
+					     of the middle and the title stood there with it (Evtim, 2026-12-02: "big win is not centered").
+					     The small win box stays on the board it dims -->
+					<!-- ... and upright it stands in the middle of the room between the screen's top and the UI, a touch
+					     below it because the title over the block's centre is taller than the amount under it. It used to
+					     stand on the board's centre, which in free spins put the amount on the bar (Evtim, 2026-12-02:
+					     "the amount in the big wins is kind of too close to the UI it needs to go up a bit") -->
+					{@const now = context.stateGameDerived.boardLayout()}
 					<Container
-						x={context.stateGameDerived.boardLayout().x}
-						y={context.stateGameDerived.boardLayout().y}
+						x={isBigWin ? context.stateLayoutDerived.mainLayout().width / 2 : now.x}
+						y={isBigWin ? (now.view.top + now.uiTop) / 2 + (now.uiTop - now.view.top) * BIG_WIN_DROP : now.y}
 					>
 						{#if isBigWin}
 							{#key winRun}
@@ -158,23 +203,13 @@
 									requestExit={requestExitAnimation}
 									onexit={() => oncomplete()}
 								>
-									<!--
-										Sits in the rig's slot_win_count bone (1600 world px wide rig,
-										amount 250 below the origin). maxWidth keeps long amounts
-										narrower than the titles (and on screen in portrait).
-									-->
-									{#snippet children({ amountMaxWidth })}
-										<ResponsiveBitmapText
-											anchor={0.5}
+									<!-- under the title, in the game's lettering; it never runs wider than EPIC WIN -->
+									{#snippet children({ amountMaxWidth, amountSize })}
+										<Lettering
+											text={drawnOrder(bookEventAmountToWinCurrencyString(countUpAmount))}
+											look="orange"
+											size={amountSize}
 											maxWidth={amountMaxWidth}
-											text={bookEventAmountToWinCurrencyString(countUpAmount)}
-											style={{
-												fontFamily: WIN_FONT,
-												fontSize: SYMBOL_SIZE * 2.0,
-												align: 'center',
-												letterSpacing: 0,
-												fill: 0xffffff,
-											}}
 										/>
 									{/snippet}
 								</WinAnimation>
@@ -191,23 +226,17 @@
 								/>
 								<Container scale={popScale.current}>
 									<Sprite
-										key="msWinShadow"
+										key="phWinShadow"
 										anchor={0.5}
 										width={board.width * 1.05}
 										height={SYMBOL_SIZE * 2}
 									/>
 									<!-- held inside the reel window, on the shadow -->
-									<ResponsiveBitmapText
-										anchor={0.5}
+									<Lettering
+										text={drawnOrder(bookEventAmountToWinCurrencyString(countUpAmount))}
+										look="orange"
+										size={SYMBOL_SIZE * 0.8}
 										maxWidth={board.width * 0.92}
-										text={bookEventAmountToWinCurrencyString(countUpAmount)}
-										style={{
-											fontFamily: WIN_FONT,
-											fontSize: SYMBOL_SIZE,
-											align: 'center',
-											letterSpacing: 0,
-											fill: 0xffffff,
-										}}
 									/>
 								</Container>
 							</Container>
@@ -215,9 +244,9 @@
 					</Container>
 				</MainContainer>
 
-				<!-- no coins for a win below the total bet (Evtim, 2026-10-24) -->
-				{#if reachesTotalBet(amount)}
-					<WinCoins emit={!countUpCompleted} levelAlias={winLevelData?.alias} />
+				<!-- an ordinary win: the loot falls in front of the dimmed board and the amount -->
+				{#if !isBigWin}
+					{@render shower(!countUpCompleted)}
 				{/if}
 
 				<!-- tap anywhere still skips the count-up / closes the box, but no

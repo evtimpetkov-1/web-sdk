@@ -12,7 +12,7 @@
 	 * paint while the Pixi app and every game asset are still loading, so it may
 	 * only use what it pulls itself: the in-game background (the same URL the Pixi
 	 * loader fetches, so the browser downloads it once) and a plain bar drawn in CSS.
-	 * A PLACEHOLDER look (2026-11-24): the game has no logo or loader art yet.
+	 * Over it the stacked logo (logo/logo3.png since 2026-12-01, the file the game draws too).
 	 *
 	 * The bar tracks the REAL load. `stateApp.loadingProgress` is stepped by
 	 * AssetsLoader as each asset resolves and `stateApp.loaded` flips when the
@@ -23,7 +23,12 @@
 	 * component is mounted by +layout.svelte as a sibling of <Game>, so the Pixi
 	 * context does not reach it, but the state module is a singleton.
 	 */
-	const bgImg = new URL('../../assets/heist/bg/base.webp', import.meta.url).href;
+	// the scene's portrait cut on an upright screen (the same choice the game makes: game/scene.ts)
+	const bgImg =
+		typeof window !== 'undefined' && window.innerHeight > window.innerWidth
+			? new URL('../../assets/heist/bg/base_portrait.webp', import.meta.url).href
+			: new URL('../../assets/heist/bg/base.webp', import.meta.url).href;
+	const logoImg = new URL('../../assets/heist/logo/stack.webp', import.meta.url).href;
 
 	let visible = $state(true);
 
@@ -60,6 +65,7 @@
 
 {#if visible}
 	<div class="loader-wrap" style="--bg: url({bgImg});" transition:fade={{ duration: 400 }}>
+		<img class="logo" src={logoImg} alt="3 Pot Heist" />
 		<div
 			class="bar"
 			role="progressbar"
@@ -87,6 +93,18 @@
 			#000;
 	}
 
+	/* the stacked logo, centred a little above the middle; never taller than the room over the bar */
+	.logo {
+		position: absolute;
+		top: 44%;
+		left: 50%;
+		width: min(74vw, 78dvh, 34rem);
+		height: auto;
+		transform: translate(-50%, -50%);
+		user-select: none;
+		pointer-events: none;
+	}
+
 	.bar {
 		width: min(60vw, 26rem);
 		height: 0.5rem;
@@ -99,7 +117,7 @@
 	.fill {
 		height: 100%;
 		border-radius: inherit;
-		background: #f2b53a;
+		background: #ffc21a;
 		/* smooths the step each asset makes as it lands */
 		transition: width 320ms cubic-bezier(0.33, 1, 0.68, 1);
 	}

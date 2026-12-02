@@ -1,0 +1,2740 @@
+{
+	"round": {
+		"betID": 469418954,
+		"amount": 1000000,
+		"payout": 30200000,
+		"payoutMultiplier": 30.2,
+		"active": true,
+		"mode": "BASE",
+		"state": [
+			{
+				"index": 0,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						}
+					],
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "P1",
+							"pot": true
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						}
+					],
+					[
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						}
+					],
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						}
+					]
+				],
+				"paddingPositions": [
+					7,
+					33,
+					49,
+					69,
+					61,
+					59
+				],
+				"gameType": "basegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 1,
+				"type": "setTotalWin",
+				"amount": 0
+			},
+			{
+				"index": 2,
+				"type": "potTrigger",
+				"pots": [
+					{
+						"reel": 1,
+						"row": 1,
+						"potType": 1
+					}
+				],
+				"potTypes": [
+					1
+				],
+				"triggered": true,
+				"features": [
+					1
+				],
+				"openPots": [
+					{
+						"reel": 1,
+						"row": 1,
+						"potType": 1
+					}
+				]
+			},
+			{
+				"index": 3,
+				"type": "freeSpinTrigger",
+				"totalFs": 10,
+				"features": [
+					1
+				],
+				"combo": "P1",
+				"rows": 6,
+				"expand": true,
+				"roamingCollector": false,
+				"multiplierBar": false,
+				"bought": false
+			},
+			{
+				"index": 4,
+				"type": "updateFreeSpin",
+				"amount": 0,
+				"total": 10
+			},
+			{
+				"index": 5,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						}
+					],
+					[
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						}
+					],
+					[
+						{
+							"name": "T"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						}
+					]
+				],
+				"paddingPositions": [
+					80,
+					68,
+					63,
+					4,
+					75,
+					48
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 6,
+				"type": "winInfo",
+				"totalWin": 20,
+				"wins": [
+					{
+						"symbol": "A",
+						"kind": 3,
+						"win": 20,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 1
+							},
+							{
+								"reel": 0,
+								"row": 2
+							},
+							{
+								"reel": 1,
+								"row": 5
+							},
+							{
+								"reel": 2,
+								"row": 1
+							}
+						],
+						"meta": {
+							"ways": 2,
+							"globalMult": 1,
+							"winWithoutMult": 20
+						}
+					}
+				]
+			},
+			{
+				"index": 7,
+				"type": "setWin",
+				"amount": 20,
+				"winLevel": 2
+			},
+			{
+				"index": 8,
+				"type": "setTotalWin",
+				"amount": 20
+			},
+			{
+				"index": 9,
+				"type": "updateFreeSpin",
+				"amount": 1,
+				"total": 10
+			},
+			{
+				"index": 10,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "X",
+							"collect": true
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "C",
+							"prize": 500
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H3"
+						}
+					],
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "C",
+							"prize": 200
+						},
+						{
+							"name": "T"
+						}
+					],
+					[
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "C",
+							"prize": 300
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "T"
+						}
+					]
+				],
+				"paddingPositions": [
+					0,
+					25,
+					27,
+					7,
+					21,
+					40
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 11,
+				"type": "collectCoins",
+				"collectors": [
+					{
+						"reel": 0,
+						"row": 2,
+						"roaming": false,
+						"amount": 1500
+					}
+				],
+				"coins": [
+					{
+						"reel": 1,
+						"row": 2,
+						"prize": 100
+					},
+					{
+						"reel": 4,
+						"row": 6,
+						"prize": 200
+					},
+					{
+						"reel": 2,
+						"row": 4,
+						"prize": 100
+					},
+					{
+						"reel": 0,
+						"row": 3,
+						"prize": 100
+					},
+					{
+						"reel": 5,
+						"row": 2,
+						"prize": 300
+					},
+					{
+						"reel": 3,
+						"row": 3,
+						"prize": 500
+					},
+					{
+						"reel": 4,
+						"row": 4,
+						"prize": 100
+					},
+					{
+						"reel": 5,
+						"row": 6,
+						"prize": 100
+					}
+				],
+				"coinSum": 1500,
+				"multiplier": 1,
+				"totalWin": 1500
+			},
+			{
+				"index": 12,
+				"type": "winInfo",
+				"totalWin": 1540,
+				"wins": [
+					{
+						"symbol": "H5",
+						"kind": 3,
+						"win": 40,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 1
+							},
+							{
+								"reel": 1,
+								"row": 3
+							},
+							{
+								"reel": 1,
+								"row": 5
+							},
+							{
+								"reel": 2,
+								"row": 3
+							}
+						],
+						"meta": {
+							"ways": 2,
+							"globalMult": 1,
+							"winWithoutMult": 40
+						}
+					},
+					{
+						"symbol": "X",
+						"kind": 8,
+						"win": 1500,
+						"positions": [
+							{
+								"reel": 1,
+								"row": 2
+							},
+							{
+								"reel": 4,
+								"row": 6
+							},
+							{
+								"reel": 2,
+								"row": 4
+							},
+							{
+								"reel": 0,
+								"row": 3
+							},
+							{
+								"reel": 5,
+								"row": 2
+							},
+							{
+								"reel": 3,
+								"row": 3
+							},
+							{
+								"reel": 4,
+								"row": 4
+							},
+							{
+								"reel": 5,
+								"row": 6
+							},
+							{
+								"reel": 0,
+								"row": 2
+							}
+						],
+						"meta": {
+							"ways": 0,
+							"globalMult": 1,
+							"winWithoutMult": 1500,
+							"collect": true
+						}
+					}
+				]
+			},
+			{
+				"index": 13,
+				"type": "setWin",
+				"amount": 1540,
+				"winLevel": 6
+			},
+			{
+				"index": 14,
+				"type": "setTotalWin",
+				"amount": 1560
+			},
+			{
+				"index": 15,
+				"type": "updateFreeSpin",
+				"amount": 2,
+				"total": 10
+			},
+			{
+				"index": 16,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "T"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H4"
+						}
+					]
+				],
+				"paddingPositions": [
+					78,
+					51,
+					58,
+					17,
+					27,
+					74
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 17,
+				"type": "winInfo",
+				"totalWin": 30,
+				"wins": [
+					{
+						"symbol": "A",
+						"kind": 3,
+						"win": 30,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 2
+							},
+							{
+								"reel": 0,
+								"row": 3
+							},
+							{
+								"reel": 0,
+								"row": 4
+							},
+							{
+								"reel": 1,
+								"row": 6
+							},
+							{
+								"reel": 2,
+								"row": 6
+							}
+						],
+						"meta": {
+							"ways": 3,
+							"globalMult": 1,
+							"winWithoutMult": 30
+						}
+					}
+				]
+			},
+			{
+				"index": 18,
+				"type": "setWin",
+				"amount": 30,
+				"winLevel": 2
+			},
+			{
+				"index": 19,
+				"type": "setTotalWin",
+				"amount": 1590
+			},
+			{
+				"index": 20,
+				"type": "updateFreeSpin",
+				"amount": 3,
+				"total": 10
+			},
+			{
+				"index": 21,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H1"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "A"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "X",
+							"collect": true
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H1"
+						}
+					]
+				],
+				"paddingPositions": [
+					43,
+					41,
+					28,
+					50,
+					69,
+					16
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 22,
+				"type": "collectCoins",
+				"collectors": [
+					{
+						"reel": 5,
+						"row": 3,
+						"roaming": false,
+						"amount": 500
+					}
+				],
+				"coins": [
+					{
+						"reel": 1,
+						"row": 2,
+						"prize": 100
+					},
+					{
+						"reel": 2,
+						"row": 2,
+						"prize": 100
+					},
+					{
+						"reel": 5,
+						"row": 1,
+						"prize": 100
+					},
+					{
+						"reel": 3,
+						"row": 4,
+						"prize": 100
+					},
+					{
+						"reel": 0,
+						"row": 2,
+						"prize": 100
+					}
+				],
+				"coinSum": 500,
+				"multiplier": 1,
+				"totalWin": 500
+			},
+			{
+				"index": 23,
+				"type": "winInfo",
+				"totalWin": 560,
+				"wins": [
+					{
+						"symbol": "H2",
+						"kind": 3,
+						"win": 60,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 1
+							},
+							{
+								"reel": 0,
+								"row": 3
+							},
+							{
+								"reel": 1,
+								"row": 6
+							},
+							{
+								"reel": 2,
+								"row": 6
+							}
+						],
+						"meta": {
+							"ways": 2,
+							"globalMult": 1,
+							"winWithoutMult": 60
+						}
+					},
+					{
+						"symbol": "X",
+						"kind": 5,
+						"win": 500,
+						"positions": [
+							{
+								"reel": 1,
+								"row": 2
+							},
+							{
+								"reel": 2,
+								"row": 2
+							},
+							{
+								"reel": 5,
+								"row": 1
+							},
+							{
+								"reel": 3,
+								"row": 4
+							},
+							{
+								"reel": 0,
+								"row": 2
+							},
+							{
+								"reel": 5,
+								"row": 3
+							}
+						],
+						"meta": {
+							"ways": 0,
+							"globalMult": 1,
+							"winWithoutMult": 500,
+							"collect": true
+						}
+					}
+				]
+			},
+			{
+				"index": 24,
+				"type": "setWin",
+				"amount": 560,
+				"winLevel": 5
+			},
+			{
+				"index": 25,
+				"type": "setTotalWin",
+				"amount": 2150
+			},
+			{
+				"index": 26,
+				"type": "updateFreeSpin",
+				"amount": 4,
+				"total": 10
+			},
+			{
+				"index": 27,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "W",
+							"wild": true
+						}
+					],
+					[
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						}
+					],
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "X",
+							"collect": true
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						}
+					]
+				],
+				"paddingPositions": [
+					7,
+					11,
+					57,
+					25,
+					18,
+					15
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 28,
+				"type": "collectCoins",
+				"collectors": [
+					{
+						"reel": 4,
+						"row": 6,
+						"roaming": false,
+						"amount": 100
+					}
+				],
+				"coins": [
+					{
+						"reel": 3,
+						"row": 5,
+						"prize": 100
+					}
+				],
+				"coinSum": 100,
+				"multiplier": 1,
+				"totalWin": 100
+			},
+			{
+				"index": 29,
+				"type": "winInfo",
+				"totalWin": 260,
+				"wins": [
+					{
+						"symbol": "H4",
+						"kind": 3,
+						"win": 160,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 3
+							},
+							{
+								"reel": 0,
+								"row": 4
+							},
+							{
+								"reel": 1,
+								"row": 3
+							},
+							{
+								"reel": 2,
+								"row": 2
+							},
+							{
+								"reel": 2,
+								"row": 3
+							},
+							{
+								"reel": 2,
+								"row": 4
+							},
+							{
+								"reel": 2,
+								"row": 5
+							}
+						],
+						"meta": {
+							"ways": 8,
+							"globalMult": 1,
+							"winWithoutMult": 160
+						}
+					},
+					{
+						"symbol": "X",
+						"kind": 1,
+						"win": 100,
+						"positions": [
+							{
+								"reel": 3,
+								"row": 5
+							},
+							{
+								"reel": 4,
+								"row": 6
+							}
+						],
+						"meta": {
+							"ways": 0,
+							"globalMult": 1,
+							"winWithoutMult": 100,
+							"collect": true
+						}
+					}
+				]
+			},
+			{
+				"index": 30,
+				"type": "setWin",
+				"amount": 260,
+				"winLevel": 4
+			},
+			{
+				"index": 31,
+				"type": "setTotalWin",
+				"amount": 2410
+			},
+			{
+				"index": 32,
+				"type": "updateFreeSpin",
+				"amount": 5,
+				"total": 10
+			},
+			{
+				"index": 33,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H3"
+						}
+					],
+					[
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H3"
+						}
+					],
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						}
+					]
+				],
+				"paddingPositions": [
+					1,
+					33,
+					42,
+					72,
+					38,
+					54
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 34,
+				"type": "setTotalWin",
+				"amount": 2410
+			},
+			{
+				"index": 35,
+				"type": "updateFreeSpin",
+				"amount": 6,
+				"total": 10
+			},
+			{
+				"index": 36,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "H1"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "A"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "J"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						}
+					],
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						}
+					]
+				],
+				"paddingPositions": [
+					51,
+					53,
+					18,
+					31,
+					26,
+					20
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 37,
+				"type": "setTotalWin",
+				"amount": 2410
+			},
+			{
+				"index": 38,
+				"type": "updateFreeSpin",
+				"amount": 7,
+				"total": 10
+			},
+			{
+				"index": 39,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H3"
+						}
+					],
+					[
+						{
+							"name": "H1"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "W",
+							"wild": true
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H2"
+						}
+					]
+				],
+				"paddingPositions": [
+					8,
+					38,
+					8,
+					74,
+					13,
+					56
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 40,
+				"type": "setTotalWin",
+				"amount": 2410
+			},
+			{
+				"index": 41,
+				"type": "updateFreeSpin",
+				"amount": 8,
+				"total": 10
+			},
+			{
+				"index": 42,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "X",
+							"collect": true
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "T"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						}
+					],
+					[
+						{
+							"name": "H2"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						}
+					],
+					[
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						}
+					],
+					[
+						{
+							"name": "H2"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "T"
+						}
+					]
+				],
+				"paddingPositions": [
+					38,
+					51,
+					66,
+					39,
+					23,
+					66
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 43,
+				"type": "collectCoins",
+				"collectors": [
+					{
+						"reel": 0,
+						"row": 3,
+						"roaming": false,
+						"amount": 300
+					}
+				],
+				"coins": [
+					{
+						"reel": 3,
+						"row": 4,
+						"prize": 100
+					},
+					{
+						"reel": 0,
+						"row": 1,
+						"prize": 100
+					},
+					{
+						"reel": 3,
+						"row": 1,
+						"prize": 100
+					}
+				],
+				"coinSum": 300,
+				"multiplier": 1,
+				"totalWin": 300
+			},
+			{
+				"index": 44,
+				"type": "winInfo",
+				"totalWin": 610,
+				"wins": [
+					{
+						"symbol": "Q",
+						"kind": 6,
+						"win": 300,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 5
+							},
+							{
+								"reel": 1,
+								"row": 5
+							},
+							{
+								"reel": 2,
+								"row": 6
+							},
+							{
+								"reel": 3,
+								"row": 6
+							},
+							{
+								"reel": 4,
+								"row": 6
+							},
+							{
+								"reel": 5,
+								"row": 1
+							},
+							{
+								"reel": 5,
+								"row": 2
+							},
+							{
+								"reel": 5,
+								"row": 6
+							}
+						],
+						"meta": {
+							"ways": 3,
+							"globalMult": 1,
+							"winWithoutMult": 300
+						}
+					},
+					{
+						"symbol": "T",
+						"kind": 3,
+						"win": 10,
+						"positions": [
+							{
+								"reel": 0,
+								"row": 4
+							},
+							{
+								"reel": 1,
+								"row": 1
+							},
+							{
+								"reel": 2,
+								"row": 5
+							}
+						],
+						"meta": {
+							"ways": 1,
+							"globalMult": 1,
+							"winWithoutMult": 10
+						}
+					},
+					{
+						"symbol": "X",
+						"kind": 3,
+						"win": 300,
+						"positions": [
+							{
+								"reel": 3,
+								"row": 4
+							},
+							{
+								"reel": 0,
+								"row": 1
+							},
+							{
+								"reel": 3,
+								"row": 1
+							},
+							{
+								"reel": 0,
+								"row": 3
+							}
+						],
+						"meta": {
+							"ways": 0,
+							"globalMult": 1,
+							"winWithoutMult": 300,
+							"collect": true
+						}
+					}
+				]
+			},
+			{
+				"index": 45,
+				"type": "setWin",
+				"amount": 610,
+				"winLevel": 5
+			},
+			{
+				"index": 46,
+				"type": "setTotalWin",
+				"amount": 3020
+			},
+			{
+				"index": 47,
+				"type": "updateFreeSpin",
+				"amount": 9,
+				"total": 10
+			},
+			{
+				"index": 48,
+				"type": "reveal",
+				"board": [
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H3"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H3"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "A"
+						},
+						{
+							"name": "K"
+						},
+						{
+							"name": "K"
+						}
+					],
+					[
+						{
+							"name": "H5"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H5"
+						}
+					],
+					[
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "H1"
+						},
+						{
+							"name": "C",
+							"prize": 100
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "Q"
+						}
+					],
+					[
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "H4"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "H2"
+						},
+						{
+							"name": "Q"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						}
+					],
+					[
+						{
+							"name": "A"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "J"
+						},
+						{
+							"name": "W",
+							"wild": true
+						},
+						{
+							"name": "T"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						},
+						{
+							"name": "H5"
+						}
+					]
+				],
+				"paddingPositions": [
+					1,
+					72,
+					23,
+					75,
+					73,
+					25
+				],
+				"gameType": "freegame",
+				"anticipation": [
+					0,
+					0,
+					0,
+					0,
+					0,
+					0
+				]
+			},
+			{
+				"index": 49,
+				"type": "setTotalWin",
+				"amount": 3020
+			},
+			{
+				"index": 50,
+				"type": "freeSpinEnd",
+				"amount": 3020,
+				"winLevel": 5
+			},
+			{
+				"index": 51,
+				"type": "finalWin",
+				"amount": 3020
+			}
+		]
+	},
+	"balance": {
+		"amount": 978400000,
+		"currency": "EUR"
+	}
+}

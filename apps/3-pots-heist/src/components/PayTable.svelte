@@ -5,15 +5,16 @@
 	import { i18nDerived } from '../i18n/i18nDerived';
 	import { drawnOrder } from '../i18n/format';
 	import config from '../game/config';
+	import { FREE_SPINS } from '../game/buyOptions';
+	import { en } from '../i18n/english';
 	import { fitColumns } from './fitColumns';
 
 	/**
 	 * The paytable, the first half of the generic UI's info page (GenericInfo). The
 	 * pictures are the game's own symbols (static/assets/heist/paytable, cut by
 	 * art-review/3-pots-heist/app/build_app_assets.py).
-	 * The pays read off config.symbols, which holds PLACEHOLDER figures until the math
-	 * exists (config.ts): never retype a payout in this file. The special symbols'
-	 * lines are plain English, untranslated: they are rewritten from the math's spec.
+	 * The pays read off config.symbols (the spec's pays per way): never retype a payout in this file.
+	 * The special symbols' lines are written from the math's spec (2026-12-02), English only for now.
 	 */
 
 	// URL-relative literals like assets.ts (a template literal makes Vite glob
@@ -24,22 +25,22 @@
 		H3: new URL('../../assets/heist/paytable/H3.webp', import.meta.url).href,
 		H4: new URL('../../assets/heist/paytable/H4.webp', import.meta.url).href,
 		H5: new URL('../../assets/heist/paytable/H5.webp', import.meta.url).href,
-		L1: new URL('../../assets/heist/paytable/L1.webp', import.meta.url).href,
-		L2: new URL('../../assets/heist/paytable/L2.webp', import.meta.url).href,
-		L3: new URL('../../assets/heist/paytable/L3.webp', import.meta.url).href,
-		L4: new URL('../../assets/heist/paytable/L4.webp', import.meta.url).href,
-		L5: new URL('../../assets/heist/paytable/L5.webp', import.meta.url).href,
+		A: new URL('../../assets/heist/paytable/A.webp', import.meta.url).href,
+		K: new URL('../../assets/heist/paytable/K.webp', import.meta.url).href,
+		Q: new URL('../../assets/heist/paytable/Q.webp', import.meta.url).href,
+		J: new URL('../../assets/heist/paytable/J.webp', import.meta.url).href,
+		T: new URL('../../assets/heist/paytable/T.webp', import.meta.url).href,
 		W: new URL('../../assets/heist/paytable/W.webp', import.meta.url).href,
 		C: new URL('../../assets/heist/paytable/C.webp', import.meta.url).href,
-		CL: new URL('../../assets/heist/paytable/CL.webp', import.meta.url).href,
+		X: new URL('../../assets/heist/paytable/X.webp', import.meta.url).href,
 		P1: new URL('../../assets/heist/paytable/P1.webp', import.meta.url).href,
 		P2: new URL('../../assets/heist/paytable/P2.webp', import.meta.url).href,
 		P3: new URL('../../assets/heist/paytable/P3.webp', import.meta.url).href,
 	};
 
-	const PAYING = ['H1', 'H2', 'H3', 'H4', 'H5', 'L1', 'L2', 'L3', 'L4', 'L5'] as const;
+	const PAYING = ['H1', 'H2', 'H3', 'H4', 'H5', 'A', 'K', 'Q', 'J', 'T'] as const;
 	const NAMES: Record<(typeof PAYING)[number], string> = {
-		H1: 'H1', H2: 'H2', H3: 'H3', H4: 'H4', H5: 'H5', L1: 'A', L2: 'K', L3: 'Q', L4: 'J', L5: '10',
+		H1: 'H1', H2: 'H2', H3: 'H3', H4: 'H4', H5: 'H5', A: 'A', K: 'K', Q: 'Q', J: 'J', T: '10',
 	}; // prettier-ignore
 
 	// 6 / 5 / 4 / 3 of a kind, most first
@@ -51,21 +52,62 @@
 
 	const symbols = PAYING.map((code) => ({ img: IMG[code], name: NAMES[code], tiers: tiersOf(code) }));
 
-	const specials = [
-		{ img: IMG.W, name: 'Wild', text: 'Substitutes for every paying symbol.' },
-		{ img: IMG.C, name: 'Coin', text: 'Carries a value, shown on the coin.' },
-		{ img: IMG.CL, name: 'Collect', text: 'Awards the sum of the values of all Coins in view.' },
-		{ img: IMG.P1, name: 'Cash', text: 'Fills the cash bag. The bag can open Free Spins with two more rows.' },
-		{ img: IMG.P2, name: 'Gems', text: 'Fills the gem bag. The bag can open Free Spins with a roaming Collect Wild.' },
-		{ img: IMG.P3, name: 'Gold', text: 'Fills the gold bag. The bag can open Free Spins with a multiplier that grows with every collect.' },
-	];
-
-	const INTRO =
-		'Values are shown for the current bet. A symbol pays for 3 to 6 of a kind on adjacent reels, starting from the leftmost reel. Draft figures: the pays follow the game\'s math.';
-
 	// pays are bet multiples, shown in currency at the current bet
 	const formatWin = (multiplier: number) =>
 		drawnOrder(numberToWinCurrencyString(multiplier * stateBet.betAmount));
+
+	// The special symbols, from the math's spec (2026-12-02; English only for now, see i18n/english.ts).
+	// A Coin's values are shown in currency at the current bet, like the pays above.
+	const coinValues = $derived(config.coinValues.map((value) => formatWin(value)).join(', '));
+	const specials = $derived([
+		{
+			img: IMG.W,
+			name: en('Wild'),
+			text: en(
+				'Lands on reels 2 to 6. Substitutes for every paying symbol. Does not pay on its own.',
+				'Lands on reels 2 to 6. Substitutes for every paying symbol. Has no win of its own.',
+			),
+		},
+		{
+			img: IMG.C,
+			name: en('Coin'),
+			text: en(
+				`Carries one of these values: ${coinValues}. Coins pay only when a Collect is on the screen.`,
+				`Carries one of these values: ${coinValues}. Coins are awarded only when a Collect is on the screen.`,
+			),
+		},
+		{
+			img: IMG.X,
+			name: en('Collect'),
+			text: en(
+				'Collects the values of all Coins on the screen and pays their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.',
+				'Collects the values of all Coins on the screen and awards their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.',
+			),
+		},
+		{
+			img: IMG.P1,
+			name: en('Pot 1: Cash'),
+			text: en(`Goes into the cash bag. When the Pot opens: ${FREE_SPINS} Free Spins with +2 Rows (a 6×6 screen).`),
+		},
+		{
+			img: IMG.P2,
+			name: en('Pot 2: Diamond'),
+			text: en(`Goes into the diamond bag. When the Pot opens: ${FREE_SPINS} Free Spins with a Moving Collect that is also Wild.`),
+		},
+		{
+			img: IMG.P3,
+			name: en('Pot 3: Gold'),
+			text: en(`Goes into the gold bag. When the Pot opens: ${FREE_SPINS} Free Spins with the Multiplier Reel.`),
+		},
+	]);
+
+	const INTRO = $derived(
+		en(
+			'Values are shown for the current bet and are paid per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.',
+			'Values are shown for the current play amount and are awarded per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.',
+		),
+	);
+
 	// every value on show: a new bet re-fits the symbol grid's columns
 	const shownValues = $derived(
 		symbols.map((symbol) => symbol.tiers.map((tier) => formatWin(tier.value)).join()).join(),

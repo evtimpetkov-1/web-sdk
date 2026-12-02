@@ -61,8 +61,12 @@
 	>
 		<div class="sheet">
 			<header>
+				<!-- the game's name on its own row, larger and in the accent colour; GAME INFO is its caption (Evtim,
+				     2026-12-02: "the name of the game is kind of not visible should be on its own row bigger and with
+				     different color"; it was "GAME INFO · name" on one line, the name dimmed) -->
 				<h1>
-					{i18nDerived.gameInfo()}{#if props.name}<span class="name">&nbsp;· {props.name}</span>{/if}
+					<span class="page">{i18nDerived.gameInfo()}</span>
+					{#if props.name}<span class="name">{props.name}</span>{/if}
 				</h1>
 				<button class="x" aria-label="Close" data-test="close-button" onclick={close}>
 					<GenericIcon name="close" size="1.1rem" />
@@ -130,14 +134,28 @@
 
 		h1 {
 			margin: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 0.12rem;
 			font-size: 1rem;
 			font-weight: 800;
 			letter-spacing: 0.08em;
 			text-transform: uppercase;
 			text-align: center;
+			line-height: 1.15;
+		}
+		/* the caption over the name; alone (a page with no name) it is the title, at the title's size */
+		.page:not(:only-child) {
+			font-size: 0.68rem;
+			letter-spacing: 0.16em;
+			color: var(--gui-dim, rgba(255, 255, 255, 0.62));
 		}
 		.name {
-			color: var(--gui-dim, rgba(255, 255, 255, 0.62));
+			font-size: 1.45rem;
+			font-weight: 900;
+			letter-spacing: 0.06em;
+			color: var(--gui-accent, #ffc83d);
 		}
 	}
 

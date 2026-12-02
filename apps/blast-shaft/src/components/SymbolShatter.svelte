@@ -19,14 +19,21 @@
 	 * fracture patterns: white-hot cracks run through the tile, then the pieces are
 	 * thrown out, tumbling and falling, over dust, splinters and gold sparks.
 	 *
+	 * Since 2026-11-26 a winner gets Chaos Lab 2's build-up first (Evtim: "I want
+	 * something similiar here too"): for SHATTER_FUSE_MS it shakes harder and harder,
+	 * swells and cracks of light spread across it, then it explodes: a blast of gold
+	 * light, the pieces thrown harder (one in three at the viewer), dust, sparks, embers.
+	 *
 	 * Two tracks: `sym_<tile>_<pattern>` chooses the picture the pieces show,
-	 * `break_<pattern>` moves them (0.62 s, ends empty) and gates the tumble through
+	 * `break_<pattern>` moves them (0.84 s, ends empty) and gates the tumble through
 	 * `oncomplete`. The skeleton box is the tile's art, so it is sized exactly like
 	 * the symbol's sprite and the pieces start on the pixels the tile was drawn on:
 	 * TumbleSymbol hides the tile as this mounts.
 	 */
 	type Props = {
 		rawSymbol: RawSymbol;
+		/** a bomb's neighbour: no build-up, it goes with the fire (`blast_<pattern>`, 0.62 s) */
+		quick?: boolean;
 		oncomplete?: () => void;
 	};
 
@@ -49,7 +56,7 @@
 	<SpineTrack trackIndex={0} animationName={`sym_${tile}_${pattern}`} loop={false} />
 	<SpineTrack
 		trackIndex={1}
-		animationName={`break_${pattern}`}
+		animationName={`${props.quick ? 'blast' : 'break'}_${pattern}`}
 		loop={false}
 		timeScale={stateBetDerived.timeScale()}
 		listener={{ complete: () => props.oncomplete?.() }}
