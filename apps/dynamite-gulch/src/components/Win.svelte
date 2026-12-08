@@ -18,7 +18,8 @@
 	import { backOut } from 'svelte/easing';
 
 	import { Container, Rectangle, Sprite } from 'pixi-svelte';
-	import { FadeContainer, WinCountUpProvider, ResponsiveBitmapText } from 'components-pixi';
+	import { FadeContainer, WinCountUpProvider, ResponsiveAmountText } from 'components-pixi';
+	import { counterText } from '../game/textStyles';
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToWinCurrencyString } from 'utils-shared/amount';
 	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
@@ -164,9 +165,10 @@
 										narrower than the titles (and on screen in portrait).
 									-->
 									{#snippet children({ amountMaxWidth })}
-										<ResponsiveBitmapText
+										<ResponsiveAmountText
 											anchor={0.5}
 											maxWidth={amountMaxWidth}
+											fallbackStyle={counterText(SYMBOL_SIZE)}
 											text={bookEventAmountToWinCurrencyString(countUpAmount)}
 											style={{
 												fontFamily: WIN_FONT,
@@ -197,9 +199,10 @@
 										height={SYMBOL_SIZE * 2}
 									/>
 									<!-- held inside the reel window, on the shadow -->
-									<ResponsiveBitmapText
+									<ResponsiveAmountText
 										anchor={0.5}
 										maxWidth={board.width * 0.92}
+										fallbackStyle={counterText(SYMBOL_SIZE)}
 										text={bookEventAmountToWinCurrencyString(countUpAmount)}
 										style={{
 											fontFamily: WIN_FONT,

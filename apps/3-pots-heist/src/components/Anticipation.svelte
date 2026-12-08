@@ -59,7 +59,9 @@
 		},
 	});
 
-	const stopSound = () => context.eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_anticipation' });
+	// ONE sound, made from the reel spin loop itself (the same reel running faster, higher and louder): it takes the
+	// loop's place as the wait begins and is cut off as the reel lands (a Collect that lands has its own sound)
+	const stopSound = () => context.eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_anticipation' });
 
 	// the camera leans in on the reel that is waited for, and back as it lands (stateGame sceneZoom)
 	const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -80,8 +82,8 @@
 		}
 		setPhase('in');
 		lean(true);
-		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_anticipation_start', forcePlay: true });
-		context.eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_bs_anticipation' });
+		context.eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_reel_spin' });
+		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_anticipation', forcePlay: true });
 	});
 	// ... and ends as the reel itself lands (its bounce begins)
 	$effect(() => {
@@ -90,7 +92,9 @@
 		reelState.anticipating = false;
 		armed = false;
 		stopSound();
-		if (hits) context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_anticipation_end', forcePlay: true });
+		// the wait paid off: a Collect landed on reel 6 (Evtim, 2026-12-07: "i want a new sound after anticipation sound - if
+		// collects lands"). Its own landing sound plays with it (stateGame specialLandSound)
+		if (hits) context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_anticipation_hit', forcePlay: true });
 		setPhase(hits ? 'hit' : 'out');
 		lean(false);
 	});

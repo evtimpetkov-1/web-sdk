@@ -61,6 +61,12 @@
 	type Props = {
 		/** false hides the bonus button (a game with no modes to offer) */
 		bonus?: boolean;
+		/**
+		 * A count shown INSIDE Spin, in place of its arrows and its stop square: the free spins left (3 Pot Heist, 2026-12-03,
+		 * Evtim: "I want the free spins counter for the free spins left embedded in the spin button"). The game
+		 * owns the number and hands it in while its feature runs; undefined (the default) = Spin as it always was.
+		 */
+		spinCount?: number;
 	};
 	const props: Props = $props();
 
@@ -146,6 +152,8 @@
 		if (spinLocked) return;
 		betPress.press();
 	};
+	// a game's count inside Spin (props.spinCount)
+	const counting = $derived(props.spinCount !== undefined);
 
 	// ------------------------------------------------------------------ turbo
 	const turboOn = $derived(stateBet.isTurboPersistent);
@@ -330,11 +338,23 @@
 		class:busy={!idle}
 		class:dim={spinLocked || spinKey === 'spin_disabled' || spinKey === 'stop_disabled'}
 		class:paid={paidMode}
+		class:counting
 		data-test="spin-button"
-		aria-label={i18nDerived.bet()}
+		aria-label={counting ? `${i18nDerived.bet()} (${props.spinCount})` : i18nDerived.bet()}
 		onclick={spinPress}
 	>
-		{#if spinKey === 'stop_default'}
+		{#if counting}
+			<!-- the count ALONE in the button: no stop square and no arrows while it is in (Evtim, 2026-12-03: "we
+			     dont need a stop button in the spin button while the counter is inside", then "the spinning around
+			     arrows - we dont need them while the free spins counter is inside"). A press still stops the spin -->
+			{#key props.spinCount}
+				<span
+					class="count-in"
+					class:long={`${props.spinCount}`.length > 2}
+					data-test="spin-count">{props.spinCount}</span
+				>
+			{/key}
+		{:else if spinKey === 'stop_default'}
 			<GenericIcon name="stop" size="34%" />
 		{:else}
 			<span class="arrows" class:turning={!idle}><GenericIcon name="spin" size="100%" /></span>
@@ -770,6 +790,24 @@
 			animation: gui-turn 900ms linear infinite;
 		}
 
+		/* a game's count inside Spin (spinCount): the number alone, no arrows and no stop square */
+		.count-in {
+			position: absolute;
+			inset: 0;
+			display: grid;
+			place-items: center;
+			font-size: calc(var(--spin) * 0.46);
+			font-weight: 800;
+			line-height: 1;
+			font-variant-numeric: tabular-nums;
+			pointer-events: none;
+			animation: gui-count-in 260ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+
+			&.long {
+				font-size: calc(var(--spin) * 0.32);
+			}
+		}
+
 		/* a paid mode is on: the rim in the alert colour, breathing outwards */
 		&.paid {
 			box-shadow:
@@ -815,6 +853,12 @@
 		100% {
 			opacity: 0;
 			transform: scale(1.14);
+		}
+	}
+	@keyframes gui-count-in {
+		from {
+			opacity: 0.2;
+			scale: 1.5;
 		}
 	}
 	@keyframes gui-cost-in {

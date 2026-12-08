@@ -1,195 +1,59 @@
-// Mad Science's own strings (keys = the English text, see en.ts). Figures are
-// __n__ placeholders filled at runtime; the bet word is written into each sentence.
+// 3 Pot Heist's own strings (keys = the English text, see en.ts). Figures are __n__ placeholders filled at
+// runtime; the bet word is written into each sentence.
 export default {
 	'PRESS ANYWHERE TO CONTINUE': 'TRYK HVOR SOM HELST FOR AT FORTSÆTTE',
-	'WIN ANYWHERE': 'VIND OVERALT',
-	'8 or more of a symbol anywhere win. Winners tumble away and new symbols drop in.':
-		'8 eller flere ens symboler vinder, uanset hvor de er. Vindere forsvinder, og nye symboler falder ned.',
-	MULTIPLIERS: 'MULTIPLIKATORER',
-	'Collected into one total that multiplies every win after it.':
-		'Samles i én total, der ganger hver gevinst derefter.',
-	'BOMBS & CLONERS': 'BOMBER & KLONERE',
-	'Bombs blast their area and leave a Wild. Cloners turn symbols into copies of one.':
-		'Bomber sprænger deres område og efterlader et Wild. Klonere gør symboler til kopier af ét symbol.',
-	'4 or more Scatters award 10 to 20 Free Spins. The multiplier keeps growing.':
-		'4 eller flere Scatters giver 10 til 20 gratisspins. Multiplikatoren bliver ved med at vokse.',
-	'WIN UP TO __0__': 'VIND OP TIL __0__',
-	'CONGRATULATIONS!': 'TILLYKKE!',
-	'YOU WON': 'DU VANDT',
-	'TOTAL WIN': 'SAMLET GEVINST',
-	'BUY FEATURE': 'KØB FUNKTION',
-	'BOOST MODES': 'BOOST-TILSTANDE',
-	'PER SPIN': 'PR. SPIN',
-	ON: 'TIL',
-	OFF: 'FRA',
-	BUY: 'KØB',
-	'PROSPECTOR FREE SPINS': 'GULDGRAVER-GRATISSPINS',
-	'POWDER KEG FREE SPINS': 'KRUDTTØNDE-GRATISSPINS',
-	'MOTHERLODE FREE SPINS': 'GULDÅRE-GRATISSPINS',
-	'BLAST MODE': 'SPRÆNGNINGSTILSTAND',
-	'FREE SPINS BOOST': 'GRATISSPIN-BOOST',
-	'Straight into Free Spins. The number of spins is drawn at random: __0__.':
-		'Direkte til gratisspins. Antallet af spins trækkes tilfældigt: __0__.',
-	'Free Spins with far more Multipliers, Cloners and Bombs. __0__ spins at random.':
-		'Gratisspins med langt flere Multiplikatorer, Klonere og Bomber. __0__ spins tilfældigt.',
-	'Free Spins that start with a total multiplier of __0__ to __1__. __2__ spins at random.':
-		'Gratisspins, der starter med en samlet multiplikator på __0__ til __1__. __2__ spins tilfældigt.',
-	'Multipliers, Cloners & Bombs appear __0__ more often. Free Spins trigger __1__ more often.':
-		'Multiplikatorer, Klonere & Bomber dukker op __0__ oftere. Gratisspins udløses __1__ oftere.',
+	'FREE SPINS LEFT': 'GRATISSPINS TILBAGE',
+	'COINS': 'MØNTER',
+	'LAND WITH VALUES': 'LANDER MED VÆRDIER',
+	'AWARDS THE SUM OF COINS': 'GIVER SUMMEN AF MØNTERNE',
+	'+2 ROWS': '+2 RÆKKER',
+	'MOVING COLLECT (WILD)': 'VANDRENDE COLLECT (WILD)',
+	'MULTIPLIER REEL': 'MULTIPLIKATORHJUL',
+	'POT BOOST': 'POT-BOOST',
+	'SUPER POT BOOST': 'SUPER POT-BOOST',
+	'SINGLE POT FREE SPINS': 'ENKELTPOT-GRATISSPINS',
+	'DOUBLE POT FREE SPINS': 'DOBBELTPOT-GRATISSPINS',
+	'TRIPLE POT FREE SPINS': 'TRIPELPOT-GRATISSPINS',
+	'__0__ Free Spins with one Pot feature, drawn at random.': '__0__ gratisspins med én Pot-funktion, trukket tilfældigt.',
+	'__0__ Free Spins with two Pot features, drawn at random.': '__0__ gratisspins med to Pot-funktioner, trukket tilfældigt.',
+	'__0__ Free Spins with all three Pot features.': '__0__ gratisspins med alle tre Pot-funktioner.',
 	'Free Spins trigger __0__ more often.': 'Gratisspins udløses __0__ oftere.',
-	bet: 'indsats',
+	'Main game': 'Hovedspil',
+	'Pot Boost': 'Pot-boost',
+	'Super Pot Boost': 'Super Pot-boost',
+	'Single Pot Free Spins': 'Enkeltpot-gratisspins',
+	'Double Pot Free Spins': 'Dobbeltpot-gratisspins',
+	'Triple Pot Free Spins': 'Tripelpot-gratisspins',
+	'WITH': 'MED',
+	'WILD': 'WILD',
+	'YOU WON': 'DU VANDT',
+	'WIN UP TO __0__': 'VIND OP TIL __0__',
+	'TOTAL WIN': 'SAMLET GEVINST',
+	'bet': 'indsats',
 	'Game Overview': 'Spilleoversigt',
 	'Game Modes': 'Spiltilstande',
-	'Win Anywhere': 'Vind overalt',
-	Tumbles: 'Kaskader',
-	Wild: 'Wild',
-	Scatter: 'Scatter',
-	Multiplier: 'Multiplikator',
-	Bomb: 'Bombe',
-	Cloner: 'Kloner',
 	'Order of Play': 'Spillets rækkefølge',
 	'Free Spins': 'Gratisspins',
-	'Blast Mode and Free Spins Boost': 'Sprængningstilstand og Gratisspin-boost',
-	'Buy Feature': 'Køb funktion',
 	'General Rules': 'Generelle regler',
 	'User Interface Guide': 'Brugerfladevejledning',
-	Disclaimer: 'Ansvarsfraskrivelse',
-	'Main game': 'Hovedspil',
-	'Blast Mode': 'Sprængningstilstand',
-	'Free Spins Boost': 'Gratisspin-boost',
-	'Prospector Free Spins': 'Guldgraver-gratisspins',
-	'Powder Keg Free Spins': 'Krudttønde-gratisspins',
-	'Motherlode Free Spins': 'Guldåre-gratisspins',
-	Mode: 'Tilstand',
-	Cost: 'Pris',
-	RTP: 'RTP',
-	'Max win': 'Maks. gevinst',
-	'Blast Drop is a 6-reel, 5-row cascading slot. There are 9 paying symbols, 4 high and 5 low, and 5 special symbols: Wild, Scatter, Multiplier, Bomb and Cloner.':
-		'Blast Drop er en kaskadeslot med 6 hjul og 5 rækker. Der er 9 gevinstsymboler, 4 høje og 5 lave, og 5 specialsymboler: Wild, Scatter, Multiplikator, Bombe og Kloner.',
-	'The game has six modes. Each mode costs a multiple of the base bet, and in every mode all wins are multiples of the base bet. The RTP is the theoretical return to player, calculated over many rounds.':
-		'Spillet har seks tilstande. Hver tilstand koster et multiplum af grundindsatsen, og i alle tilstande er alle gevinster multipla af grundindsatsen. RTP er den teoretiske tilbagebetaling til spilleren, beregnet over mange runder.',
-	'A paying symbol wins when 8 or more of it are on the screen at the same time, in any positions. The win depends on how many there are: 8–9, 10–11, or 12 or more (see the Paytable). Several symbols can win at the same time, and their wins are added together.':
-		'Et gevinstsymbol vinder, når der er 8 eller flere af det på skærmen på samme tid, på vilkårlige positioner. Gevinsten afhænger af antallet: 8–9, 10–11, eller 12 eller flere (se udbetalingstabellen). Flere symboler kan vinde på samme tid, og deres gevinster lægges sammen.',
-	'After every win, the winning symbols and all Wilds are removed. The remaining symbols fall down and new symbols drop in from above to fill the empty positions. This repeats for as long as new wins appear.':
-		'Efter hver gevinst fjernes vindersymbolerne og alle Wilds. De resterende symboler falder ned, og nye symboler falder ind ovenfra og fylder de tomme positioner. Det gentages, så længe der opstår nye gevinster.',
-	'A Wild is created only when a Bomb explodes. It substitutes for every paying symbol at the same time and counts toward each of them, so one Wild can be part of several wins. Wilds alone do not form a win.':
-		'Et Wild skabes kun, når en Bombe eksploderer. Det erstatter alle gevinstsymboler på samme tid og tæller for hvert af dem, så ét Wild kan indgå i flere gevinster. Wilds alene danner ikke en gevinst.',
-	'Scatters do not form wins and are never removed during a spin. The number of Scatters on the screen when the spin ends decides the free spins, including Scatters that dropped in during tumbles:':
-		'Scatters danner ikke gevinster og fjernes aldrig under et spin. Antallet af Scatters på skærmen, når spinnet slutter, afgør gratisspinsene, inklusive Scatters, der faldt ind under kaskaderne:',
-	'4 Scatters award 10 free spins.': '4 Scatters giver 10 gratisspins.',
-	'5 Scatters award 15 free spins.': '5 Scatters giver 15 gratisspins.',
-	'6 or more Scatters award 20 free spins.': '6 eller flere Scatters giver 20 gratisspins.',
-	'Multipliers are collected into a total multiplier that multiplies every win awarded after them. Multipliers, Bombs and Cloners can appear on the first screen of a spin or among the new symbols that drop in during tumbles.':
-		'Multiplikatorer samles i en samlet multiplikator, der ganger hver gevinst, der udbetales efter dem. Multiplikatorer, Bomber og Klonere kan dukke op på et spins første skærm eller blandt de nye symboler, der falder ind under kaskaderne.',
-	'Values: each Multiplier is worth __0__.': 'Værdier: hver Multiplikator er __0__ værd.',
-	'Landing: one to three Multipliers can appear at the same time.':
-		'Landing: én til tre Multiplikatorer kan dukke op på samme tid.',
-	'Collection: whenever Multipliers are on the screen, they are all collected before any win is awarded. They are removed, their values are added to the total multiplier, and new symbols drop in to fill their positions.':
-		'Indsamling: når der er Multiplikatorer på skærmen, samles de alle, før nogen gevinst udbetales. De fjernes, deres værdier lægges til den samlede multiplikator, og nye symboler falder ind på deres pladser.',
-	'Total multiplier: the sum of all Multiplier values collected. It multiplies every win awarded after it is collected. Wins awarded earlier in the spin are not multiplied. With no Multiplier collected, wins are not multiplied.':
-		'Samlet multiplikator: summen af alle indsamlede Multiplikatorværdier. Den ganger hver gevinst, der udbetales, efter at den er samlet. Gevinster udbetalt tidligere i spinnet ganges ikke. Uden indsamlet Multiplikator ganges gevinster ikke.',
-	'Base game: the total multiplier starts empty on every spin and lasts only for that spin.':
-		'Basisspil: den samlede multiplikator starter tom i hvert spin og gælder kun for det spin.',
-	'Free spins: the total multiplier lasts for the whole free spins round (see Free Spins).':
-		'Gratisspins: den samlede multiplikator gælder for hele gratisspinrunden (se Gratisspins).',
-	'A Bomb clears the paying symbols around it and turns into a Wild.':
-		'En Bombe fjerner gevinstsymbolerne omkring sig og bliver til et Wild.',
-	'Landing: one or two Bombs can appear at the same time.':
-		'Landing: én eller to Bomber kan dukke op på samme tid.',
-	'When it explodes: only when there is no winning combination on the screen. All Bombs on the screen explode at the same time.':
-		'Hvornår den eksploderer: kun når der ikke er nogen vinderkombination på skærmen. Alle Bomber på skærmen eksploderer på samme tid.',
-	'What it clears: every paying symbol in the 3×3 area centred on the Bomb. At the edges of the screen the area is smaller. Scatters, Wilds, Cloners and other Bombs in the area are not cleared.':
-		'Hvad den fjerner: alle gevinstsymboler i 3×3-området med Bomben i midten. Ved skærmens kanter er området mindre. Scatters, Wilds, Klonere og andre Bomber i området fjernes ikke.',
-	'After it explodes: each Bomb stays in place as a Wild. The remaining symbols fall down, new symbols drop in, and the spin continues in the order of play.':
-		'Efter eksplosionen: hver Bombe bliver liggende som et Wild. De resterende symboler falder ned, nye symboler falder ind, og spinnet fortsætter i spillets rækkefølge.',
-	'The Cloner turns itself and 4 to 11 paying symbols on the screen into one paying symbol, to create or grow a win.':
-		'Kloneren gør sig selv og 4 til 11 gevinstsymboler på skærmen til ét gevinstsymbol for at skabe eller øge en gevinst.',
-	'When it activates: only when there is no winning combination on the screen and no Bomb is left to explode.':
-		'Hvornår den aktiveres: kun når der ikke er nogen vinderkombination på skærmen og ingen Bombe tilbage at sprænge.',
-	'What it does: one paying symbol is chosen at random. The Cloner and 4 to 11 randomly selected paying symbols on the screen all turn into that symbol.':
-		'Hvad den gør: ét gevinstsymbol vælges tilfældigt. Kloneren og 4 til 11 tilfældigt valgte gevinstsymboler på skærmen bliver alle til det symbol.',
-	'What it does not change: Scatters, Wilds, Bombs and Multipliers.':
-		'Hvad den ikke ændrer: Scatters, Wilds, Bomber og Multiplikatorer.',
-	'After it activates: wins are checked again and the spin continues in the order of play.':
-		'Efter aktiveringen: gevinster tjekkes igen, og spinnet fortsætter i spillets rækkefølge.',
-	'Only one Cloner can be on the screen at a time.':
-		'Der kan kun være én Kloner på skærmen ad gangen.',
-	'Each step of a spin resolves in this order, until nothing applies:':
-		'Hvert trin i et spin afvikles i denne rækkefølge, indtil intet længere gælder:',
-	'All Multipliers on the screen are collected.': 'Alle Multiplikatorer på skærmen samles.',
-	'Winning symbols are awarded and the screen tumbles.':
-		'Vindersymboler udbetales, og en kaskade følger.',
-	'If there is no win, all Bombs explode.': 'Er der ingen gevinst, eksploderer alle Bomber.',
-	'If there is no win and no Bomb, the Cloner activates.':
-		'Er der ingen gevinst og ingen Bombe, aktiveres Kloneren.',
-	'When there is no win, no Bomb and no Cloner, the spin ends.':
-		'Når der ikke er nogen gevinst, Bombe eller Kloner, slutter spinnet.',
-	'4, 5, or 6 or more Scatters at the end of a base game spin award 10, 15 or 20 free spins, played with a total multiplier that keeps growing for the whole round. Free spins follow all base game rules, with these differences:':
-		'4, 5, eller 6 eller flere Scatters i slutningen af et spin i basisspillet giver 10, 15 eller 20 gratisspins, der spilles med en samlet multiplikator, som vokser hele runden. Gratisspins følger alle basisspillets regler, med disse forskelle:',
-	'Persistent multiplier: the total multiplier is not reset between free spins. Every Multiplier collected during the round adds to it, and it multiplies every win until the round ends. A multiplier collected on the triggering base game spin is not carried into free spins.':
-		'Vedvarende multiplikator: den samlede multiplikator nulstilles ikke mellem gratisspins. Hver Multiplikator, der samles i runden, lægges til den, og den ganger hver gevinst, indtil runden slutter. En multiplikator samlet i det udløsende spin i basisspillet overføres ikke til gratisspinsene.',
-	'Features: Multipliers, Bombs and Cloners appear more often than in the base game.':
-		'Funktioner: Multiplikatorer, Bomber og Klonere dukker oftere op end i basisspillet.',
-	'Retrigger: 3 or more Scatters at the end of a free spin award 5 extra free spins. There is no limit on retriggers.':
-		'Genudløsning: 3 eller flere Scatters i slutningen af et gratisspin giver 5 ekstra gratisspins. Der er ingen grænse for genudløsninger.',
-	'Blast Mode and Free Spins Boost are switched on and off in the feature menu while the game is idle. Only one can be on at a time. While one is on, each spin is played at the multiple of the base __0__ shown below, and wins stay multiples of the base __0__.':
-		'Sprængningstilstand og Gratisspin-boost slås til og fra i funktionsmenuen, mens spillet er i hvile. Kun én kan være slået til ad gangen. Mens én er slået til, spilles hvert spin til det multiplum af grundindsatsen, der står nedenfor, og gevinster forbliver multipla af grundindsatsen.',
-	'Blast Mode: __0__ the base __1__ per spin. Multipliers, Bombs and Cloners appear more often in the base game, and free spins trigger more often.':
-		'Sprængningstilstand: __0__ grundindsatsen pr. spin. Multiplikatorer, Bomber og Klonere dukker oftere op i basisspillet, og gratisspins udløses oftere.',
-	'Free Spins Boost: __0__ the base __1__ per spin. Free spins trigger more often, and triggers with 5 or more Scatters, which award more free spins, become more likely. The base game is otherwise the same as the main game.':
-		'Gratisspin-boost: __0__ grundindsatsen pr. spin. Gratisspins udløses oftere, og udløsninger med 5 eller flere Scatters, som giver flere gratisspins, bliver mere sandsynlige. Ellers er basisspillet det samme som hovedspillet.',
-	'Each of these three modes goes straight into free spins, without a base game spin, and asks for confirmation before it starts. The number of free spins is drawn at random: __0__.':
-		'Hver af disse tre tilstande går direkte til gratisspins uden et spin i basisspillet og beder om bekræftelse, før den starter. Antallet af gratisspins trækkes tilfældigt: __0__.',
-	'__0__ the base __1__. The free spins are the same as in the main game.':
-		'__0__ grundindsatsen. Gratisspinsene er de samme som i hovedspillet.',
-	'__0__ the base __1__. Free spins where Multipliers, Bombs and Cloners appear much more often than in the main game.':
-		'__0__ grundindsatsen. Gratisspins, hvor Multiplikatorer, Bomber og Klonere dukker meget oftere op end i hovedspillet.',
-	'__0__ the base __1__. Free spins that start with a persistent total multiplier already active, drawn at random from __2__. Multipliers collected during the round add to it.':
-		'__0__ grundindsatsen. Gratisspins, der starter med en vedvarende samlet multiplikator, som allerede er aktiv, trukket tilfældigt blandt __2__. Multiplikatorer samlet i runden lægges til den.',
-	"Wins from tumbles, features and free spins in one round are added together into the round's total win.":
-		'Gevinster fra kaskader, funktioner og gratisspins i én runde lægges sammen til rundens samlede gevinst.',
-	'Scatters award free spins in any position.': 'Scatters giver gratisspins i enhver position.',
-	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.':
-		'Den maksimale gevinst for hver tilstand, angivet under Spiltilstande, er den højeste gevinst, den tilstand kan udbetale.',
-	'Spin: Start a spin at the current __0__ amount.':
-		'Spin: starter et spin med det aktuelle indsatsbeløb.',
+	'Disclaimer': 'Ansvarsfraskrivelse',
+	'Cost': 'Pris',
+	'Spin: Start a spin at the current __0__ amount.': 'Spin: starter et spin med det aktuelle indsatsbeløb.',
 	'Stop: Stop the reels early during a spin.': 'Stop: stopper hjulene tidligt under et spin.',
-	'Autoplay: Spin automatically a set number of times.':
-		'Autospil: spinner automatisk et fastsat antal gange.',
+	'Autoplay: Spin automatically a set number of times.': 'Autospil: spinner automatisk et fastsat antal gange.',
 	'Turbo: Speed up animations.': 'Turbo: gør animationerne hurtigere.',
-	'Buy Feature (Scatter symbol): Open the feature menu with the three free spins modes and the Blast Mode and Free Spins Boost switches.':
-		'Køb funktion (Scatter-symbol): åbner funktionsmenuen med de tre gratisspintilstande og kontakterne til Sprængningstilstand og Gratisspin-boost.',
 	'+/−: Increase or decrease the __0__ amount.': '+/−: øger eller sænker indsatsbeløbet.',
 	'Menu (☰): Open the menu.': 'Menu (☰): åbner menuen.',
-	'Paytable: View the symbol payout values.':
-		'Udbetalingstabel: viser symbolernes udbetalingsværdier.',
-	'Game Rules: View the game rules and the disclaimer.':
-		'Spilleregler: viser spillereglerne og ansvarsfraskrivelsen.',
+	'Game Rules: View the game rules and the disclaimer.': 'Spilleregler: viser spillereglerne og ansvarsfraskrivelsen.',
 	'Sound: Turn game sounds on or off.': 'Lyd: slår spillets lyde til eller fra.',
-	'Settings: Adjust game settings.': 'Indstillinger: justerer spillets indstillinger.',
-	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.':
-		'Fejlfunktion annullerer alle gevinster og spil. En stabil internetforbindelse er påkrævet. I tilfælde af afbrydelse skal spillet genindlæses for at afslutte eventuelle ufærdige runder. Det forventede afkast beregnes over mange spil. Spillets visning repræsenterer ikke nogen fysisk enhed og er kun til illustrative formål. Gevinster afregnes i henhold til beløbet modtaget fra Remote Game Server og ikke fra hændelser i webbrowseren.',
-	Paytable: 'Udbetalingstabel',
-	'Values are shown for the current base __0__. A symbol wins when 8 or more of it are on the screen, in any positions.':
-		'Værdierne vises for den aktuelle grundindsats. Et symbol vinder, når der er 8 eller flere af det på skærmen, på vilkårlige positioner.',
+	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.': 'Fejlfunktion annullerer alle gevinster og spil. En stabil internetforbindelse er påkrævet. I tilfælde af afbrydelse skal spillet genindlæses for at afslutte eventuelle ufærdige runder. Det forventede afkast beregnes over mange spil. Spillets visning repræsenterer ikke nogen fysisk enhed og er kun til illustrative formål. Gevinster afregnes i henhold til beløbet modtaget fra Remote Game Server og ikke fra hændelser i webbrowseren.',
 	'Special Symbols': 'Specielle symboler',
 	'Symbol Payouts': 'Symboludbetalinger',
-	'Created only when a Bomb explodes. Substitutes for every paying symbol and counts toward each of them. Wilds alone do not form a win.':
-		'Skabes kun, når en Bombe eksploderer. Erstatter alle gevinstsymboler og tæller for hvert af dem. Wilds alene danner ikke en gevinst.',
-	'4 Scatters = 10 Free Spins\n5 Scatters = 15 Free Spins\n6 or more = 20 Free Spins\n3 or more during Free Spins = 5 more Free Spins':
-		'4 Scatters = 10 gratisspins\n5 Scatters = 15 gratisspins\n6 eller flere = 20 gratisspins\n3 eller flere under gratisspins = 5 gratisspins mere',
-	'Worth __0__. Collected into the total multiplier before any win is awarded.':
-		'Værd __0__. Samles i den samlede multiplikator, før nogen gevinst udbetales.',
-	'When there is no win, it clears the paying symbols in the 3×3 area around it and stays as a Wild.':
-		'Er der ingen gevinst, fjerner den gevinstsymbolerne i 3×3-området omkring sig og bliver liggende som et Wild.',
-	'When there is no win and no Bomb, it turns itself and 4 to 11 paying symbols into one paying symbol chosen at random.':
-		'Er der ingen gevinst og ingen Bombe, gør den sig selv og 4 til 11 gevinstsymboler til ét tilfældigt valgt gevinstsymbol.',
-	'Brain Jar': 'Hjerneglas',
-	Heart: 'Hjerte',
-	Eyeball: 'Øjeæble',
-	Hand: 'Hånd',
-	REPLAY: 'GENAFSPIL',
+	'REPLAY': 'GENAFSPIL',
 	'Bet Replay': 'Genafspilning af indsats',
+	'Mode': 'Tilstand',
+	'Max win': 'Maks. gevinst',
+	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.': 'Den maksimale gevinst for hver tilstand, angivet under Spiltilstande, er den højeste gevinst, den tilstand kan udbetale.',
 	'Base Bet': 'Grundindsats',
 	'Cost Multiplier': 'Omkostningsmultiplikator',
 	'Total Bet Cost': 'Samlet indsatsomkostning',
@@ -197,6 +61,77 @@ export default {
 	'Total Win': 'Samlet gevinst',
 	'Start Replay': 'Start genafspilning',
 	'Replay Again': 'Genafspil igen',
-	'This is a replay of a previous bet round. No bets will be placed.':
-		'Dette er en genafspilning af en tidligere runde. Der placeres ingen indsatser.',
+	'This is a replay of a previous bet round. No bets will be placed.': 'Dette er en genafspilning af en tidligere runde. Der placeres ingen indsatser.',
+	'3 Pot Heist is a __0__-reel, __1__-row ways slot with __2__ ways to win. Coins and a Collect can land on the reels, and three Pots can open Free Spins with their own features.': '3 Pot Heist er en ways-slot med __0__ hjul, __1__ rækker og __2__ måder at vinde på. Mønter og et Collect kan lande på hjulene, og tre Pots kan åbne gratisspins med deres egne funktioner.',
+	'The theoretical return to player (RTP) is __0__ in every mode.': 'Den teoretiske tilbagebetaling til spilleren (RTP) er __0__ i alle tilstande.',
+	'The maximum win is __0__ the base bet.': 'Den maksimale gevinst er __0__ grundindsatsen.',
+	'Ways Wins': 'Ways-gevinster',
+	'A paying symbol wins when it lands on 3 or more adjacent reels, starting from the leftmost reel, in any rows.': 'Et gevinstsymbol vinder, når det lander på 3 eller flere tilstødende hjul, startende fra hjulet længst til venstre, i vilkårlige rækker.',
+	'Ways: the number of ways is the number of that symbol on each reel, multiplied together. The win is the pay for that symbol, shown in the paytable per way, times the number of ways.': 'Måder: antallet af måder er antallet af det pågældende symbol på hvert hjul, ganget med hinanden. Gevinsten er udbetalingen for symbolet, som vises i udbetalingstabellen pr. måde, gange antallet af måder.',
+	'Each symbol pays only its longest win. Several symbols can win at the same time, and all their wins are added together.': 'Hvert symbol udbetaler kun sin længste gevinst. Flere symboler kan vinde på samme tid, og alle deres gevinster lægges sammen.',
+	'All payouts are multiples of the base bet.': 'Alle udbetalinger er multipla af grundindsatsen.',
+	'Wild: lands on reels 2 to 6. It substitutes for every paying symbol at the same time and counts toward each of them. It does not pay on its own.': 'Wild: lander på hjul 2 til 6. Det erstatter alle gevinstsymboler på samme tid og tæller for hvert af dem. Det udbetaler ikke i sig selv.',
+	'Coins and Collect': 'Mønter og Collect',
+	'Coins carry a value. A Collect collects the values of all Coins on the screen and pays their total.': 'Mønter bærer en værdi. Et Collect indsamler værdierne af alle Mønter på skærmen og udbetaler deres sum.',
+	'Values: each Coin is worth __0__ the base bet.': 'Værdier: hver Mønt er __0__ grundindsatsen værd.',
+	'Base game: Coins land on reels 1 to 5 and at most one Collect lands on reel 6. Coins pay only when a Collect is on the screen.': 'Basisspil: Mønter lander på hjul 1 til 5, og højst ét Collect lander på hjul 6. Mønter udbetaler kun, når der er et Collect på skærmen.',
+	'Free Spins: Coins and Collects can land on any reel, and up to two Collects can land on the same spin.': 'Gratisspins: Mønter og Collects kan lande på ethvert hjul, og op til to Collects kan lande i samme spin.',
+	'Several Collects: every Collect collects the full total of all Coins. Two Collects pay the total twice.': 'Flere Collects: hvert Collect indsamler den fulde sum af alle Mønter. To Collects udbetaler summen to gange.',
+	'Pots': 'Pots',
+	'Three Pot symbols can land on the reels: cash, diamond and gold. Each one belongs to a loot bag above the reels and to one Free Spins feature.': 'Tre Pot-symboler kan lande på hjulene: kontanter, diamant og guld. Hvert af dem hører til en byttesæk over hjulene og til én gratisspinfunktion.',
+	'Pot 1 (cash): +2 Rows. Pot 2 (diamond): Moving Collect. Pot 3 (gold): Multiplier Reel.': 'Pot 1 (kontanter): +2 Rækker. Pot 2 (diamant): Vandrende Collect. Pot 3 (guld): Multiplikatorhjul.',
+	'Landing: each reel can show at most one Pot. Pots do not pay and do not count for ways wins.': 'Landing: hvert hjul kan højst vise én Pot. Pots udbetaler ikke og tæller ikke med i ways-gevinster.',
+	'Opening: when Pots are on the screen, they may open at the end of the spin. Only Pot types that are on the screen can open, and every Pot of a type that opens takes part.': 'Åbning: når der er Pots på skærmen, kan de åbne i slutningen af spinnet. Kun Pot-typer, der er på skærmen, kan åbne, og hver Pot af en type, der åbner, deltager.',
+	'Combinations: one, two or all three Pot types can open on the same spin. The Free Spins are played with the features of every Pot type that opened.': 'Kombinationer: én, to eller alle tre Pot-typer kan åbne i samme spin. Gratisspinsene spilles med funktionerne fra hver Pot-type, der åbnede.',
+	'Loot bags: a Pot symbol that lands is thrown into its bag. How full a bag looks is for show only: it does not change whether a Pot opens.': 'Byttesække: et Pot-symbol, der lander, kastes i sin sæk. Hvor fuld en sæk ser ud, er kun for syns skyld: det ændrer ikke på, om en Pot åbner.',
+	'Pots do not land in Free Spins.': 'Pots lander ikke i gratisspins.',
+	'Each base game spin resolves in this order:': 'Hvert spin i basisspillet afvikles i denne rækkefølge:',
+	'The reels stop, with any Coins, Collect and Pots.': 'Hjulene stopper med eventuelle Mønter, Collect og Pots.',
+	'The Collect win and the ways wins are paid.': 'Collect-gevinsten og ways-gevinsterne udbetales.',
+	'If Pots are on the screen, they may open and award Free Spins.': 'Hvis der er Pots på skærmen, kan de åbne og give gratisspins.',
+	'Open Pots award __0__ Free Spins, played with the features of every Pot type that opened.': 'Åbne Pots giver __0__ gratisspins, der spilles med funktionerne fra hver Pot-type, der åbnede.',
+	'Free Spins follow all base game rules, with the differences below.': 'Gratisspins følger alle basisspillets regler, med forskellene nedenfor.',
+	'Features: the features of the open Pots are active on every free spin, for the whole round. Features from several Pots work together.': 'Funktioner: funktionerne fra de åbne Pots er aktive i hvert gratisspin i hele runden. Funktioner fra flere Pots virker sammen.',
+	'Coins and Collects: can land on any reel, with up to two Collects per spin.': 'Mønter og Collects: kan lande på ethvert hjul, med op til to Collects pr. spin.',
+	'No retriggers: the round is always __0__ Free Spins. No Pots land during Free Spins.': 'Ingen genudløsninger: runden er altid __0__ gratisspins. Ingen Pots lander under gratisspins.',
+	'Open Pots': 'Åbne Pots',
+	'Screen': 'Skærm',
+	'Moving Collect': 'Vandrende Collect',
+	'Multiplier Reel': 'Multiplikatorhjul',
+	'Pot 1: +2 Rows': 'Pot 1: +2 Rækker',
+	'The screen grows to __0__ reels × 6 rows for the whole Free Spins round, with __1__ ways to win. Coins, Collects, the Moving Collect and the Multiplier Reel work the same way on the bigger screen.': 'Skærmen vokser til __0__ hjul × 6 rækker i hele gratisspinrunden, med __1__ måder at vinde på. Mønter, Collects, det Vandrende Collect og Multiplikatorhjulet virker på samme måde på den større skærm.',
+	'Pot 2: Moving Collect': 'Pot 2: Vandrende Collect',
+	'On every free spin, a Moving Collect lands on a random position of the screen.': 'I hvert gratisspin lander et Vandrende Collect på en tilfældig position på skærmen.',
+	'Landing: it can land on any reel and any row, including reel 1. It replaces the symbol in that position.': 'Landing: det kan lande på ethvert hjul og i enhver række, også på hjul 1. Det erstatter symbolet på den position.',
+	'Wild: it substitutes for every paying symbol, like a Wild, and counts on whichever reel it lands.': 'Wild: det erstatter alle gevinstsymboler, ligesom et Wild, og tæller på det hjul, det lander på.',
+	'Collect: it also collects the values of all Coins on the screen, like a Collect. Together with regular Collects, each one pays the full total of all Coins.': 'Collect: det indsamler også værdierne af alle Mønter på skærmen, ligesom et Collect. Sammen med almindelige Collects udbetaler hvert af dem den fulde sum af alle Mønter.',
+	'Pot 3: Multiplier Reel': 'Pot 3: Multiplikatorhjul',
+	'On every free spin, the Multiplier Reel spins with the reels and stops on one multiplier.': 'I hvert gratisspin spinner Multiplikatorhjulet sammen med hjulene og stopper på én multiplikator.',
+	'Values: the reel stops on __0__.': 'Værdier: hjulet stopper på __0__.',
+	'Display: the value between the pointers is the multiplier for the spin; the values around it are its neighbours on the reel.': 'Visning: værdien mellem pilene er spinnets multiplikator; værdierne omkring den er dens naboer på hjulet.',
+	'Wins: the multiplier multiplies every ways win and every Collect win of that spin.': 'Gevinster: multiplikatoren ganger hver ways-gevinst og hver Collect-gevinst i det spin.',
+	'Duration: the multiplier applies to one spin only. A new multiplier is drawn on every free spin.': 'Varighed: multiplikatoren gælder kun for ét spin. En ny multiplikator trækkes i hvert gratisspin.',
+	'The game has six modes, chosen in the bonus menu. Each one costs a multiple of the base bet.': 'Spillet har seks tilstande, som vælges i bonusmenuen. Hver af dem koster et multiplum af grundindsatsen.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: gratisspins udløses __1__ oftere, og basisspillet har flere Wilds og flere Collects. Det forbliver slået til i hvert spin, indtil det slås fra.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has many more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: gratisspins udløses __1__ oftere, og basisspillet har mange flere Wilds og flere Collects. Det forbliver slået til i hvert spin, indtil det slås fra.',
+	'__0__: goes straight into __1__ Free Spins, without a base game spin, with one Pot feature drawn at random.': '__0__: går direkte til __1__ gratisspins uden et spin i basisspillet, med én Pot-funktion trukket tilfældigt.',
+	'__0__: goes straight into __1__ Free Spins with two Pot features drawn at random.': '__0__: går direkte til __1__ gratisspins med to Pot-funktioner trukket tilfældigt.',
+	'__0__: goes straight into __1__ Free Spins with all three Pot features.': '__0__: går direkte til __1__ gratisspins med alle tre Pot-funktioner.',
+	'All wins of a spin, and all wins of a Free Spins round, are added together into the round\'s total win.': 'Alle gevinster i et spin og alle gevinster i en gratisspinrunde lægges sammen til rundens samlede gevinst.',
+	'Free Spins are played at the base bet of the spin that awarded them.': 'Gratisspins spilles med grundindsatsen fra det spin, der gav dem.',
+	'Pots award Free Spins in any position.': 'Pots giver gratisspins i enhver position.',
+	'Bonus (the cat): Open the bonus menu with the __0__ and __1__ switches and the three Free Spins modes.': 'Bonus (katten): åbner bonusmenuen med kontakterne til __0__ og __1__ og de tre gratisspintilstande.',
+	'Wild': 'Wild',
+	'Lands on reels 2 to 6. Substitutes for every paying symbol. Does not pay on its own.': 'Lander på hjul 2 til 6. Erstatter alle gevinstsymboler. Udbetaler ikke i sig selv.',
+	'Coin': 'Mønt',
+	'Carries one of these values: __0__. Coins pay only when a Collect is on the screen.': 'Bærer en af disse værdier: __0__. Mønter udbetaler kun, når der er et Collect på skærmen.',
+	'Collect': 'Collect',
+	'Collects the values of all Coins on the screen and pays their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.': 'Indsamler værdierne af alle Mønter på skærmen og udbetaler deres sum. I gratisspins med Pot 2 lander et Vandrende Collect i hvert spin: det er også Wild.',
+	'Pot 1: Cash': 'Pot 1: Kontanter',
+	'Goes into the cash bag. When the Pot opens: __0__ Free Spins with +2 Rows (a 6×6 screen).': 'Går i kontantsækken. Når Potten åbner: __0__ gratisspins med +2 Rækker (en 6×6-skærm).',
+	'Pot 2: Diamond': 'Pot 2: Diamant',
+	'Goes into the diamond bag. When the Pot opens: __0__ Free Spins with a Moving Collect that is also Wild.': 'Går i diamantsækken. Når Potten åbner: __0__ gratisspins med et Vandrende Collect, der også er Wild.',
+	'Pot 3: Gold': 'Pot 3: Guld',
+	'Goes into the gold bag. When the Pot opens: __0__ Free Spins with the Multiplier Reel.': 'Går i guldsækken. Når Potten åbner: __0__ gratisspins med Multiplikatorhjulet.',
+	'Values are shown for the current bet and are paid per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.': 'Værdierne vises for den aktuelle indsats og udbetales pr. måde. Et symbol vinder på 3 til 6 tilstødende hjul, startende fra hjulet længst til venstre: gevinsten er dets værdi gange antallet af måder.',
 };

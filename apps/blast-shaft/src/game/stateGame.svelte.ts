@@ -265,7 +265,17 @@ const portraitStage = () => {
  * buttons are a column on the right, the plate keeps clear of it.
  * Main-layout units; plate and counters board-local. undefined on the other
  * layouts and with the themed bar.
+ *
+ * 2026-12-03 (Evtim, with the night scene behind the board: "for desktop we can move
+ * the multiplier board out of the way, position it below the logo, this way it will not
+ * cover the tower"): PLATE_UNDER_LOGO puts the plate in the logo's column, under it,
+ * with FREE SPINS under the plate; nothing then stands right of the frame, so the frame
+ * may run to the right edge (desktop) or to the button column (landscape).
  */
+// per layout: the plate under the logo (true) or right of the frame (false, as it was)
+const PLATE_UNDER_LOGO = { desktop: true, landscape: true };
+// the logo -> the plate under it, board-local
+const PLATE_UNDER_GAP = SYMBOL_SIZE * 0.16;
 // GenericUI.svelte, measured in the browser: standard units (1920x1080), x from
 // the canvas centre, y up from the canvas bottom (catTop: his crown, with room
 // for his tilt). Re-measure if the bar changes.
@@ -311,6 +321,10 @@ const sideStage = () => {
 	const plate = plateSize();
 	const frameWidth1 = FRAME_LEFT + BOARD_SIZES.width + FRAME_RIGHT;
 	const logoScale = (scale: number) => Math.min(scale, 1);
+	const plateLeft = PLATE_UNDER_LOGO[type];
+	// the left column: the logo, and the plate when it stands under it
+	const columnWidth = (scale: number) =>
+		Math.max(LOGO_HEIGHT * LOGO_ASPECT * logoScale(scale), plateLeft ? plate.width * scale : 0);
 	const minX = left + SIDE_EDGE;
 	const ui = GENERIC_UI.desktop;
 	// where the beam may come down to (standard units over the bottom) and the band
@@ -326,8 +340,8 @@ const sideStage = () => {
 	const maxX = type === 'desktop' ? left + visibleWidth - SIDE_EDGE : centre + GENERIC_UI.landscape.columnLeft * k - SIDE_EDGE;
 	// the frame's left edge may run from `lo` to `hi` at this scale (lo > hi: no room)
 	const span = (scale: number, place: (typeof placements)[number]) => ({
-		lo: Math.max(place.min, minX + LOGO_HEIGHT * LOGO_ASPECT * logoScale(scale) + SIDE_GAP),
-		hi: Math.min(place.max, maxX - SIDE_GAP - plate.width * scale) - frameWidth1 * scale,
+		lo: Math.max(place.min, minX + columnWidth(scale) + SIDE_GAP),
+		hi: Math.min(place.max, maxX - (plateLeft ? 0 : SIDE_GAP + plate.width * scale)) - frameWidth1 * scale,
 	});
 	// the largest board, but a board pushed off the middle must be clearly larger
 	// than a centred one to win (1600x900: 1.111 against the side of Spin vs 1.098 centred)
@@ -362,19 +376,22 @@ const sideStage = () => {
 	const boardLeft = frameLeft + FRAME_LEFT * scale;
 	const boardTop = top + SIDE_TOP + FRAME_TOP * scale;
 	// board-local
-	const logoX = (frameLeft - SIDE_GAP - logo.width / 2 - boardLeft) / scale;
+	// the logo (and the plate under it) centred in the left column
+	const logoX = (frameLeft - SIDE_GAP - columnWidth(scale) / 2 - boardLeft) / scale;
 	const logoY = (LOGO_DROP * logo.height) / scale;
-	const plateX = BOARD_SIZES.width + FRAME_RIGHT + SIDE_GAP / scale + plate.width / 2;
-	const counterY = Math.max(logoY + logo.height / 2 / scale, logoY + plate.height / 2) + SIDE_COUNTER_DROP;
+	const logoBottom = logoY + logo.height / 2 / scale;
+	const plateX = plateLeft ? logoX : BOARD_SIZES.width + FRAME_RIGHT + SIDE_GAP / scale + plate.width / 2;
+	const plateY = plateLeft ? logoBottom + PLATE_UNDER_GAP + plate.height / 2 : logoY;
+	const counterY = (plateLeft ? plateY + plate.height / 2 : Math.max(logoBottom, logoY + plate.height / 2)) + SIDE_COUNTER_DROP;
 	return {
 		scale,
 		boardX: boardLeft + (BOARD_SIZES.width / 2) * scale,
 		boardY: boardTop + (BOARD_SIZES.height / 2) * scale,
 		/** main units, centre */
 		logo: { x: boardLeft + logoX * scale, y: boardTop + logoY * scale, ...logo },
-		plate: { x: plateX, y: logoY },
+		plate: { x: plateX, y: plateY },
 		counters: {
-			left: { x: logoX, y: counterY, room: logo.width / scale },
+			left: { x: logoX, y: counterY, room: columnWidth(scale) / scale },
 			// unused here: the win is on the beam (winBeamLayout)
 			right: { x: plateX, y: counterY, room: plate.width },
 		},

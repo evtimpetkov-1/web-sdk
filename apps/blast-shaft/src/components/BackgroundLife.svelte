@@ -4,6 +4,7 @@
 
 	import { getContext } from '../game/context';
 	import { BG_LIFE, type BgLife } from '../game/bgLife';
+	import { BASE_SCENE } from '../game/constants';
 	import { draughtNow, reducedMotion } from '../game/draught';
 	import { SHAKE_PRESETS } from './SceneShake.svelte';
 
@@ -49,6 +50,9 @@
 		isFreeSpins ? 'fs' : canvas.height > canvas.width ? 'portrait' : 'base',
 	);
 	const art = $derived(BG_LIFE[artKey]);
+	// The night scene (BASE_SCENE) has its own life (NightLife): this layer's lanterns, glints
+	// and roof dust are placed on the tunnel paintings, so it shows in free spins only then.
+	const hidden = $derived(BASE_SCENE === 'night' && artKey !== 'fs');
 	const scale = $derived(Math.max(canvas.width / art.width, canvas.height / art.height));
 	const SHIMMER = { base: 'bsShimmerBase', fs: 'bsShimmerFs', portrait: 'bsShimmerPortrait' } as const;
 
@@ -462,7 +466,7 @@
 </script>
 
 <!-- over the backgrounds (zIndex -2), under everything else at the root -->
-<Container zIndex={-1.5} x={canvas.width / 2} y={canvas.height / 2} {scale}>
+<Container zIndex={-1.5} x={canvas.width / 2} y={canvas.height / 2} {scale} visible={!hidden}>
 	<Sprite
 		key={SHIMMER[artKey]}
 		anchor={0.5}

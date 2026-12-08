@@ -75,13 +75,13 @@
 		]);
 	};
 	const hop = async (position: Position, travel: number) => {
-		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_mult_fly' });
+		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_fly' });
 		lift.set(1, { duration: travel * 0.45, easing: cubicOut }).then(() =>
 			lift.set(0, { duration: travel * 0.55, easing: cubicIn }),
 		);
 		await place(position, travel);
 		// it lands: a short squash and the cell takes the hit
-		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_wild_land' });
+		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_collect_land', forcePlay: true });
 		punch.set(0.86, { duration: 0 });
 		await punch.set(1, { duration: 260 / speed(), easing: backOut });
 	};
@@ -108,11 +108,11 @@
 			}
 			// ... down to the middle of the board, where it grows and waits for the first spin
 			waits = true;
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_mult_fly' });
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_fly' });
 			const travel = 620 / speed();
 			waiting.set(1, { duration: travel, easing: backOut });
 			await y.set(to.y, { duration: travel, easing: cubicOut });
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_wild_land' });
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_collect_land', forcePlay: true });
 			context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'thump' });
 		},
 		collectorHide: () => {

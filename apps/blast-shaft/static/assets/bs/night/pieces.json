@@ -1,0 +1,175 @@
+{
+	"frames": {
+		"n_cloud_1.png": {
+			"frame": {
+				"x": 4,
+				"y": 4,
+				"w": 388,
+				"h": 99
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 388,
+				"h": 99
+			},
+			"sourceSize": {
+				"w": 388,
+				"h": 99
+			}
+		},
+		"n_cloud_2.png": {
+			"frame": {
+				"x": 396,
+				"y": 4,
+				"w": 553,
+				"h": 205
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 553,
+				"h": 205
+			},
+			"sourceSize": {
+				"w": 553,
+				"h": 205
+			}
+		},
+		"n_cloud_3.png": {
+			"frame": {
+				"x": 953,
+				"y": 4,
+				"w": 728,
+				"h": 205
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 728,
+				"h": 205
+			},
+			"sourceSize": {
+				"w": 728,
+				"h": 205
+			}
+		},
+		"n_cloud_4.png": {
+			"frame": {
+				"x": 4,
+				"y": 213,
+				"w": 753,
+				"h": 223
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 753,
+				"h": 223
+			},
+			"sourceSize": {
+				"w": 753,
+				"h": 223
+			}
+		},
+		"n_cloud_5.png": {
+			"frame": {
+				"x": 761,
+				"y": 213,
+				"w": 407,
+				"h": 192
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 407,
+				"h": 192
+			},
+			"sourceSize": {
+				"w": 407,
+				"h": 192
+			}
+		},
+		"n_cloud_6.png": {
+			"frame": {
+				"x": 1172,
+				"y": 213,
+				"w": 710,
+				"h": 204
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 710,
+				"h": 204
+			},
+			"sourceSize": {
+				"w": 710,
+				"h": 204
+			}
+		},
+		"n_lantern.png": {
+			"frame": {
+				"x": 4,
+				"y": 440,
+				"w": 162,
+				"h": 300
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 162,
+				"h": 300
+			},
+			"sourceSize": {
+				"w": 162,
+				"h": 300
+			}
+		},
+		"n_wheel.png": {
+			"frame": {
+				"x": 170,
+				"y": 440,
+				"w": 300,
+				"h": 300
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 300,
+				"h": 300
+			},
+			"sourceSize": {
+				"w": 300,
+				"h": 300
+			}
+		}
+	},
+	"meta": {
+		"app": "blast-shaft build_night.py",
+		"version": "1.0",
+		"image": "pieces.webp",
+		"format": "RGBA8888",
+		"size": {
+			"w": 2048,
+			"h": 744
+		},
+		"scale": "1"
+	}
+}

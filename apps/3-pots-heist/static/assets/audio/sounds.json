@@ -1,266 +1,122 @@
 {
 	"sprite": {
-		"bgm_bs_freespin": [
+		"bgm_ph_freespin": [
 			0,
-			50960.544,
+			38709.07,
 			true
 		],
-		"bgm_bs_main": [
-			51961,
-			49105.441999999995,
+		"bgm_ph_main": [
+			39709,
+			46173.37899999999,
 			true
 		],
-		"bgm_bs_totalwin": [
-			102066,
-			6930.612,
+		"bgm_ph_totalwin": [
+			86882,
+			22503.356,
 			true
 		],
-		"bgm_bs_win_big": [
-			109997,
-			7278.866,
+		"bgm_ph_win_big": [
+			110386,
+			21821.179,
 			true
 		],
-		"bgm_bs_win_epic": [
-			118275,
-			7289.228999999999,
-			true
+		"sfx_ph_anticipation": [
+			133207,
+			2600
 		],
-		"bgm_bs_win_mega": [
-			126565,
-			7295.918000000001,
-			true
+		"sfx_ph_anticipation_hit": [
+			136807,
+			1307.188
 		],
-		"sfx_bs_anticipation": [
-			134861,
-			3000,
-			true
+		"sfx_ph_bag_take": [
+			139114,
+			526.168
 		],
-		"sfx_bs_anticipation_end": [
-			138861,
-			917.279
-		],
-		"sfx_bs_anticipation_start": [
-			140778,
-			723.288
-		],
-		"sfx_bs_blast_hit": [
-			142501,
-			804.626
-		],
-		"sfx_bs_board_dropout": [
-			144306,
-			885.9639999999999
-		],
-		"sfx_bs_bomb_arm": [
-			146192,
-			480
-		],
-		"sfx_bs_bomb_explode": [
-			147672,
-			2000
-		],
-		"sfx_bs_bomb_fuse": [
-			150672,
-			2250,
-			true
-		],
-		"sfx_bs_bomb_land": [
-			153922,
-			490.363
-		],
-		"sfx_bs_bonus_land": [
-			155412,
-			1200
-		],
-		"sfx_bs_buy_confirm": [
-			157612,
-			1103.764
-		],
-		"sfx_bs_cascade_step": [
-			159716,
-			600
-		],
-		"sfx_bs_clone_splat": [
-			161316,
-			600
-		],
-		"sfx_bs_cloner_cast": [
-			162916,
-			891.156
-		],
-		"sfx_bs_cloner_flood": [
-			164807,
-			1080.9979999999998
-		],
-		"sfx_bs_cloner_land": [
-			166888,
-			681.542
-		],
-		"sfx_bs_cluster_amount": [
-			168570,
-			480
-		],
-		"sfx_bs_curtain_close": [
-			170050,
-			844.376
-		],
-		"sfx_bs_curtain_open": [
-			171894,
-			849.365
-		],
-		"sfx_bs_fs_counter": [
-			173743,
-			480
-		],
-		"sfx_bs_fs_intro": [
-			175223,
-			2203.22
-		],
-		"sfx_bs_fs_outro": [
-			178427,
-			2203.243
-		],
-		"sfx_bs_fs_retrigger": [
-			181630,
-			1468.345
-		],
-		"sfx_bs_game_start": [
-			184098,
-			2000
-		],
-		"sfx_bs_mascot_win_1": [
-			187098,
-			2000
-		],
-		"sfx_bs_mascot_win_2": [
-			190098,
-			2000
-		],
-		"sfx_bs_mascot_win_3": [
-			193098,
-			2000
-		],
-		"sfx_bs_mascot_win_4": [
-			196098,
-			2000
-		],
-		"sfx_bs_mascot_win_5": [
-			199098,
-			2000
-		],
-		"sfx_bs_mult_activate": [
-			202098,
-			648.753
-		],
-		"sfx_bs_mult_apply": [
-			203747,
-			1180
-		],
-		"sfx_bs_mult_fly": [
-			205927,
+		"sfx_ph_buy_confirm": [
+			140640,
 			1000
 		],
-		"sfx_bs_mult_land": [
-			207927,
-			856.576
+		"sfx_ph_coin_land": [
+			142640,
+			681.542
 		],
-		"sfx_bs_mult_reset": [
-			209783,
-			600
-		],
-		"sfx_bs_mult_up": [
-			211383,
-			950.998
-		],
-		"sfx_bs_popup_out": [
-			213334,
-			699.2969999999999
-		],
-		"sfx_bs_reel_land": [
-			215034,
-			436.66700000000003
-		],
-		"sfx_bs_scatter_win": [
-			216470,
-			2057.6639999999998
-		],
-		"sfx_bs_shatter": [
-			219528,
-			649.773
-		],
-		"sfx_bs_shower": [
-			221178,
-			3000,
-			true
-		],
-		"sfx_bs_tickup": [
-			225178,
-			3000,
-			true
-		],
-		"sfx_bs_tickup_end": [
-			229178,
-			910.227
-		],
-		"sfx_bs_tumble_drop": [
-			231088,
-			694.2629999999999
-		],
-		"sfx_bs_ui_click": [
-			232782,
-			394.172
-		],
-		"sfx_bs_ui_popup_close": [
-			234177,
-			480
-		],
-		"sfx_bs_ui_popup_open": [
-			235657,
+		"sfx_ph_coin_reveal": [
+			144322,
 			680.249
 		],
-		"sfx_bs_ui_spin": [
-			237337,
+		"sfx_ph_collect_land": [
+			146002,
+			612.88
+		],
+		"sfx_ph_collect_take": [
+			147615,
 			480
 		],
-		"sfx_bs_ui_stop": [
-			238817,
-			448.844
+		"sfx_ph_count_end": [
+			149095,
+			628.005
 		],
-		"sfx_bs_wild_land": [
-			240266,
-			762.313
+		"sfx_ph_count_hit": [
+			150723,
+			600
 		],
-		"sfx_bs_win_big": [
-			242028,
-			2000
+		"sfx_ph_count_loop": [
+			152323,
+			8000,
+			true
 		],
-		"sfx_bs_win_cycle": [
-			245028,
-			723.515
+		"sfx_ph_expand": [
+			161323,
+			1419.4560000000001
 		],
-		"sfx_bs_win_end": [
-			246751,
-			1434.3760000000002
+		"sfx_ph_fly": [
+			163742,
+			349.274
 		],
-		"sfx_bs_win_epic": [
-			249186,
-			2306.5989999999997
+		"sfx_ph_mult_stop": [
+			165092,
+			680.249
 		],
-		"sfx_bs_win_medium": [
-			252492,
-			1092.812
+		"sfx_ph_pop": [
+			166772,
+			164.69400000000002
 		],
-		"sfx_bs_win_mega": [
-			254585,
-			1910.295
+		"sfx_ph_reel_land": [
+			167937,
+			359.252
 		],
-		"sfx_bs_win_small": [
-			257496,
-			912.744
+		"sfx_ph_reel_spin": [
+			169296,
+			3000,
+			true
 		],
-		"sfx_bs_win_zap": [
-			259408,
-			526.168
+		"sfx_ph_slam": [
+			173296,
+			698.481
+		],
+		"sfx_ph_special_land": [
+			174994,
+			800
+		],
+		"sfx_ph_trigger": [
+			176794,
+			2349.478
+		],
+		"sfx_ph_ui_click": [
+			180144,
+			279.433
+		],
+		"sfx_ph_ui_spin": [
+			181423,
+			264.467
+		],
+		"sfx_ph_win_title": [
+			182688,
+			1480
+		],
+		"sfx_ph_win_way": [
+			185168,
+			459.02500000000003
 		]
 	},
 	"src": [
@@ -268,193 +124,88 @@
 		"./assets/audio/sounds.m4a"
 	],
 	"config": {
-		"bgm_bs_freespin": {
+		"bgm_ph_freespin": {
 			"volume": 1
 		},
-		"bgm_bs_main": {
+		"bgm_ph_main": {
 			"volume": 1
 		},
-		"bgm_bs_totalwin": {
+		"bgm_ph_totalwin": {
 			"volume": 1
 		},
-		"bgm_bs_win_big": {
+		"bgm_ph_win_big": {
 			"volume": 1
 		},
-		"bgm_bs_win_epic": {
+		"sfx_ph_anticipation": {
 			"volume": 1
 		},
-		"bgm_bs_win_mega": {
+		"sfx_ph_anticipation_hit": {
 			"volume": 1
 		},
-		"sfx_bs_anticipation": {
+		"sfx_ph_bag_take": {
 			"volume": 1
 		},
-		"sfx_bs_anticipation_end": {
+		"sfx_ph_buy_confirm": {
 			"volume": 1
 		},
-		"sfx_bs_anticipation_start": {
+		"sfx_ph_coin_land": {
 			"volume": 1
 		},
-		"sfx_bs_blast_hit": {
+		"sfx_ph_coin_reveal": {
 			"volume": 1
 		},
-		"sfx_bs_board_dropout": {
+		"sfx_ph_collect_land": {
 			"volume": 1
 		},
-		"sfx_bs_bomb_arm": {
+		"sfx_ph_collect_take": {
 			"volume": 1
 		},
-		"sfx_bs_bomb_explode": {
+		"sfx_ph_count_end": {
 			"volume": 1
 		},
-		"sfx_bs_bomb_fuse": {
+		"sfx_ph_count_hit": {
 			"volume": 1
 		},
-		"sfx_bs_bomb_land": {
+		"sfx_ph_count_loop": {
 			"volume": 1
 		},
-		"sfx_bs_bonus_land": {
+		"sfx_ph_expand": {
 			"volume": 1
 		},
-		"sfx_bs_buy_confirm": {
+		"sfx_ph_fly": {
 			"volume": 1
 		},
-		"sfx_bs_cascade_step": {
+		"sfx_ph_mult_stop": {
 			"volume": 1
 		},
-		"sfx_bs_clone_splat": {
+		"sfx_ph_pop": {
 			"volume": 1
 		},
-		"sfx_bs_cloner_cast": {
+		"sfx_ph_reel_land": {
 			"volume": 1
 		},
-		"sfx_bs_cloner_flood": {
+		"sfx_ph_reel_spin": {
 			"volume": 1
 		},
-		"sfx_bs_cloner_land": {
+		"sfx_ph_slam": {
 			"volume": 1
 		},
-		"sfx_bs_cluster_amount": {
+		"sfx_ph_special_land": {
 			"volume": 1
 		},
-		"sfx_bs_curtain_close": {
+		"sfx_ph_trigger": {
 			"volume": 1
 		},
-		"sfx_bs_curtain_open": {
+		"sfx_ph_ui_click": {
 			"volume": 1
 		},
-		"sfx_bs_fs_counter": {
+		"sfx_ph_ui_spin": {
 			"volume": 1
 		},
-		"sfx_bs_fs_intro": {
+		"sfx_ph_win_title": {
 			"volume": 1
 		},
-		"sfx_bs_fs_outro": {
-			"volume": 1
-		},
-		"sfx_bs_fs_retrigger": {
-			"volume": 1
-		},
-		"sfx_bs_game_start": {
-			"volume": 1
-		},
-		"sfx_bs_mascot_win_1": {
-			"volume": 1
-		},
-		"sfx_bs_mascot_win_2": {
-			"volume": 1
-		},
-		"sfx_bs_mascot_win_3": {
-			"volume": 1
-		},
-		"sfx_bs_mascot_win_4": {
-			"volume": 1
-		},
-		"sfx_bs_mascot_win_5": {
-			"volume": 1
-		},
-		"sfx_bs_mult_activate": {
-			"volume": 1
-		},
-		"sfx_bs_mult_apply": {
-			"volume": 1
-		},
-		"sfx_bs_mult_fly": {
-			"volume": 1
-		},
-		"sfx_bs_mult_land": {
-			"volume": 1
-		},
-		"sfx_bs_mult_reset": {
-			"volume": 1
-		},
-		"sfx_bs_mult_up": {
-			"volume": 1
-		},
-		"sfx_bs_popup_out": {
-			"volume": 1
-		},
-		"sfx_bs_reel_land": {
-			"volume": 1
-		},
-		"sfx_bs_scatter_win": {
-			"volume": 1
-		},
-		"sfx_bs_shatter": {
-			"volume": 1
-		},
-		"sfx_bs_shower": {
-			"volume": 1
-		},
-		"sfx_bs_tickup": {
-			"volume": 1
-		},
-		"sfx_bs_tickup_end": {
-			"volume": 1
-		},
-		"sfx_bs_tumble_drop": {
-			"volume": 1
-		},
-		"sfx_bs_ui_click": {
-			"volume": 1
-		},
-		"sfx_bs_ui_popup_close": {
-			"volume": 1
-		},
-		"sfx_bs_ui_popup_open": {
-			"volume": 1
-		},
-		"sfx_bs_ui_spin": {
-			"volume": 1
-		},
-		"sfx_bs_ui_stop": {
-			"volume": 1
-		},
-		"sfx_bs_wild_land": {
-			"volume": 1
-		},
-		"sfx_bs_win_big": {
-			"volume": 1
-		},
-		"sfx_bs_win_cycle": {
-			"volume": 1
-		},
-		"sfx_bs_win_end": {
-			"volume": 1
-		},
-		"sfx_bs_win_epic": {
-			"volume": 1
-		},
-		"sfx_bs_win_medium": {
-			"volume": 1
-		},
-		"sfx_bs_win_mega": {
-			"volume": 1
-		},
-		"sfx_bs_win_small": {
-			"volume": 1
-		},
-		"sfx_bs_win_zap": {
+		"sfx_ph_win_way": {
 			"volume": 1
 		}
 	}

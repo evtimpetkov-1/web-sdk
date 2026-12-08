@@ -15,7 +15,8 @@
 	 * not key back to the setup pose, so the lights would jump; instead the rig fades and swells
 	 * while its loop keeps running. `onleft` fires once it is gone.
 	 */
-	type Props = { x: number; y: number; leaving: boolean; onleft?: () => void };
+	/** `size`: 1 = a board cell; the multiplier reel's cell is smaller (MultiplierReel) */
+	type Props = { x: number; y: number; leaving: boolean; size?: number; onleft?: () => void };
 	const props: Props = $props();
 
 	// the skeleton's box is 440 rig px wide at 3 rig px per board unit. It is drawn BEHIND the winner
@@ -35,7 +36,7 @@
 </script>
 
 <Container x={props.x} y={props.y} alpha={1 - out.current} scale={1 + 0.08 * out.current}>
-	<SpineProvider key="phWinFrameFx" width={WIDTH}>
+	<SpineProvider key="phWinFrameFx" width={WIDTH * (props.size ?? 1)}>
 		<SpineTrack
 			trackIndex={0}
 			animationName={phase}

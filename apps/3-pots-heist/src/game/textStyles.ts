@@ -28,6 +28,16 @@ export const displayFont = () =>
  */
 // a new list per style: Pixi quotes the names of a fontFamily array in place
 const blackOps = () => ['Black Ops One', 'Inter', 'sans-serif'];
+/**
+ * The game's lettering face (Poppins Black Italic: the counters, the prompts, every Lettering) for the player's
+ * language. The self-hosted Poppins is Latin and Latin Extended: it has every letter of da de es fi fr id pl pt
+ * tr, but not Vietnamese's (ơ ư ạ ...), and a missing glyph falls back on its own, so one word would mix two
+ * faces. Vietnamese takes Alfa Slab One, which has them all (checked 2026-12-03 with fontTools, when the
+ * translations were written). Scripts neither covers (Cyrillic, CJK, Arabic, Devanagari) fall back whole, to
+ * the system sans. Social mode is English.
+ */
+const letteringFont = () =>
+	!stateUrlDerived.social() && stateUrlDerived.lang() === 'vi' ? ['Alfa Slab One', 'Inter', 'sans-serif'] : ['Poppins', 'Inter', 'sans-serif'];
 const OUTLINE = {
 	align: 'center',
 	stroke: { color: '#000000', width: 3 },
@@ -44,7 +54,7 @@ export const BLACK_OPS_CAP_OFFSET = 0.04;
 
 export const counterText = (fontSize: number): TextStyleOptions => ({
 	// the game's lettering (Poppins Black Italic): the logo's gold with the art's ink line
-	fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+	fontFamily: letteringFont(),
 	fontStyle: 'italic',
 	fontWeight: '900',
 	align: 'center',
@@ -59,7 +69,7 @@ export const counterText = (fontSize: number): TextStyleOptions => ({
  */
 export const promptText = (fontSize: number): TextStyleOptions => ({
 	// the game's lettering (Poppins Black Italic), cream with the art's ink line
-	fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+	fontFamily: letteringFont(),
 	fontStyle: 'italic',
 	fontWeight: '900',
 	align: 'center',
@@ -145,7 +155,7 @@ export type LetteringLook = keyof typeof LETTERING;
 export const letteringText = (fontSize: number, look: LetteringLook, wordWrapWidth?: number): TextStyleOptions => {
 	const { fill, stroke } = LETTERING[look];
 	return {
-		fontFamily: ['Poppins', 'Inter', 'sans-serif'],
+		fontFamily: letteringFont(),
 		fontStyle: 'italic',
 		fontWeight: '900',
 		align: 'center',

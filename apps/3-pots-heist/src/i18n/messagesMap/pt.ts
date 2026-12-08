@@ -1,195 +1,59 @@
-// Mad Science's own strings (keys = the English text, see en.ts). Figures are
-// __n__ placeholders filled at runtime; the bet word is written into each sentence.
+// 3 Pot Heist's own strings (keys = the English text, see en.ts). Figures are __n__ placeholders filled at
+// runtime; the bet word is written into each sentence.
 export default {
 	'PRESS ANYWHERE TO CONTINUE': 'TOQUE EM QUALQUER LUGAR PARA CONTINUAR',
-	'WIN ANYWHERE': 'GANHE EM TODA PARTE',
-	'8 or more of a symbol anywhere win. Winners tumble away and new symbols drop in.':
-		'8 ou mais símbolos iguais ganham, onde quer que estejam. Os vencedores caem e novos símbolos entram.',
-	MULTIPLIERS: 'MULTIPLICADORES',
-	'Collected into one total that multiplies every win after it.':
-		'Acumulados em um total que multiplica cada ganho seguinte.',
-	'BOMBS & CLONERS': 'BOMBAS E CLONADORES',
-	'Bombs blast their area and leave a Wild. Cloners turn symbols into copies of one.':
-		'As Bombas explodem sua área e deixam um Wild. Os Clonadores transformam símbolos em cópias de um só.',
-	'4 or more Scatters award 10 to 20 Free Spins. The multiplier keeps growing.':
-		'4 ou mais Scatters concedem de 10 a 20 giros grátis. O multiplicador não para de crescer.',
-	'WIN UP TO __0__': 'GANHE ATÉ __0__',
-	'CONGRATULATIONS!': 'PARABÉNS!',
-	'YOU WON': 'VOCÊ GANHOU',
-	'TOTAL WIN': 'GANHO TOTAL',
-	'BUY FEATURE': 'COMPRA DE FUNÇÃO',
-	'BOOST MODES': 'MODOS IMPULSO',
-	'PER SPIN': 'POR GIRO',
-	ON: 'SIM',
-	OFF: 'NÃO',
-	BUY: 'COMPRAR',
-	'PROSPECTOR FREE SPINS': 'GIROS GRÁTIS GARIMPEIRO',
-	'POWDER KEG FREE SPINS': 'GIROS GRÁTIS BARRIL DE PÓLVORA',
-	'MOTHERLODE FREE SPINS': 'GIROS GRÁTIS VEIO DE OURO',
-	'BLAST MODE': 'MODO EXPLOSÃO',
-	'FREE SPINS BOOST': 'IMPULSO DE GIROS GRÁTIS',
-	'Straight into Free Spins. The number of spins is drawn at random: __0__.':
-		'Direto para os giros grátis. O número de giros é sorteado: __0__.',
-	'Free Spins with far more Multipliers, Cloners and Bombs. __0__ spins at random.':
-		'Giros grátis com muito mais Multiplicadores, Clonadores e Bombas. __0__ giros, por sorteio.',
-	'Free Spins that start with a total multiplier of __0__ to __1__. __2__ spins at random.':
-		'Giros grátis que começam com um multiplicador total de __0__ a __1__. __2__ giros, por sorteio.',
-	'Multipliers, Cloners & Bombs appear __0__ more often. Free Spins trigger __1__ more often.':
-		'Multiplicadores, Clonadores e Bombas aparecem __0__ mais vezes. Os giros grátis são ativados __1__ mais vezes.',
+	'FREE SPINS LEFT': 'GIROS GRÁTIS RESTANTES',
+	'COINS': 'MOEDAS',
+	'LAND WITH VALUES': 'APARECEM COM VALORES',
+	'AWARDS THE SUM OF COINS': 'CONCEDE A SOMA DAS MOEDAS',
+	'+2 ROWS': '+2 LINHAS',
+	'MOVING COLLECT (WILD)': 'COLLECT MÓVEL (WILD)',
+	'MULTIPLIER REEL': 'ROLO MULTIPLICADOR',
+	'POT BOOST': 'IMPULSO DE POTES',
+	'SUPER POT BOOST': 'SUPER IMPULSO DE POTES',
+	'SINGLE POT FREE SPINS': 'GIROS GRÁTIS POTE ÚNICO',
+	'DOUBLE POT FREE SPINS': 'GIROS GRÁTIS POTE DUPLO',
+	'TRIPLE POT FREE SPINS': 'GIROS GRÁTIS POTE TRIPLO',
+	'__0__ Free Spins with one Pot feature, drawn at random.': '__0__ giros grátis com uma função de Pote, sorteada.',
+	'__0__ Free Spins with two Pot features, drawn at random.': '__0__ giros grátis com duas funções de Pote, sorteadas.',
+	'__0__ Free Spins with all three Pot features.': '__0__ giros grátis com as três funções de Pote.',
 	'Free Spins trigger __0__ more often.': 'Os giros grátis são ativados __0__ mais vezes.',
-	bet: 'aposta',
+	'Main game': 'Jogo principal',
+	'Pot Boost': 'Impulso de Potes',
+	'Super Pot Boost': 'Super Impulso de Potes',
+	'Single Pot Free Spins': 'Giros Grátis Pote Único',
+	'Double Pot Free Spins': 'Giros Grátis Pote Duplo',
+	'Triple Pot Free Spins': 'Giros Grátis Pote Triplo',
+	'WITH': 'COM',
+	'WILD': 'WILD',
+	'YOU WON': 'VOCÊ GANHOU',
+	'WIN UP TO __0__': 'GANHE ATÉ __0__',
+	'TOTAL WIN': 'GANHO TOTAL',
+	'bet': 'aposta',
 	'Game Overview': 'Visão geral do jogo',
 	'Game Modes': 'Modos de jogo',
-	'Win Anywhere': 'Ganhe em qualquer lugar',
-	Tumbles: 'Cascatas',
-	Wild: 'Wild',
-	Scatter: 'Scatter',
-	Multiplier: 'Multiplicador',
-	Bomb: 'Bomba',
-	Cloner: 'Clonador',
 	'Order of Play': 'Ordem de jogo',
 	'Free Spins': 'Giros grátis',
-	'Blast Mode and Free Spins Boost': 'Modo Explosão e Impulso de Giros Grátis',
-	'Buy Feature': 'Compra de função',
 	'General Rules': 'Regras gerais',
 	'User Interface Guide': 'Guia da interface',
-	Disclaimer: 'Aviso legal',
-	'Main game': 'Jogo principal',
-	'Blast Mode': 'Modo Explosão',
-	'Free Spins Boost': 'Impulso de Giros Grátis',
-	'Prospector Free Spins': 'Giros Grátis Garimpeiro',
-	'Powder Keg Free Spins': 'Giros Grátis Barril de Pólvora',
-	'Motherlode Free Spins': 'Giros Grátis Veio de Ouro',
-	Mode: 'Modo',
-	Cost: 'Custo',
-	RTP: 'RTP',
-	'Max win': 'Ganho máx.',
-	'Blast Drop is a 6-reel, 5-row cascading slot. There are 9 paying symbols, 4 high and 5 low, and 5 special symbols: Wild, Scatter, Multiplier, Bomb and Cloner.':
-		'Blast Drop é um slot em cascata de 6 rolos e 5 linhas. Há 9 símbolos pagantes, 4 altos e 5 baixos, e 5 símbolos especiais: Wild, Scatter, Multiplicador, Bomba e Clonador.',
-	'The game has six modes. Each mode costs a multiple of the base bet, and in every mode all wins are multiples of the base bet. The RTP is the theoretical return to player, calculated over many rounds.':
-		'O jogo tem seis modos. Cada modo custa um múltiplo da aposta base, e em todos os modos todos os ganhos são múltiplos da aposta base. O RTP é o retorno teórico ao jogador, calculado ao longo de muitas rodadas.',
-	'A paying symbol wins when 8 or more of it are on the screen at the same time, in any positions. The win depends on how many there are: 8–9, 10–11, or 12 or more (see the Paytable). Several symbols can win at the same time, and their wins are added together.':
-		'Um símbolo pagante ganha quando há 8 ou mais dele na tela ao mesmo tempo, em quaisquer posições. O ganho depende de quantos há: 8–9, 10–11, ou 12 ou mais (veja a tabela de pagamentos). Vários símbolos podem ganhar ao mesmo tempo, e seus ganhos são somados.',
-	'After every win, the winning symbols and all Wilds are removed. The remaining symbols fall down and new symbols drop in from above to fill the empty positions. This repeats for as long as new wins appear.':
-		'Após cada ganho, os símbolos vencedores e todos os Wilds são removidos. Os símbolos restantes caem e novos símbolos entram por cima para preencher as posições vazias. Isso se repete enquanto surgirem novos ganhos.',
-	'A Wild is created only when a Bomb explodes. It substitutes for every paying symbol at the same time and counts toward each of them, so one Wild can be part of several wins. Wilds alone do not form a win.':
-		'Um Wild só é criado quando uma Bomba explode. Ele substitui todos os símbolos pagantes ao mesmo tempo e conta para cada um deles, então um Wild pode fazer parte de vários ganhos. Wilds sozinhos não formam ganho.',
-	'Scatters do not form wins and are never removed during a spin. The number of Scatters on the screen when the spin ends decides the free spins, including Scatters that dropped in during tumbles:':
-		'Os Scatters não formam ganhos e nunca são removidos durante um giro. O número de Scatters na tela ao final do giro define os giros grátis, incluindo os Scatters que entraram durante as cascatas:',
-	'4 Scatters award 10 free spins.': '4 Scatters concedem 10 giros grátis.',
-	'5 Scatters award 15 free spins.': '5 Scatters concedem 15 giros grátis.',
-	'6 or more Scatters award 20 free spins.': '6 ou mais Scatters concedem 20 giros grátis.',
-	'Multipliers are collected into a total multiplier that multiplies every win awarded after them. Multipliers, Bombs and Cloners can appear on the first screen of a spin or among the new symbols that drop in during tumbles.':
-		'Os Multiplicadores são acumulados em um multiplicador total que multiplica cada ganho concedido depois deles. Multiplicadores, Bombas e Clonadores podem aparecer na primeira tela de um giro ou entre os novos símbolos que entram durante as cascatas.',
-	'Values: each Multiplier is worth __0__.': 'Valores: cada Multiplicador vale __0__.',
-	'Landing: one to three Multipliers can appear at the same time.':
-		'Aparição: de um a três Multiplicadores podem aparecer ao mesmo tempo.',
-	'Collection: whenever Multipliers are on the screen, they are all collected before any win is awarded. They are removed, their values are added to the total multiplier, and new symbols drop in to fill their positions.':
-		'Coleta: sempre que houver Multiplicadores na tela, todos são coletados antes de qualquer ganho ser concedido. Eles são removidos, seus valores são somados ao multiplicador total, e novos símbolos entram para preencher suas posições.',
-	'Total multiplier: the sum of all Multiplier values collected. It multiplies every win awarded after it is collected. Wins awarded earlier in the spin are not multiplied. With no Multiplier collected, wins are not multiplied.':
-		'Multiplicador total: a soma de todos os valores de Multiplicador coletados. Ele multiplica cada ganho concedido depois de ser coletado. Ganhos concedidos antes no giro não são multiplicados. Sem nenhum Multiplicador coletado, os ganhos não são multiplicados.',
-	'Base game: the total multiplier starts empty on every spin and lasts only for that spin.':
-		'Jogo base: o multiplicador total começa vazio em cada giro e dura apenas aquele giro.',
-	'Free spins: the total multiplier lasts for the whole free spins round (see Free Spins).':
-		'Giros grátis: o multiplicador total dura a rodada inteira de giros grátis (veja Giros grátis).',
-	'A Bomb clears the paying symbols around it and turns into a Wild.':
-		'Uma Bomba remove os símbolos pagantes ao seu redor e se transforma em um Wild.',
-	'Landing: one or two Bombs can appear at the same time.':
-		'Aparição: uma ou duas Bombas podem aparecer ao mesmo tempo.',
-	'When it explodes: only when there is no winning combination on the screen. All Bombs on the screen explode at the same time.':
-		'Quando explode: somente quando não há nenhuma combinação vencedora na tela. Todas as Bombas na tela explodem ao mesmo tempo.',
-	'What it clears: every paying symbol in the 3×3 area centred on the Bomb. At the edges of the screen the area is smaller. Scatters, Wilds, Cloners and other Bombs in the area are not cleared.':
-		'O que remove: todo símbolo pagante na área 3×3 centrada na Bomba. Nas bordas da tela, a área é menor. Scatters, Wilds, Clonadores e outras Bombas na área não são removidos.',
-	'After it explodes: each Bomb stays in place as a Wild. The remaining symbols fall down, new symbols drop in, and the spin continues in the order of play.':
-		'Depois de explodir: cada Bomba fica no lugar como um Wild. Os símbolos restantes caem, novos símbolos entram, e o giro continua na ordem de jogo.',
-	'The Cloner turns itself and 4 to 11 paying symbols on the screen into one paying symbol, to create or grow a win.':
-		'O Clonador transforma a si mesmo e de 4 a 11 símbolos pagantes da tela em um mesmo símbolo pagante, para criar ou aumentar um ganho.',
-	'When it activates: only when there is no winning combination on the screen and no Bomb is left to explode.':
-		'Quando ativa: somente quando não há nenhuma combinação vencedora na tela e nenhuma Bomba resta para explodir.',
-	'What it does: one paying symbol is chosen at random. The Cloner and 4 to 11 randomly selected paying symbols on the screen all turn into that symbol.':
-		'O que faz: um símbolo pagante é escolhido ao acaso. O Clonador e de 4 a 11 símbolos pagantes da tela, escolhidos ao acaso, se transformam todos nesse símbolo.',
-	'What it does not change: Scatters, Wilds, Bombs and Multipliers.':
-		'O que não muda: Scatters, Wilds, Bombas e Multiplicadores.',
-	'After it activates: wins are checked again and the spin continues in the order of play.':
-		'Depois de ativar: os ganhos são verificados de novo e o giro continua na ordem de jogo.',
-	'Only one Cloner can be on the screen at a time.': 'Só pode haver um Clonador na tela por vez.',
-	'Each step of a spin resolves in this order, until nothing applies:':
-		'Cada etapa de um giro é resolvida nesta ordem, até que nada mais se aplique:',
-	'All Multipliers on the screen are collected.': 'Todos os Multiplicadores na tela são coletados.',
-	'Winning symbols are awarded and the screen tumbles.':
-		'Os símbolos vencedores são pagos e ocorre uma cascata.',
-	'If there is no win, all Bombs explode.': 'Se não houver ganho, todas as Bombas explodem.',
-	'If there is no win and no Bomb, the Cloner activates.':
-		'Se não houver ganho nem Bomba, o Clonador é ativado.',
-	'When there is no win, no Bomb and no Cloner, the spin ends.':
-		'Quando não há ganho, nem Bomba, nem Clonador, o giro termina.',
-	'4, 5, or 6 or more Scatters at the end of a base game spin award 10, 15 or 20 free spins, played with a total multiplier that keeps growing for the whole round. Free spins follow all base game rules, with these differences:':
-		'4, 5, ou 6 ou mais Scatters ao final de um giro do jogo base concedem 10, 15 ou 20 giros grátis, jogados com um multiplicador total que continua crescendo durante toda a rodada. Os giros grátis seguem todas as regras do jogo base, com estas diferenças:',
-	'Persistent multiplier: the total multiplier is not reset between free spins. Every Multiplier collected during the round adds to it, and it multiplies every win until the round ends. A multiplier collected on the triggering base game spin is not carried into free spins.':
-		'Multiplicador persistente: o multiplicador total não é zerado entre os giros grátis. Cada Multiplicador coletado durante a rodada é somado a ele, e ele multiplica cada ganho até o fim da rodada. Um multiplicador coletado no giro do jogo base que ativou a função não é levado para os giros grátis.',
-	'Features: Multipliers, Bombs and Cloners appear more often than in the base game.':
-		'Funções: Multiplicadores, Bombas e Clonadores aparecem com mais frequência que no jogo base.',
-	'Retrigger: 3 or more Scatters at the end of a free spin award 5 extra free spins. There is no limit on retriggers.':
-		'Reativação: 3 ou mais Scatters ao final de um giro grátis concedem 5 giros grátis extras. Não há limite de reativações.',
-	'Blast Mode and Free Spins Boost are switched on and off in the feature menu while the game is idle. Only one can be on at a time. While one is on, each spin is played at the multiple of the base __0__ shown below, and wins stay multiples of the base __0__.':
-		'O Modo Explosão e o Impulso de Giros Grátis são ligados e desligados no menu de funções enquanto o jogo está parado. Só um pode estar ligado por vez. Enquanto um estiver ligado, cada giro é jogado no múltiplo da aposta base indicado abaixo, e os ganhos continuam sendo múltiplos da aposta base.',
-	'Blast Mode: __0__ the base __1__ per spin. Multipliers, Bombs and Cloners appear more often in the base game, and free spins trigger more often.':
-		'Modo Explosão: __0__ a aposta base por giro. Multiplicadores, Bombas e Clonadores aparecem com mais frequência no jogo base, e os giros grátis são ativados com mais frequência.',
-	'Free Spins Boost: __0__ the base __1__ per spin. Free spins trigger more often, and triggers with 5 or more Scatters, which award more free spins, become more likely. The base game is otherwise the same as the main game.':
-		'Impulso de Giros Grátis: __0__ a aposta base por giro. Os giros grátis são ativados com mais frequência, e ativações com 5 ou mais Scatters, que concedem mais giros grátis, ficam mais prováveis. No mais, o jogo base é igual ao jogo principal.',
-	'Each of these three modes goes straight into free spins, without a base game spin, and asks for confirmation before it starts. The number of free spins is drawn at random: __0__.':
-		'Cada um destes três modos vai direto para os giros grátis, sem um giro do jogo base, e pede confirmação antes de começar. O número de giros grátis é sorteado: __0__.',
-	'__0__ the base __1__. The free spins are the same as in the main game.':
-		'__0__ a aposta base. Os giros grátis são iguais aos do jogo principal.',
-	'__0__ the base __1__. Free spins where Multipliers, Bombs and Cloners appear much more often than in the main game.':
-		'__0__ a aposta base. Giros grátis em que Multiplicadores, Bombas e Clonadores aparecem com muito mais frequência que no jogo principal.',
-	'__0__ the base __1__. Free spins that start with a persistent total multiplier already active, drawn at random from __2__. Multipliers collected during the round add to it.':
-		'__0__ a aposta base. Giros grátis que começam com um multiplicador total persistente já ativo, sorteado entre __2__. Os Multiplicadores coletados durante a rodada são somados a ele.',
-	"Wins from tumbles, features and free spins in one round are added together into the round's total win.":
-		'Os ganhos de cascatas, funções e giros grátis de uma rodada são somados no ganho total da rodada.',
-	'Scatters award free spins in any position.':
-		'Os Scatters concedem giros grátis em qualquer posição.',
-	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.':
-		'O ganho máximo de cada modo, listado em Modos de jogo, é o maior ganho que esse modo pode conceder.',
-	'Spin: Start a spin at the current __0__ amount.':
-		'Girar: inicia um giro com o valor de aposta atual.',
+	'Disclaimer': 'Aviso legal',
+	'Cost': 'Custo',
+	'Spin: Start a spin at the current __0__ amount.': 'Girar: inicia um giro com o valor de aposta atual.',
 	'Stop: Stop the reels early during a spin.': 'Parar: para os rolos mais cedo durante um giro.',
-	'Autoplay: Spin automatically a set number of times.':
-		'Jogo automático: gira automaticamente um número definido de vezes.',
+	'Autoplay: Spin automatically a set number of times.': 'Jogo automático: gira automaticamente um número definido de vezes.',
 	'Turbo: Speed up animations.': 'Turbo: acelera as animações.',
-	'Buy Feature (Scatter symbol): Open the feature menu with the three free spins modes and the Blast Mode and Free Spins Boost switches.':
-		'Compra de função (símbolo Scatter): abre o menu de funções com os três modos de giros grátis e os botões do Modo Explosão e do Impulso de Giros Grátis.',
 	'+/−: Increase or decrease the __0__ amount.': '+/−: aumenta ou diminui o valor da aposta.',
 	'Menu (☰): Open the menu.': 'Menu (☰): abre o menu.',
-	'Paytable: View the symbol payout values.':
-		'Tabela de pagamentos: mostra os valores de pagamento dos símbolos.',
-	'Game Rules: View the game rules and the disclaimer.':
-		'Regras do jogo: mostra as regras do jogo e o aviso legal.',
+	'Game Rules: View the game rules and the disclaimer.': 'Regras do jogo: mostra as regras do jogo e o aviso legal.',
 	'Sound: Turn game sounds on or off.': 'Som: liga ou desliga os sons do jogo.',
-	'Settings: Adjust game settings.': 'Configurações: ajusta as configurações do jogo.',
-	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.':
-		'Uma avaria anula todos os ganhos e jogadas. É necessária uma ligação à internet estável. Em caso de desconexão, recarregue o jogo para concluir quaisquer rondas incompletas. O retorno esperado é calculado com base em muitas jogadas. A visualização do jogo não representa qualquer dispositivo físico e destina-se apenas a fins ilustrativos. Os ganhos são liquidados de acordo com o montante recebido do Servidor de Jogo Remoto e não com base em eventos no navegador web.',
-	Paytable: 'Tabela de pagamentos',
-	'Values are shown for the current base __0__. A symbol wins when 8 or more of it are on the screen, in any positions.':
-		'Os valores são mostrados para a aposta base atual. Um símbolo ganha quando há 8 ou mais dele na tela, em quaisquer posições.',
+	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.': 'Uma avaria anula todos os ganhos e jogadas. É necessária uma ligação à internet estável. Em caso de desconexão, recarregue o jogo para concluir quaisquer rondas incompletas. O retorno esperado é calculado com base em muitas jogadas. A visualização do jogo não representa qualquer dispositivo físico e destina-se apenas a fins ilustrativos. Os ganhos são liquidados de acordo com o montante recebido do Servidor de Jogo Remoto e não com base em eventos no navegador web.',
 	'Special Symbols': 'Símbolos especiais',
 	'Symbol Payouts': 'Pagamentos dos símbolos',
-	'Created only when a Bomb explodes. Substitutes for every paying symbol and counts toward each of them. Wilds alone do not form a win.':
-		'Criado somente quando uma Bomba explode. Substitui todos os símbolos pagantes e conta para cada um deles. Wilds sozinhos não formam ganho.',
-	'4 Scatters = 10 Free Spins\n5 Scatters = 15 Free Spins\n6 or more = 20 Free Spins\n3 or more during Free Spins = 5 more Free Spins':
-		'4 Scatters = 10 giros grátis\n5 Scatters = 15 giros grátis\n6 ou mais = 20 giros grátis\n3 ou mais nos giros grátis = mais 5 giros grátis',
-	'Worth __0__. Collected into the total multiplier before any win is awarded.':
-		'Vale __0__. Coletado no multiplicador total antes de qualquer ganho ser concedido.',
-	'When there is no win, it clears the paying symbols in the 3×3 area around it and stays as a Wild.':
-		'Se não houver ganho, remove os símbolos pagantes da área 3×3 ao seu redor e fica como Wild.',
-	'When there is no win and no Bomb, it turns itself and 4 to 11 paying symbols into one paying symbol chosen at random.':
-		'Se não houver ganho nem Bomba, transforma a si mesmo e de 4 a 11 símbolos pagantes em um símbolo pagante escolhido ao acaso.',
-	'Brain Jar': 'Pote de cérebro',
-	Heart: 'Coração',
-	Eyeball: 'Globo ocular',
-	Hand: 'Mão',
-	REPLAY: 'REPETIÇÃO',
+	'REPLAY': 'REPETIÇÃO',
 	'Bet Replay': 'Repetição da aposta',
+	'Mode': 'Modo',
+	'Max win': 'Ganho máx.',
+	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.': 'O ganho máximo de cada modo, listado em Modos de jogo, é o maior ganho que esse modo pode conceder.',
 	'Base Bet': 'Aposta base',
 	'Cost Multiplier': 'Multiplicador de custo',
 	'Total Bet Cost': 'Custo total da aposta',
@@ -197,6 +61,77 @@ export default {
 	'Total Win': 'Ganho total',
 	'Start Replay': 'Iniciar repetição',
 	'Replay Again': 'Repetir novamente',
-	'This is a replay of a previous bet round. No bets will be placed.':
-		'Esta é a repetição de uma rodada anterior. Nenhuma aposta será feita.',
+	'This is a replay of a previous bet round. No bets will be placed.': 'Esta é a repetição de uma rodada anterior. Nenhuma aposta será feita.',
+	'3 Pot Heist is a __0__-reel, __1__-row ways slot with __2__ ways to win. Coins and a Collect can land on the reels, and three Pots can open Free Spins with their own features.': '3 Pot Heist é um slot de ganhos por formas de __0__ rolos e __1__ linhas, com __2__ formas de ganhar. Moedas e um Collect podem aparecer nos rolos, e três Potes podem abrir giros grátis com suas próprias funções.',
+	'The theoretical return to player (RTP) is __0__ in every mode.': 'O retorno teórico ao jogador (RTP) é de __0__ em todos os modos.',
+	'The maximum win is __0__ the base bet.': 'O ganho máximo é de __0__ a aposta base.',
+	'Ways Wins': 'Ganhos por formas',
+	'A paying symbol wins when it lands on 3 or more adjacent reels, starting from the leftmost reel, in any rows.': 'Um símbolo pagante ganha quando aparece em 3 ou mais rolos adjacentes, a partir do rolo mais à esquerda, em quaisquer linhas.',
+	'Ways: the number of ways is the number of that symbol on each reel, multiplied together. The win is the pay for that symbol, shown in the paytable per way, times the number of ways.': 'Formas: o número de formas é a quantidade desse símbolo em cada rolo, multiplicadas entre si. O ganho é o pagamento desse símbolo, mostrado por forma na tabela de pagamentos, multiplicado pelo número de formas.',
+	'Each symbol pays only its longest win. Several symbols can win at the same time, and all their wins are added together.': 'Cada símbolo paga apenas seu ganho mais longo. Vários símbolos podem ganhar ao mesmo tempo, e todos os seus ganhos são somados.',
+	'All payouts are multiples of the base bet.': 'Todos os pagamentos são múltiplos da aposta base.',
+	'Wild: lands on reels 2 to 6. It substitutes for every paying symbol at the same time and counts toward each of them. It does not pay on its own.': 'Wild: aparece nos rolos 2 a 6. Ele substitui todos os símbolos pagantes ao mesmo tempo e conta para cada um deles. Não paga sozinho.',
+	'Coins and Collect': 'Moedas e Collect',
+	'Coins carry a value. A Collect collects the values of all Coins on the screen and pays their total.': 'As Moedas carregam um valor. Um Collect coleta os valores de todas as Moedas na tela e paga o total delas.',
+	'Values: each Coin is worth __0__ the base bet.': 'Valores: cada Moeda vale __0__ a aposta base.',
+	'Base game: Coins land on reels 1 to 5 and at most one Collect lands on reel 6. Coins pay only when a Collect is on the screen.': 'Jogo base: as Moedas aparecem nos rolos 1 a 5 e no máximo um Collect aparece no rolo 6. As Moedas só pagam quando há um Collect na tela.',
+	'Free Spins: Coins and Collects can land on any reel, and up to two Collects can land on the same spin.': 'Giros grátis: Moedas e Collects podem aparecer em qualquer rolo, e até dois Collects podem aparecer no mesmo giro.',
+	'Several Collects: every Collect collects the full total of all Coins. Two Collects pay the total twice.': 'Vários Collects: cada Collect coleta o total completo de todas as Moedas. Dois Collects pagam o total duas vezes.',
+	'Pots': 'Potes',
+	'Three Pot symbols can land on the reels: cash, diamond and gold. Each one belongs to a loot bag above the reels and to one Free Spins feature.': 'Três símbolos de Pote podem aparecer nos rolos: dinheiro, diamante e ouro. Cada um pertence a um saco de butim acima dos rolos e a uma função de giros grátis.',
+	'Pot 1 (cash): +2 Rows. Pot 2 (diamond): Moving Collect. Pot 3 (gold): Multiplier Reel.': 'Pote 1 (dinheiro): +2 Linhas. Pote 2 (diamante): Collect Móvel. Pote 3 (ouro): Rolo Multiplicador.',
+	'Landing: each reel can show at most one Pot. Pots do not pay and do not count for ways wins.': 'Aparição: cada rolo pode mostrar no máximo um Pote. Os Potes não pagam e não contam para os ganhos por formas.',
+	'Opening: when Pots are on the screen, they may open at the end of the spin. Only Pot types that are on the screen can open, and every Pot of a type that opens takes part.': 'Abertura: quando há Potes na tela, eles podem abrir ao final do giro. Só os tipos de Pote que estão na tela podem abrir, e cada Pote de um tipo que abre participa.',
+	'Combinations: one, two or all three Pot types can open on the same spin. The Free Spins are played with the features of every Pot type that opened.': 'Combinações: um, dois ou os três tipos de Pote podem abrir no mesmo giro. Os giros grátis são jogados com as funções de cada tipo de Pote que abriu.',
+	'Loot bags: a Pot symbol that lands is thrown into its bag. How full a bag looks is for show only: it does not change whether a Pot opens.': 'Sacos de butim: um símbolo de Pote que aparece é jogado no seu saco. O quanto um saco parece cheio é apenas visual: não muda se um Pote abre ou não.',
+	'Pots do not land in Free Spins.': 'Os Potes não aparecem nos giros grátis.',
+	'Each base game spin resolves in this order:': 'Cada giro do jogo base é resolvido nesta ordem:',
+	'The reels stop, with any Coins, Collect and Pots.': 'Os rolos param, com as Moedas, o Collect e os Potes que houver.',
+	'The Collect win and the ways wins are paid.': 'O ganho do Collect e os ganhos por formas são pagos.',
+	'If Pots are on the screen, they may open and award Free Spins.': 'Se houver Potes na tela, eles podem abrir e conceder giros grátis.',
+	'Open Pots award __0__ Free Spins, played with the features of every Pot type that opened.': 'Os Potes abertos concedem __0__ giros grátis, jogados com as funções de cada tipo de Pote que abriu.',
+	'Free Spins follow all base game rules, with the differences below.': 'Os giros grátis seguem todas as regras do jogo base, com as diferenças abaixo.',
+	'Features: the features of the open Pots are active on every free spin, for the whole round. Features from several Pots work together.': 'Funções: as funções dos Potes abertos ficam ativas em todos os giros grátis, durante a rodada inteira. As funções de vários Potes funcionam juntas.',
+	'Coins and Collects: can land on any reel, with up to two Collects per spin.': 'Moedas e Collects: podem aparecer em qualquer rolo, com até dois Collects por giro.',
+	'No retriggers: the round is always __0__ Free Spins. No Pots land during Free Spins.': 'Sem reativações: a rodada tem sempre __0__ giros grátis. Nenhum Pote aparece durante os giros grátis.',
+	'Open Pots': 'Potes abertos',
+	'Screen': 'Tela',
+	'Moving Collect': 'Collect Móvel',
+	'Multiplier Reel': 'Rolo Multiplicador',
+	'Pot 1: +2 Rows': 'Pote 1: +2 Linhas',
+	'The screen grows to __0__ reels × 6 rows for the whole Free Spins round, with __1__ ways to win. Coins, Collects, the Moving Collect and the Multiplier Reel work the same way on the bigger screen.': 'A tela cresce para __0__ rolos × 6 linhas durante toda a rodada de giros grátis, com __1__ formas de ganhar. As Moedas, os Collects, o Collect Móvel e o Rolo Multiplicador funcionam do mesmo jeito na tela maior.',
+	'Pot 2: Moving Collect': 'Pote 2: Collect Móvel',
+	'On every free spin, a Moving Collect lands on a random position of the screen.': 'Em cada giro grátis, um Collect Móvel aparece em uma posição aleatória da tela.',
+	'Landing: it can land on any reel and any row, including reel 1. It replaces the symbol in that position.': 'Aparição: ele pode aparecer em qualquer rolo e em qualquer linha, inclusive no rolo 1. Ele substitui o símbolo daquela posição.',
+	'Wild: it substitutes for every paying symbol, like a Wild, and counts on whichever reel it lands.': 'Wild: ele substitui todos os símbolos pagantes, como um Wild, e conta no rolo em que aparecer, seja qual for.',
+	'Collect: it also collects the values of all Coins on the screen, like a Collect. Together with regular Collects, each one pays the full total of all Coins.': 'Collect: ele também coleta os valores de todas as Moedas na tela, como um Collect. Junto com os Collects comuns, cada um paga o total completo de todas as Moedas.',
+	'Pot 3: Multiplier Reel': 'Pote 3: Rolo Multiplicador',
+	'On every free spin, the Multiplier Reel spins with the reels and stops on one multiplier.': 'Em cada giro grátis, o Rolo Multiplicador gira com os rolos e para em um multiplicador.',
+	'Values: the reel stops on __0__.': 'Valores: o rolo para em __0__.',
+	'Display: the value between the pointers is the multiplier for the spin; the values around it are its neighbours on the reel.': 'Exibição: o valor entre os ponteiros é o multiplicador do giro; os valores ao redor são seus vizinhos no rolo.',
+	'Wins: the multiplier multiplies every ways win and every Collect win of that spin.': 'Ganhos: o multiplicador multiplica cada ganho por formas e cada ganho de Collect daquele giro.',
+	'Duration: the multiplier applies to one spin only. A new multiplier is drawn on every free spin.': 'Duração: o multiplicador vale para um giro só. Um novo multiplicador é sorteado em cada giro grátis.',
+	'The game has six modes, chosen in the bonus menu. Each one costs a multiple of the base bet.': 'O jogo tem seis modos, escolhidos no menu de bônus. Cada um custa um múltiplo da aposta base.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: os giros grátis são ativados __1__ mais vezes, e o jogo base tem mais Wilds e mais Collects. O modo continua ligado em todos os giros até ser desligado.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has many more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: os giros grátis são ativados __1__ mais vezes, e o jogo base tem muito mais Wilds e mais Collects. O modo continua ligado em todos os giros até ser desligado.',
+	'__0__: goes straight into __1__ Free Spins, without a base game spin, with one Pot feature drawn at random.': '__0__: vai direto para __1__ giros grátis, sem um giro do jogo base, com uma função de Pote sorteada.',
+	'__0__: goes straight into __1__ Free Spins with two Pot features drawn at random.': '__0__: vai direto para __1__ giros grátis com duas funções de Pote sorteadas.',
+	'__0__: goes straight into __1__ Free Spins with all three Pot features.': '__0__: vai direto para __1__ giros grátis com as três funções de Pote.',
+	'All wins of a spin, and all wins of a Free Spins round, are added together into the round\'s total win.': 'Todos os ganhos de um giro, e todos os ganhos de uma rodada de giros grátis, são somados no ganho total da rodada.',
+	'Free Spins are played at the base bet of the spin that awarded them.': 'Os giros grátis são jogados com a aposta base do giro que os concedeu.',
+	'Pots award Free Spins in any position.': 'Os Potes concedem giros grátis em qualquer posição.',
+	'Bonus (the cat): Open the bonus menu with the __0__ and __1__ switches and the three Free Spins modes.': 'Bônus (o gato): abre o menu de bônus com os botões de __0__ e __1__ e os três modos de giros grátis.',
+	'Wild': 'Wild',
+	'Lands on reels 2 to 6. Substitutes for every paying symbol. Does not pay on its own.': 'Aparece nos rolos 2 a 6. Substitui todos os símbolos pagantes. Não paga sozinho.',
+	'Coin': 'Moeda',
+	'Carries one of these values: __0__. Coins pay only when a Collect is on the screen.': 'Carrega um destes valores: __0__. As Moedas só pagam quando há um Collect na tela.',
+	'Collect': 'Collect',
+	'Collects the values of all Coins on the screen and pays their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.': 'Coleta os valores de todas as Moedas na tela e paga o total delas. Nos giros grátis com o Pote 2, um Collect Móvel aparece em todos os giros: ele também é Wild.',
+	'Pot 1: Cash': 'Pote 1: Dinheiro',
+	'Goes into the cash bag. When the Pot opens: __0__ Free Spins with +2 Rows (a 6×6 screen).': 'Vai para o saco de dinheiro. Quando o Pote abre: __0__ giros grátis com +2 Linhas (uma tela 6×6).',
+	'Pot 2: Diamond': 'Pote 2: Diamante',
+	'Goes into the diamond bag. When the Pot opens: __0__ Free Spins with a Moving Collect that is also Wild.': 'Vai para o saco de diamantes. Quando o Pote abre: __0__ giros grátis com um Collect Móvel que também é Wild.',
+	'Pot 3: Gold': 'Pote 3: Ouro',
+	'Goes into the gold bag. When the Pot opens: __0__ Free Spins with the Multiplier Reel.': 'Vai para o saco de ouro. Quando o Pote abre: __0__ giros grátis com o Rolo Multiplicador.',
+	'Values are shown for the current bet and are paid per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.': 'Os valores são mostrados para a aposta atual e são pagos por forma. Um símbolo ganha em 3 a 6 rolos adjacentes, a partir do rolo mais à esquerda: o ganho é o seu valor multiplicado pelo número de formas.',
 };

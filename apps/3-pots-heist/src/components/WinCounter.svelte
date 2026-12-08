@@ -17,18 +17,24 @@
 	import BoardContainer from './BoardContainer.svelte';
 	import { getContext } from '../game/context';
 	import { reachesTotalBet } from '../game/utils';
+	import { TOTAL_WIN_PLACE } from '../game/constants';
+	import { TOTAL_BELOW } from '../game/stateGame.svelte';
 	import CounterLine from './CounterLine.svelte';
 	import { i18nDerived } from '../i18n/i18nDerived';
 	import { drawnOrder } from '../i18n/format';
 
 	/**
-	 * The base game's WIN line on the frame's bottom steel (stateGame counterLine):
-	 * what the spin paid. A win that reaches the bet counts up; a smaller one just
+	 * The base game's WIN line: what the spin paid. Under the frame, on the intro's purple brush stroke, as TOTAL
+	 * WIN is in free spins (Evtim, 2026-12-03: "the win amount which is on top of the reels frame (bottom part)
+	 * needs to have purple background similiar to total win and be below the reels frame"; constants.ts
+	 * TOTAL_WIN_PLACE, 'frame' = on the frame's bottom steel as it was). A win that reaches the bet counts up; a smaller one just
 	 * shows. It stays up after its round and leaves when the next spin starts. In free
 	 * spins the TOTAL WIN line stands in for it (FreeSpinTotalWin).
 	 */
 	const context = getContext();
 	const line = $derived(context.stateGameDerived.counterLine());
+	const below = TOTAL_WIN_PLACE === 'below';
+	const at = $derived(context.stateGameDerived.winAt());
 	const COUNT_MS = 500;
 	// only the amount swells, the word stands still (CounterLine)
 	const BUMP = { scale: 1.65, up: 110, down: 380 };
@@ -74,12 +80,13 @@
 	<BoardContainer>
 		<CounterLine
 			id="win"
-			x={line.centre}
-			y={line.y}
+			x={at.x}
+			y={at.y}
 			label={i18nDerived.win()}
 			amount={drawnOrder(bookEventAmountToWinCurrencyString(shown))}
-			size={line.size}
-			maxWidth={line.maxWidth}
+			size={below ? TOTAL_BELOW.size : line.size}
+			maxWidth={below ? TOTAL_BELOW.maxWidth : line.maxWidth}
+			swash={below ? { height: TOTAL_BELOW.height, min: TOTAL_BELOW.swashMin * 0.72 } : undefined}
 			bump={bump.current}
 		/>
 	</BoardContainer>

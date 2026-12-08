@@ -19,7 +19,9 @@
 	import { CURTAIN_Z } from './Transition.svelte';
 	import PressToContinue from './PressToContinue.svelte';
 	import PotRow, { potRowSize } from './PotRow.svelte';
-	import PotDemo, { DEMO_ACT, demoPanel } from './PotDemo.svelte';
+	import PotDemo, { DEMO_ACT, demoPanel, demoSize } from './PotDemo.svelte';
+	import { INTRO_SPOTLIGHT, INTRO_SPOTLIGHT_BELOW } from '../game/constants';
+	import { introSound } from '../game/sound';
 
 	type Props = {
 		/** the press: this screen fades out while Game.svelte brings in the closed curtains */
@@ -91,7 +93,8 @@
 		free: { x: 620, y: 582, width: 500 },
 		// the pots: PotRow's origin (centre x, the plates' top), a plate's width and the gap between two
 		pots: { x: 620, plateTop: 920, plateWidth: 360, gap: 60 },
-		// WIN UP TO 58 726X: one line on the yellow swash, between the pots and the prompt
+		// WIN UP TO 58 726X: one line in cream on the purple swash, as FREE SPINS is (Evtim, 2026-12-03; it was dark
+		// on the yellow swash), between the pots and the prompt
 		max: { x: 620, y: 1188, width: 700, size: 58 },
 		oneLine: false,
 	};
@@ -144,6 +147,19 @@
 		// wall-clock time (a slow frame must not slow the 30 s cycle down; Pixi caps its own step at 0.1 s)
 		let uncovered = false;
 		let last = performance.now();
+		// The build-up's sounds (Evtim, 2026-12-07: "some pop-up sound for the game intro items - when we build them one
+		// by one"; the logo is slammed on): the logo's landing, then a pop per item, each a step higher. Only where
+		// the browser lets audio play before the first press (sound.ts introSound); the demos that follow are silent.
+		const beats: [number, 'sfx_ph_slam' | 'sfx_ph_pop', number][] = [
+			[AT.logo + 0.45, 'sfx_ph_slam', 1],
+			[AT.coin + 0.06, 'sfx_ph_pop', 1],
+			[AT.collect + 0.06, 'sfx_ph_pop', 1.06],
+			[AT.free + 0.12, 'sfx_ph_pop', 1.12],
+			...FEATURE_KEYS.map((_, i): [number, 'sfx_ph_pop', number] => [AT.pots + 0.16 * i, 'sfx_ph_pop', 1.19 * 1.06 ** i]),
+			[AT.max + 0.1, 'sfx_ph_pop', 1.41],
+			[AT.prompt, 'sfx_ph_pop', 1.5],
+		];
+		let nextBeat = 0;
 		const tick = () => {
 			const now = performance.now();
 			const dt = Math.min(0.5, (now - last) / 1000);
@@ -151,7 +167,11 @@
 			if (!show) return;
 			if (!uncovered) uncovered = !document.querySelector('.loader-wrap, .studio-intro');
 			if (uncovered) t += dt;
-			if (LOOP && t > 6) t = 0;
+			for (; nextBeat < beats.length && t >= beats[nextBeat][0]; nextBeat++) introSound(beats[nextBeat][1], beats[nextBeat][2]);
+			if (LOOP && t > 6) {
+				t = 0;
+				nextBeat = 0;
+			}
 		};
 		app.ticker.add(tick);
 		return () => app.ticker.remove(tick);
@@ -204,8 +224,27 @@
 	// three swap back to the bags (Evtim, 2026-12-02: "the bags should be initially displayed, we swap the bags with
 	// the presentations")
 	const SWAP = 0.35;
-	const POT_AT = FEATURE_KEYS.reduce<number[]>((at, key, i) => [...at, i === 0 ? COIN_S : at[i - 1] + SWAP + DEMO_ACT[FEATURE_KEYS[i - 1]] + GAP], []);
-	const CYCLE = POT_AT[POT_AT.length - 1] + SWAP + DEMO_ACT[FEATURE_KEYS[FEATURE_KEYS.length - 1]] + HOLD + SWAP;
+	// THE SPOTLIGHT (constants.ts INTRO_SPOTLIGHT; Evtim, 2026-12-04, portrait: the demos were "not very readable"):
+	// on its turn a demo rises out of its bag's place to almost the block's width (SPOT_IN), plays there, holds
+	// (SPOT_HOLD) and goes back to its place (SPOT_BACK), where it stays small; then the next pot's turn
+	const spotlight = $derived(
+		INTRO_SPOTLIGHT === 'all' ||
+			((INTRO_SPOTLIGHT === 'tall' || INTRO_SPOTLIGHT === 'auto') && tall) ||
+			// a wide screen that is short (constants.ts INTRO_SPOTLIGHT_BELOW, CSS px): its demos are small too
+			(INTRO_SPOTLIGHT === 'auto' && !tall && canvas.height < INTRO_SPOTLIGHT_BELOW),
+	);
+	const SPOT_IN = 0.45;
+	const SPOT_HOLD = 0.6;
+	const SPOT_BACK = 0.45;
+	// from a pot's turn to the start of its act, and from the end of its act to the next pot's turn
+	const lead = $derived(spotlight ? SPOT_IN : SWAP);
+	const after = $derived(spotlight ? SPOT_HOLD + SPOT_BACK : GAP);
+	const POT_AT = $derived(
+		FEATURE_KEYS.reduce<number[]>((at, key, i) => [...at, i === 0 ? COIN_S : at[i - 1] + lead + DEMO_ACT[FEATURE_KEYS[i - 1]] + after], []),
+	);
+	const CYCLE = $derived(
+		POT_AT[POT_AT.length - 1] + lead + DEMO_ACT[FEATURE_KEYS[FEATURE_KEYS.length - 1]] + (spotlight ? after : 0) + HOLD + SWAP,
+	);
 	const cycleT = $derived(built && IDLE ? (t - AT.prompt) % CYCLE : -1);
 	const cycleN = $derived(built ? Math.floor((t - AT.prompt) / CYCLE) : -1);
 	const COIN_VALUE = 'X5';
@@ -241,7 +280,18 @@
 			reveal: on ? bump(u, D_VALUE + 0.05, 0.3) : 0,
 		};
 	});
-	const potU = (i: number) => (cycleT < 0 ? -1 : cycleT - POT_AT[i] - SWAP);
+	const potU = (i: number) => (cycleT < 0 ? -1 : cycleT - POT_AT[i] - lead);
+	/** how far pot i's demo is in the spotlight: 0 = in its place, 1 = large over the intro */
+	const spot = (i: number) => {
+		if (!spotlight || cycleT < 0) return 0;
+		const v = cycleT - POT_AT[i];
+		const end = lead + DEMO_ACT[FEATURE_KEYS[i]] + SPOT_HOLD;
+		if (v <= 0 || v >= end + SPOT_BACK) return 0;
+		if (v < SPOT_IN) return outCubic(v / SPOT_IN);
+		if (v <= end) return 1;
+		const k = (v - end) / SPOT_BACK;
+		return 1 - k * k * (3 - 2 * k);
+	};
 	// the words on the plate under the demo that starts take ONE short animation as it starts (Evtim, 2026-12-02:
 	// "we should just play one short animation of the text, no need to loop it through the presentation"): a punch,
 	// a flash of gold light, a small wiggle; back at rest within 0.8 s
@@ -266,6 +316,19 @@
 	const cell = $derived(
 		Math.min(plan.pots.plateWidth * 0.125, (plan.pots.plateTop - (plan.free.y + SWASH_HALF(plan.free.width)) - 12) / 6.75),
 	);
+	// where each demo stands in the spotlight, in the pots row's units (origin: the plates' top, the block's middle):
+	// as large as fits under the logo and over the plates, centred there
+	const spotTargets = $derived.by(() => {
+		const top = plan.logo.y + plan.logo.height / 2 + 18;
+		const bottom = plan.pots.plateTop - 16;
+		const width = plan.width * 0.94;
+		return FEATURE_KEYS.map((key) => {
+			const size = demoSize(key, cell);
+			const scale = Math.min(width / size.width, (bottom - top) / size.height);
+			const foot = (top + bottom) / 2 + (size.height * scale) / 2 + size.foot * scale;
+			return { x: plan.width / 2 - plan.pots.x, y: foot - plan.pots.plateTop, scale, shadow: { y: -size.foot - size.height / 2, width: size.width * 1.4, height: size.height * 1.4 } };
+		});
+	});
 	const potX = $derived.by(() => {
 		const { width } = potRowSize(FEATURE_KEYS.length, plan.pots.plateWidth, plan.pots.gap);
 		return FEATURE_KEYS.map((_, i) => -width / 2 + plan.pots.plateWidth / 2 + i * (plan.pots.plateWidth + plan.pots.gap));
@@ -281,7 +344,8 @@
 		swash: outCubic(seg(AT.max, AT.max + 0.3)),
 		word: enter(AT.max + 0.1, 0.4) * (1 + IDLE * (built ? 0.035 * bump(beat(4.2, 0.6), 0.3, 0.3) : 0)),
 	});
-	const MAX_WIN_TEXT = i18nDerived.winUpTo().replace('__0__', `${formatNumber(config.topMaxWin)}X`);
+	// (the figure and its X in a left-to-right run of their own: in Arabic the line's direction pulled them apart)
+	const MAX_WIN_TEXT = i18nDerived.winUpTo().replace('__0__', `\u202a${formatNumber(config.topMaxWin)}X\u202c`);
 
 	// the gold motes: rising slowly, swaying, twinkling (deterministic, so a resize does not reshuffle them)
 	const MOTES = Array.from({ length: 28 }, (_, i) => {
@@ -442,9 +506,16 @@
 				<!-- each pot's feature, swapped in for its bag on its turn (PotDemo): the bag shrinks into the plate, the panel pops up -->
 				{#each FEATURE_KEYS as key, i (key)}
 					{@const k = swapped(i)}
-					<Container x={potX[i]} y={-demoPanel(cell).rows4 / 2} scale={(0.55 + 0.45 * pops[i]) * (0.6 + 0.4 * outBack(clamp01((k - 0.25) / 0.75)))} alpha={Math.min(1, pops[i] * 1.5) * clamp01((k - 0.2) * 2)}>
-						<Container y={demoPanel(cell).rows4 / 2}>
-							<PotDemo kind={key} u={potU(i)} {cell} active={potActive(i)} />
+					{@const s = spot(i)}
+					{@const target = spotTargets[i]}
+					<!-- the spotlight: out of its place to its large spot and back (the scale eased in log space) -->
+					<Container x={potX[i] + (target.x - potX[i]) * s} y={target.y * s} scale={target.scale ** s}>
+						<!-- a soft shadow under the large panel, so it stands off what it covers -->
+						<BaseSprite texture={softLight} tint={0x000000} anchor={0.5} y={target.shadow.y} width={target.shadow.width} height={target.shadow.height} alpha={0.75 * s} />
+						<Container y={-demoPanel(cell).rows4 / 2} scale={(0.55 + 0.45 * pops[i]) * (0.6 + 0.4 * outBack(clamp01((k - 0.25) / 0.75)))} alpha={Math.min(1, pops[i] * 1.5) * clamp01((k - 0.2) * 2)}>
+							<Container y={demoPanel(cell).rows4 / 2}>
+								<PotDemo kind={key} u={potU(i)} {cell} active={potActive(i)} />
+							</Container>
 						</Container>
 					</Container>
 				{/each}
@@ -452,10 +523,10 @@
 
 			<!-- WIN UP TO 58 726X -->
 			<Container x={plan.max.x} y={plan.max.y} scale={{ x: maxWin.swash, y: 1 }} alpha={Math.min(1, maxWin.swash * 2)}>
-				<Sprite key="swash_yellow.png" anchor={0.5} {...byWidth('swash_yellow', plan.max.width)} />
+				<Sprite key="swash_purple.png" anchor={0.5} {...byWidth('swash_purple', plan.max.width)} />
 			</Container>
 			<Container x={plan.max.x} y={plan.max.y - 2} scale={maxWin.word} alpha={Math.min(1, maxWin.word * 1.5)}>
-				<Lettering text={MAX_WIN_TEXT} look="ink" size={plan.max.size} x={0} y={0} maxWidth={plan.max.width * 0.8} />
+				<Lettering text={MAX_WIN_TEXT} look="cream" size={plan.max.size} x={0} y={0} maxWidth={plan.max.width * 0.8} />
 			</Container>
 		</Container>
 

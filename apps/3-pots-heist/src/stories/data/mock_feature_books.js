@@ -221,5 +221,21 @@ export default (() => {
 				{ collector: { reel: 1, row: 3 }, multiplier: 1, put: { [key(5, 2)]: sym('X'), [key(2, 5)]: C(5) } },
 			],
 		}),
+		// 17: all three pots, two free spins. Spin 1: the roaming Collect (Wild) on reel 1 and a Wild on reels 2 and 3
+		// make EVERY symbol win at once under a x2 bar: ten ways whose amounts must not lie on each other
+		// (Evtim, 2026-12-03); spin 2: two ways under x5
+		freeSpinsRound(17, 817, {
+			put: { [key(0, 2)]: sym('P1'), [key(2, 3)]: sym('P2'), [key(4, 1)]: sym('P3') },
+			features: ['expand', 'collector', 'multiplier'],
+			spins: [
+				{ collector: { reel: 0, row: 1 }, multiplier: 2, put: { [key(1, 3)]: sym('W'), [key(2, 4)]: sym('W') } },
+				{ collector: { reel: 4, row: 6 }, multiplier: 5, put: { ...run('H2', [2, 2, 3]), ...run('A', [5, 1, 6, 4]) } },
+			],
+		}),
+		// 18: two ways wins AND the three pot symbols in view: the pots wait (their rigs' `pending` loop) while the
+		// ways are shown, then fly to their bags (Evtim, 2026-12-03)
+		baseRound(18, 918, { ...run('H2', [2, 3, 2]), ...run('A', [4, 1, 3, 2]), [key(3, 4)]: sym('P1'), [key(4, 1)]: sym('P2'), [key(5, 3)]: sym('P3') }),
+		// 19: a base-game win of 8x that is no big win: the banknote spray (Evtim, 2026-12-03)
+		baseRound(19, 1019, { ...run('H1', [2, 3, 2, 1]), [key(0, 4)]: sym('H1'), [key(1, 1)]: sym('H1'), [key(2, 4)]: sym('W') }),
 	];
 })();

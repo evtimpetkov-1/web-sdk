@@ -260,6 +260,36 @@ export default {
 		src: new URL('../../assets/bs/bg_v1.webp', import.meta.url).href,
 		preload: true,
 	},
+	// The base game outside the mine at night (BASE_SCENE 'night'), in layers so it can move
+	// (NightLife.svelte; all built by art-review/blast-shaft/backgrounds_v2/build_night.py):
+	// the plates (a clear sky, an empty hook and cabin; 16:9 and 9:16), the same paintings
+	// without their sky (drawn over the clouds and the wheel), and the sheet of moving
+	// pieces: frames n_cloud_1..6.png, n_lantern.png, n_wheel.png.
+	bsNightPlateWide: {
+		type: 'sprite',
+		src: new URL('../../assets/bs/night/plate_wide.webp', import.meta.url).href,
+		preload: true,
+	},
+	bsNightPlateTall: {
+		type: 'sprite',
+		src: new URL('../../assets/bs/night/plate_tall.webp', import.meta.url).href,
+		preload: true,
+	},
+	bsNightFrontWide: {
+		type: 'sprite',
+		src: new URL('../../assets/bs/night/front_wide.webp', import.meta.url).href,
+		preload: true,
+	},
+	bsNightFrontTall: {
+		type: 'sprite',
+		src: new URL('../../assets/bs/night/front_tall.webp', import.meta.url).href,
+		preload: true,
+	},
+	bsNight: {
+		type: 'sprites',
+		src: new URL('../../assets/bs/night/pieces.json', import.meta.url).href,
+		preload: true,
+	},
 	// the base lab for portrait-shaped screens (1024x1536); Background picks it
 	// whenever the canvas is taller than wide
 	msBgPortrait: {

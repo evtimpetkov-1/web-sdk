@@ -3,7 +3,9 @@
 	import { FadeContainer } from 'components-pixi';
 
 	import { getContext } from '../game/context';
+	import { BASE_SCENE } from '../game/constants';
 	import BackgroundLife from './BackgroundLife.svelte';
+	import NightLife from './NightLife.svelte';
 
 	const context = getContext();
 	// the living layer mounts once its atlas and the free-spins glow are in (the free
@@ -38,11 +40,14 @@
 	// switch happens under the FS intro / outro, which cover the board. The base
 	// lab has a portrait cut; free spins has no portrait art yet, so its landscape
 	// art cover-fits every shape (`portrait` unset = any orientation).
+	// With BASE_SCENE 'night' the base game is outside the mine: NightLife draws that scene
+	// itself (in layers, wide and upright) and the two tunnel paintings are not used.
+	const NIGHT = BASE_SCENE === 'night';
 	const BACKGROUNDS: { key: string; freeSpins: boolean; portrait?: boolean }[] = [
 		{ key: 'msBg', freeSpins: false, portrait: false },
 		{ key: 'msBgPortrait', freeSpins: false, portrait: true },
 		{ key: 'msBgFs', freeSpins: true },
-	];
+	].filter((bg) => bg.freeSpins || !NIGHT);
 </script>
 
 <Rectangle {...context.stateLayoutDerived.canvasSizes()} backgroundColor={0x000000} zIndex={-3} />
@@ -62,6 +67,12 @@
 		/>
 	</FadeContainer>
 {/each}
+
+{#if NIGHT}
+	<FadeContainer show={!isFreeSpins} duration={500} zIndex={-2}>
+		<NightLife />
+	</FadeContainer>
+{/if}
 
 {#if lifeReady}
 	<BackgroundLife />

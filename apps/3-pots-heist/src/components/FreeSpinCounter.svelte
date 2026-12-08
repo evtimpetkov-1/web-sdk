@@ -3,7 +3,8 @@
 		| { type: 'freeSpinCounterShow' }
 		| { type: 'freeSpinCounterHide' }
 		/** `pop`: the line punches up as it changes (a retrigger's extra spins) */
-		| { type: 'freeSpinCounterUpdate'; current?: number; total?: number; pop?: boolean };
+		/** `left`: the spins still to be played (the count inside Spin); a new `total` without it adds the difference (a retrigger) */
+		| { type: 'freeSpinCounterUpdate'; current?: number; total?: number; left?: number; pop?: boolean };
 </script>
 
 <script lang="ts">
@@ -15,12 +16,17 @@
 
 	import BoardContainer from './BoardContainer.svelte';
 	import { getContext } from '../game/context';
+	import { freeSpinsOnFrame } from '../game/stateGame.svelte';
 	import { counterText } from '../game/textStyles';
 	import { i18nDerived } from '../i18n/i18nDerived';
 
 	/**
 	 * FREE SPINS n / total: one line in the left half of the frame's bottom steel
 	 * (stateGame counterLine), mirrored by TOTAL WIN on the right (FreeSpinTotalWin).
+	 * Since 2026-12-03 the counter is INSIDE THE SPIN BUTTON as the spins left (Evtim: "I want the free spins
+	 * counter for the free spins left embedded in the spin button"; constants.ts FS_COUNTER): this component
+	 * keeps the count and hands it to the generic bar through stateGame.freeSpinsLeft (Game.svelte), and draws
+	 * its line on the frame only when freeSpinsOnFrame() says so (the old place, or a replay, which has no bar).
 	 */
 	const context = getContext();
 	const line = $derived(context.stateGameDerived.counterLine());
@@ -28,13 +34,19 @@
 	let show = $state(false);
 	let current = $state(0);
 	let total = $state(0);
+	let left = $state(0);
 	const pop = new Tween(1);
+	$effect(() => {
+		context.stateGame.freeSpinsLeft = show ? left : undefined;
+	});
 
 	context.eventEmitter.subscribeOnMount({
 		freeSpinCounterShow: () => (show = true),
 		freeSpinCounterHide: () => (show = false),
 		freeSpinCounterUpdate: (emitterEvent) => {
 			if (emitterEvent.current !== undefined) current = emitterEvent.current;
+			if (emitterEvent.left !== undefined) left = emitterEvent.left;
+			else if (emitterEvent.total !== undefined) left = Math.max(0, left + emitterEvent.total - total);
 			if (emitterEvent.total !== undefined) total = emitterEvent.total;
 			if (emitterEvent.pop) {
 				pop
@@ -45,9 +57,9 @@
 	});
 </script>
 
-<FadeContainer {show}>
+<FadeContainer show={show && freeSpinsOnFrame()}>
 	<BoardContainer>
-		<Container x={line.left} y={line.y} scale={pop.current}>
+		<Container x={line.free} y={line.y} scale={pop.current}>
 			<ResponsiveText
 				anchor={{ x: 0.5, y: 0.5 }}
 				maxWidth={line.maxWidth}

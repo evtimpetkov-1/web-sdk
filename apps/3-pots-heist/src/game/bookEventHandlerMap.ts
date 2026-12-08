@@ -3,23 +3,22 @@ import _ from 'lodash';
 import { recordBookEvent, checkIsMultipleRevealEvents, type BookEventHandlerMap } from 'utils-book';
 import { stateBet, stateBetDerived, stateUi } from 'state-shared';
 import { waitForTimeout } from 'utils-shared/wait';
-import { COLLECT_ANTICIPATION_X, MIN_SPIN_MS, WIN_LABEL_STACK } from './constants';
+import { COLLECT_ANTICIPATION_X, FS_INTRO_MUSIC, FS_INTRO_MUSIC_LEVEL, MIN_SPIN_MS, NOTE_SPRAY_X, POTS_WAIT, WAYS_FLY_TO_TOTAL, WAY_HITS, WAY_HIT_GAP_MIN_MS, WAY_HIT_GAP_MS, WAY_RATES, WIN_LABEL_STACK, ladderRate } from './constants';
 
 import { eventEmitter } from './eventEmitter';
 import { playBookEvent, cellCentre, coinValue, getCellKey, isRoaming, BOOK_UNITS_PER_BET } from './utils';
 import { winLevelMap, type WinLevel, type WinLevelData } from './winLevelMap';
 import { stateGame, stateGameDerived, stageProgress, sceneBlur, counterAmountOffset, withoutRoaming, NO_FEATURES } from './stateGame.svelte';
 import type { BookEvent, BookEventOfType, BookEventContext } from './typesBookEvent';
-import { BAG_KEYS, FEATURE_KEYS, FEATURE_POT, POTS, type FeatureKey, type Position, type PotSymbol, type RawSymbol } from './types';
-import type { MusicName } from './sound';
+import { BAG_KEYS, FEATURE_KEYS, FEATURE_POT, POTS, type BagKey, type FeatureKey, type Position, type PotSymbol, type RawSymbol } from './types';
+import { SOUNDS_OFF_FOR_NOW, type MusicName } from './sound';
 
 /**
  * How the book's events are played: the reels spin and land, pot symbols fill their
  * bags, Collects take the Coins, ways wins act, the totals are kept, free spins open
  * with the features of the pots that opened and close again. The events marked MADE UP
  * in typesBookEvent.ts are the front end's own until there is math.
- * The sounds are still Blast Drop's set (sfx_bs_ / bgm_bs_): this game has none of its
- * own yet, so every cue named here is a stand-in.
+ * Every sound and piece of music is the game's own set (sfx_ph_ / bgm_ph_, src/game/sound.ts).
  */
 
 const winLevelSoundsPlay = ({ winLevelData }: { winLevelData: WinLevelData }) => {
@@ -30,13 +29,10 @@ const winLevelSoundsPlay = ({ winLevelData }: { winLevelData: WinLevelData }) =>
 	if (winLevelData?.sound?.bgm) {
 		eventEmitter.broadcast({ type: 'soundMusic', name: winLevelData.sound.bgm });
 	}
-	// the count-up runs over its own loop; Win / FreeSpinOutro stop it with the end hit
-	if (winLevelData?.presentDuration) {
-		eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_bs_tickup' });
-	}
-	// the celebration shower is the bed of the big presentations only
+	// a big count-up runs over the count loop; Win / FreeSpinOutro stop it with the end hit
+	// (the free spins total always counts over it: outroCountSounds)
 	if (winLevelData?.type === 'big') {
-		eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_bs_shower' });
+		eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_ph_count_loop' });
 	}
 };
 
@@ -45,13 +41,12 @@ const winLevelSoundsPlay = ({ winLevelData }: { winLevelData: WinLevelData }) =>
 let winSoundsRun = 0;
 const winLevelSoundsStop = () => {
 	winSoundsRun += 1;
-	// the tickup normally stops with its end hit; this catches an aborted count-up
-	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_tickup' });
-	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_shower' });
+	// the count loop normally stops with its end hit; this catches an aborted count-up
+	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_count_loop' });
 	if (stateGame.gameType === 'freegame') {
-		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bs_freespin' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_ph_freespin' });
 	} else {
-		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bs_main' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_ph_main' });
 	}
 	eventEmitter.broadcastAsync({ type: 'uiShow' });
 };
@@ -67,10 +62,10 @@ const winLevelSoundsStop = () => {
 const BED_FADE_MS = 700;
 const MUSIC_FADE_IN_MS = 1200;
 const countEndSounds = ({ bed, music }: { bed?: MusicName; music: () => MusicName | undefined }) => {
-	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_tickup' });
-	eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_tickup_end' });
-	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_bs_shower' });
-	if (!bed) return;
+	eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_count_loop' });
+	eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_count_end' });
+	// (a bed that is switched off never took the music's place: nothing to fade out, nothing to bring back)
+	if (!bed || SOUNDS_OFF_FOR_NOW.has(bed)) return;
 	const run = winSoundsRun;
 	eventEmitter.broadcast({ type: 'soundFade', name: bed, from: 1, to: 0, duration: BED_FADE_MS });
 	waitForTimeout(BED_FADE_MS).then(() => {
@@ -84,33 +79,26 @@ const countEndSounds = ({ bed, music }: { bed?: MusicName; music: () => MusicNam
 };
 // the music under the game right now
 const gameMusic = (): MusicName =>
-	stateGame.gameType === 'freegame' ? 'bgm_bs_freespin' : 'bgm_bs_main';
+	stateGame.gameType === 'freegame' ? 'bgm_ph_freespin' : 'bgm_ph_main';
 
 /**
- * The free spins outro's count sounds run with the count itself, which starts
- * as the amount pops in (FreeSpinOutro calls `start` and `end`).
- * They used to start with the popup, 2.1 s before the total began to count,
- * and the bed looped on until the curtains closed (Evtim, 2026-10-26). Below
- * the big levels the total counts over its own short bed; big totals take
- * their level's bed and the shower. When the total lands, countEndSounds; the
- * free spins music fades back in under the waiting outro (Evtim, 2026-10-26).
+ * The free spins OUTRO has its own music (Evtim, 2026-12-08: his "free spins outro music", bgm_ph_totalwin): it
+ * starts as the outro arrives (freeSpinEnd) and plays until the outro has been pressed away and the veil is shut,
+ * whatever the total is (a big total used to count over its win level's bed, and the free spins music came back
+ * under the waiting outro). The count's own sounds run with the count itself, which starts as the amount pops in
+ * (FreeSpinOutro calls `start` and `end`): the tick-up loop, and the win end as the figure lands.
  */
+const OUTRO_MUSIC: MusicName = 'bgm_ph_totalwin';
 const outroCountSounds = (winLevelData: WinLevelData) => {
 	const counts = !!winLevelData?.presentDuration;
 	return {
 		start: () => {
-			winLevelSoundsPlay({ winLevelData });
-			if (counts && !winLevelData.sound.bgm) {
-				eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bs_totalwin' });
-			}
+			if (counts) eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_ph_count_loop' });
 		},
 		end: () => {
 			if (!counts) return;
-			countEndSounds({
-				bed: winLevelData.sound?.bgm ?? 'bgm_bs_totalwin',
-				// the press may already have taken the game back to base (its own music)
-				music: () => (stateGame.gameType === 'freegame' ? 'bgm_bs_freespin' : undefined),
-			});
+			eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_count_loop' });
+			eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_count_end' });
 		},
 	};
 };
@@ -136,12 +124,12 @@ const potSymbol = (value: unknown): PotSymbol | undefined => {
  * seen empty (a spin with no trigger), so both are read leniently, numbers or names, and
  * an entry that names no pot is reported instead of guessed at.
  */
-const potFeatures = (bookEvent: BookEventOfType<'potTrigger'>): FeatureKey[] => {
+const potFeatures = (bookEvent: BookEventOfType<'potTrigger'>, warn = true): FeatureKey[] => {
 	const named = [...(bookEvent.openPots ?? []), ...(bookEvent.features ?? [])];
 	const source = named.length ? named : (bookEvent.potTypes ?? []);
 	const pots = source.map((value) => {
 		const pot = potSymbol(typeof value === 'object' && value ? ((value as { potType?: unknown; type?: unknown }).potType ?? (value as { type?: unknown }).type) : value);
-		if (!pot) console.warn('potTrigger: cannot tell which pot this is', value, bookEvent);
+		if (!pot && warn) console.warn('potTrigger: cannot tell which pot this is', value, bookEvent);
 		return pot;
 	});
 	return FEATURE_KEYS.filter((key) => pots.includes(FEATURE_POT[key]));
@@ -156,7 +144,11 @@ let triggeredPots: Position[] = [];
  * rounds put FeatureKey names in `features`. The flags are read first, then `features` (numbers or names,
  * through potSymbol), then the potTrigger before it. Also used for a resumed round (createBonusSnapshot).
  */
-const triggerFeatures = (bookEvent: BookEventOfType<'freeSpinTrigger'>): FeatureKey[] | undefined => {
+const triggerFeatures = (
+	bookEvent: BookEventOfType<'freeSpinTrigger'>,
+	fromPotTrigger = triggeredFeatures,
+	warn = true,
+): FeatureKey[] | undefined => {
 	const flags = { expand: bookEvent.expand, collector: bookEvent.roamingCollector, multiplier: bookEvent.multiplierBar };
 	const fromFlags = Object.values(flags).some((flag) => typeof flag === 'boolean')
 		? FEATURE_KEYS.filter((key) => flags[key] === true)
@@ -164,24 +156,93 @@ const triggerFeatures = (bookEvent: BookEventOfType<'freeSpinTrigger'>): Feature
 	const fromList = bookEvent.features?.length
 		? FEATURE_KEYS.filter((key) => bookEvent.features!.some((value) => potSymbol(value) === FEATURE_POT[key]))
 		: undefined;
-	for (const value of bookEvent.features ?? []) {
-		if (!potSymbol(value)) console.warn('freeSpinTrigger: cannot tell which pot this is', value, bookEvent);
+	if (warn) {
+		for (const value of bookEvent.features ?? []) {
+			if (!potSymbol(value)) console.warn('freeSpinTrigger: cannot tell which pot this is', value, bookEvent);
+		}
+		if (fromFlags && fromList && !_.isEqual(fromFlags, fromList)) {
+			console.warn('freeSpinTrigger: its flags and its features disagree; the flags are used', bookEvent);
+		}
 	}
-	if (fromFlags && fromList && !_.isEqual(fromFlags, fromList)) {
-		console.warn('freeSpinTrigger: its flags and its features disagree; the flags are used', bookEvent);
-	}
-	return fromFlags ?? fromList ?? triggeredFeatures;
+	return fromFlags ?? fromList ?? fromPotTrigger;
 };
 
 /**
- * Where what a way pays is shown: its first reel's winning cell (the middle one when there are
- * several), as the reference lines game puts a line's amount on its first symbol.
+ * What a round does to the bags' counts (stateGame.bagItems), read off its whole book before it plays, so the
+ * progress kept across page loads (bagProgress.ts) can be saved as the round starts: each pot symbol that flies
+ * in the base game adds one to its bag (potTrigger -> Bags bagTake), and the bags whose free spins the round
+ * triggers start again from empty at its end (endFeatures). Only those bags: a bag that did not open keeps its
+ * count (Evtim, 2026-12-07: "only the triggered bags are reset"). A BOUGHT round does neither ("Buy features dont
+ * interfere with the progress on the bags"). The same rules the presentation follows.
  */
-const wayFirstCell = (positions: Position[]): Position => {
-	const first = _.min(positions.map((position) => position.reel))!;
-	const cells = _.sortBy(positions.filter((position) => position.reel === first), (position) => position.row);
-	const { reel, row } = cells[Math.floor((cells.length - 1) / 2)];
-	return { reel, row };
+export const bagItemsAfter = (bookEvents: BookEvent[], start: Record<BagKey, number>, bought: boolean) => {
+	const items = { ...start };
+	// (the server also marks a bought trigger itself: freeSpinTrigger.bought, false in every natural one seen)
+	if (bought || bookEvents.some((bookEvent) => bookEvent.type === 'freeSpinTrigger' && bookEvent.bought === true)) return items;
+	let gameType = stateGame.gameType;
+	let fromPotTrigger: FeatureKey[] | undefined;
+	const opened = new Set<BagKey>();
+	const take = (pot: PotSymbol | undefined) => {
+		if (pot && gameType !== 'freegame') items[POTS[pot].bag] += 1;
+	};
+	for (const bookEvent of bookEvents) {
+		if (bookEvent.type === 'reveal') gameType = bookEvent.gameType;
+		else if (bookEvent.type === 'potLand') bookEvent.pots.forEach(({ pot }) => take(pot));
+		else if (bookEvent.type === 'potTrigger') {
+			(bookEvent.pots ?? []).forEach((entry) => take(potSymbol(entry.potType)));
+			fromPotTrigger = bookEvent.triggered ? potFeatures(bookEvent, false) : undefined;
+		} else if (bookEvent.type === 'freeSpinTrigger') {
+			for (const key of triggerFeatures(bookEvent, fromPotTrigger, false) ?? []) opened.add(POTS[FEATURE_POT[key]].bag);
+		}
+	}
+	for (const bag of opened) items[bag] = 0;
+	return items;
+};
+
+/**
+ * Does this spin end in a BIG WIN (the title presentation)? The setWin that follows the event, before the next
+ * reveal, carries the level.
+ */
+const bigWinFollows = (bookEvent: { index?: number }, bookEvents: BookEvent[]) => {
+	const from = bookEvents.findIndex((other) => other === bookEvent || (bookEvent.index !== undefined && other.index === bookEvent.index));
+	for (const next of bookEvents.slice(from + 1)) {
+		if (next.type === 'reveal') return false;
+		if (next.type === 'setWin') return winLevelMap[next.winLevel as WinLevel]?.type === 'big';
+	}
+	return false;
+};
+
+/**
+ * Where what each way pays is shown: one cell of the way per amount, so that no two amounts lie on each other
+ * (Evtim, 2026-12-03, with nine amounts piled up on reel 1: "the ways winboxes are overlapping one another ...
+ * maybe in case of more than 4 ways wins we can display the ways winbox on different reel").
+ * A way's amount goes on its first reel's winning cell, as the reference lines game puts a line's amount on its
+ * first symbol: on a cell that is the way's alone before one it shares with other ways (a Wild), then the middle
+ * one. UNLESS another amount is in its way: an amount is about one and a quarter cells wide and well under a
+ * cell high, so two clash on the same cell and on neighbouring reels of one row, never on neighbouring rows.
+ * Then it moves along its own way, reel by reel to the right, to the first of its cells that is clear.
+ * The ways with the fewest cells choose first (ten ways through three Wilds: the short ways have nowhere else
+ * to go, the long ones do). Only when no cell of a way is clear does it take the one with the fewest amounts
+ * round it, and stands that many steps lower (`stack`, WIN_LABEL_STACK each: WinMarks).
+ * Returned in the ways' own order.
+ */
+const wayLabelCells = (ways: Position[][]): (Position & { stack: number })[] => {
+	const shared = _.countBy(ways.flatMap((positions) => _.uniq(positions.map(getCellKey))));
+	const placed: (Position & { stack: number })[] = [];
+	const clashes = (cell: Position) => placed.filter((other) => other && other.row === cell.row && Math.abs(other.reel - cell.reel) <= 1).length;
+	// (sortBy is stable: ways of one length keep the order they are shown in)
+	for (const way of _.sortBy(_.range(ways.length), (index) => _.uniqBy(ways[index], getCellKey).length)) {
+		const positions = ways[way];
+		// its cells in the order they are tried: reel by reel from the left; on a reel its own cells first, then the middle one
+		const candidates = _.sortBy(_.uniq(positions.map((position) => position.reel))).flatMap((reel) => {
+			const rows = _.sortBy(_.uniq(positions.filter((position) => position.reel === reel).map((position) => position.row)));
+			const middle = rows[Math.floor((rows.length - 1) / 2)];
+			return _.sortBy(rows, [(row) => shared[getCellKey({ reel, row })], (row) => Math.abs(row - middle)]).map((row) => ({ reel, row }));
+		});
+		const cell = candidates.find((candidate) => !clashes(candidate)) ?? _.minBy(candidates, clashes)!;
+		placed[way] = { ...cell, stack: clashes(cell) };
+	}
+	return placed;
 };
 
 /**
@@ -234,7 +295,8 @@ const counterTarget = () => {
 	const line = stateGameDerived.counterLine();
 	// the figure itself, not the middle of "TOTAL WIN $..." (CounterLine)
 	const free = stateGame.gameType === 'freegame';
-	return { x: (free ? line.right : line.centre) + counterAmountOffset[free ? 'total' : 'win'], y: line.y };
+	const at = free ? stateGameDerived.totalWinAt() : stateGameDerived.winAt();
+	return { x: at.x + counterAmountOffset[free ? 'total' : 'win'], y: at.y };
 };
 
 /**
@@ -279,8 +341,11 @@ const endFeatures = () => {
 			if (isRoaming(symbol.rawSymbol) && filled[reelIndex]?.[row]) symbol.rawSymbol = filled[reelIndex][row];
 		}),
 	);
+	// the bags that opened start again from empty, unless the round was bought: a buy leaves the bags as they were
+	// (Evtim, 2026-12-07: "A bag progress is reset only if free spins from base or antes is trigged and only the
+	// triggered bags are reset"; bagItemsAfter follows the same rule)
 	for (const key of FEATURE_KEYS) {
-		if (stateGame.features[key]) eventEmitter.broadcast({ type: 'bagLevelSet', bag: POTS[FEATURE_POT[key]].bag, level: 1 });
+		if (stateGame.features[key] && !stateGame.roundBought) eventEmitter.broadcast({ type: 'bagLevelSet', bag: POTS[FEATURE_POT[key]].bag, level: 1 });
 	}
 	stateGame.features = { ...NO_FEATURES };
 	stageProgress.bags.set(1, { duration: 0 });
@@ -288,9 +353,16 @@ const endFeatures = () => {
 
 // The way into free spins: the curtains close over the base game, the scene dresses
 // for free spins behind them, they part on the intro; the features arrive after it.
+const INTRO_MUSIC_FADE_MS = 450;      // the base music leaving as the veil closes
+const INTRO_MUSIC_IN_MS = 600;        // the free spins music arriving under the intro, at its low level
+const INTRO_MUSIC_RISE_MS = 900;      // ... and rising to full as the intro is pressed away
 const enterFreeSpins = async ({ totalFs, features }: { totalFs: number; features?: FeatureKey[] }) => {
 	await eventEmitter.broadcastAsync({ type: 'uiHide' });
+	// the base music fades out as the veil closes and is stopped behind it, so it starts fresh after the round
+	// (a faded track would come back at its faded volume)
+	eventEmitter.broadcast({ type: 'soundFade', name: 'bgm_ph_main', from: 1, to: 0, duration: INTRO_MUSIC_FADE_MS });
 	await eventEmitter.broadcastAsync({ type: 'transitionClose' });
+	eventEmitter.broadcast({ type: 'soundStop', name: 'bgm_ph_main' });
 	stateGame.gameType = 'freegame';
 	// in free spins the bags are off the screen (Bags.svelte) and the stage takes their room (stageProgress)
 	stageProgress.bags.set(0, { duration: 0 });
@@ -301,18 +373,28 @@ const enterFreeSpins = async ({ totalFs, features }: { totalFs: number; features
 	// free spins intro first, with blurred stuff behind")
 	sceneBlur.set(1, { duration: 0 });
 	eventEmitter.broadcast({ type: 'freeSpinIntroShow' });
-	eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_fs_intro' });
-	eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bs_freespin' });
+	// the music under the intro (FS_INTRO_MUSIC): the free spins music, quiet or at full level, or none
+	if (FS_INTRO_MUSIC !== 'none') eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_ph_freespin' });
+	if (FS_INTRO_MUSIC === 'quiet') {
+		// (the fade is sent in the same tick as the play, so the music is never heard at full level first)
+		eventEmitter.broadcast({ type: 'soundFade', name: 'bgm_ph_freespin', from: 0, to: FS_INTRO_MUSIC_LEVEL, duration: INTRO_MUSIC_IN_MS });
+	}
 	void eventEmitter.broadcastAsync({ type: 'transitionOpen' });
 	// resolves once the intro has played out and the player pressed through it
 	await eventEmitter.broadcastAsync({ type: 'freeSpinIntroUpdate', totalFreeSpins: totalFs, features: features ?? [] });
 	eventEmitter.broadcast({ type: 'freeSpinIntroHide' });
+	// as the intro is pressed away the free spins music rises to full, or starts
+	if (FS_INTRO_MUSIC === 'quiet') {
+		eventEmitter.broadcast({ type: 'soundFade', name: 'bgm_ph_freespin', from: FS_INTRO_MUSIC_LEVEL, to: 1, duration: INTRO_MUSIC_RISE_MS });
+	} else if (FS_INTRO_MUSIC === 'none') {
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_ph_freespin' });
+	}
 	// the scene comes into focus as the intro leaves, and the features arrive on it
 	void sceneBlur.set(0, { duration: 520 });
 	await startFeatures(features);
 	eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 	// the first spin is next (the counter shows the spin in play, see updateFreeSpin)
-	eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', current: 1, total: totalFs });
+	eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', current: 1, total: totalFs, left: totalFs });
 	await eventEmitter.broadcastAsync({ type: 'uiShow' });
 };
 
@@ -335,6 +417,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			const reels = (async () => {
 				// already spinning after a press (actor.ts); started here otherwise
 				await stateGameDerived.reelsStart(bookEvent.gameType);
+				// the pot symbols this spin lands wait in their `pending` loop until potTrigger sends them to their
+				// bags (ReelSymbol); in free spins nothing flies, so nothing waits. Set once the reels are turning,
+				// so a pot symbol left from the last spin does not start waiting before it spins away
+				stateGame.potsPending = POTS_WAIT && bookEvent.gameType === 'basegame';
 				// a normal base-game spin turns for at least MIN_SPIN_MS from the press; turbo and a STOP
 				// press do not wait
 				if (bookEvent.gameType === 'basegame') {
@@ -387,26 +473,37 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	// Ways wins: every winning cell acts at once (the thieves and the vault play their
 	// win, the royals' letters turn to gold) while the WIN line shows what the spin paid.
-	winInfo: async (bookEvent: BookEventOfType<'winInfo'>) => {
+	winInfo: async (bookEvent: BookEventOfType<'winInfo'>, { bookEvents }: BookEventContext) => {
 		// MEASURED: the collect's payout is in here again, as a win of the Collect symbol with
 		// meta.collect. collectCoins has shown and counted it already: only the ways wins are left.
 		const ways = bookEvent.wins.filter((win) => !win.meta?.collect);
 		if (!ways.length) return;
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_win_cycle' });
 		// the reel frame answers the start of a win (FrameFx)
 		eventEmitter.broadcast({ type: 'frameFx', kind: 'win' });
-		spinWin += _.sumBy(ways, (win) => win.win);
-		if (stateGame.gameType === 'basegame') {
+		const waysWin = _.sumBy(ways, (win) => win.win);
+		// what the WIN line holds before these ways (a collect of this spin, or nothing)
+		let onCounter = spinWin;
+		spinWin += waysWin;
+		// a good win that gets no title: banknotes are thrown up from under the reels as the winners act
+		// (Evtim, 2026-12-03; a big win has its own show: the setWin that follows this spin tells)
+		if (NOTE_SPRAY_X > 0 && waysWin >= NOTE_SPRAY_X * BOOK_UNITS_PER_BET && !bigWinFollows(bookEvent, bookEvents)) {
+			eventEmitter.broadcast({ type: 'noteSpray', strength: waysWin / (NOTE_SPRAY_X * BOOK_UNITS_PER_BET * 2) + 0.5 });
+		}
+		// The ways' amounts FLY to the WIN line once the winners have acted, and it grows as each lands (below): it
+		// comes up with the first that lands, never as "WIN 0.00" (a collect of this spin has it up already).
+		// With the flights off it shows the spin's win at once
+		if (stateGame.gameType === 'basegame' && !WAYS_FLY_TO_TOTAL) {
 			eventEmitter.broadcast({ type: 'winCounterShow' });
 			eventEmitter.broadcast({ type: 'winCounterUpdate', amount: spinWin });
 		}
 		// the multiplier reel's value is in these wins (the SDK's globalMult): each amount reads "0.10 x4"
 		// until the multiplier is taken in
 		const multiplied = stateGame.features.multiplier && ways.some((win) => win.meta.globalMult > 1);
-		const groups = ways.map((win) => ({
+		const labelCells = wayLabelCells(ways.map((win) => win.positions));
+		const groups = ways.map((win, way) => ({
 			cells: win.positions,
 			label: {
-				...wayFirstCell(win.positions),
+				...labelCells[way],
 				amount: win.win,
 				mult: multiplied && win.meta.globalMult > 1 ? win.meta.globalMult : undefined,
 			},
@@ -418,8 +515,22 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		const gap = Math.min(WAY_GAP_MS, WAYS_MAX_MS / Math.max(1, groups.length - 1));
 		const shown = new Set<string>();
 		const actings: Promise<void>[] = [];
+		const hitGap = Math.max(WAY_HIT_GAP_MIN_MS, WAY_HIT_GAP_MS / stateBetDerived.timeScale());
+		let hitsPlayed = 0;
 		for (const [index, group] of groups.entries()) {
 			if (index) await waitForTimeout(gap / stateBetDerived.timeScale());
+			// each way is heard as it lights up: separate hits, each a step higher than the one before over the whole win.
+			// The last way gets all WAY_HITS, a way before it as many as fit until the next one lights up (constants.ts)
+			const fit = Math.floor(gap / stateBetDerived.timeScale() / hitGap);
+			const hits = index === groups.length - 1 ? WAY_HITS : Math.max(1, Math.min(WAY_HITS, fit));
+			const rates = _.range(hits).map(() => ladderRate(WAY_RATES, hitsPlayed++));
+			// one after the other, each waiting for the one before: a busy frame may delay a hit, never fold two into one
+			void (async () => {
+				for (const [hit, rate] of rates.entries()) {
+					if (hit) await waitForTimeout(hitGap);
+					eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_win_way', forcePlay: true, rate });
+				}
+			})();
 			const fresh = group.cells.filter((cell) => !shown.has(getCellKey(cell)) && !!shown.add(getCellKey(cell)));
 			if (fresh.length) actings.push(animateSymbols({ positions: fresh }));
 			void eventEmitter.broadcastAsync({ type: 'winMarksShow', groups: [group], from: index });
@@ -435,16 +546,38 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 				groups.map(async ({ label }, index) => {
 					if (!label.mult) return;
 					await waitForTimeout((index * 160) / stateBetDerived.timeScale());
-					// two ways that start on one cell: the second amount stands under the first (WinMarks)
-					const stack = groups.slice(0, index).filter((other) => other.label.reel === label.reel && other.label.row === label.row).length;
+					// (an amount with no clear cell stands lower: wayLabelCells)
 					const at = cellCentre(label);
-					await eventEmitter.broadcastAsync({ type: 'multiplierReelApply', to: { x: at.x, y: at.y + stack * WIN_LABEL_STACK } });
+					await eventEmitter.broadcastAsync({ type: 'multiplierReelApply', to: { x: at.x, y: at.y + label.stack * WIN_LABEL_STACK } });
 					await eventEmitter.broadcastAsync({ type: 'winMarksMultiply', index });
 				}),
 			);
 		}
 		// the amounts stay up at least this long, however short the symbols' own animations are
 		await Promise.all([acting, waitForTimeout(WIN_HOLD_MS / stateBetDerived.timeScale())]);
+		// each way's amount flies to the counter under the frame, which takes it as it lands: TOTAL WIN in free
+		// spins (the book's own total follows with setTotalWin and agrees with it), WIN in the base game (Evtim,
+		// 2026-12-03: "way wins in base game should be flying towards the win below the reels")
+		if (WAYS_FLY_TO_TOTAL) {
+			const base = stateGame.gameType === 'basegame';
+			await eventEmitter.broadcastAsync({
+				type: 'winMarksFly',
+				to: counterTarget(),
+				onland: (amount) => {
+					if (base) {
+						onCounter += amount;
+						eventEmitter.broadcast({ type: 'winCounterShow' });
+						eventEmitter.broadcast({ type: 'winCounterUpdate', amount: onCounter });
+					}
+					eventEmitter.broadcast({ type: 'counterBump', amount });
+				},
+			});
+			// (whatever did not fly, the line still ends on the spin's win)
+			if (base && onCounter !== spinWin) {
+				eventEmitter.broadcast({ type: 'winCounterShow' });
+				eventEmitter.broadcast({ type: 'winCounterUpdate', amount: spinWin });
+			}
+		}
 		// the ways leave one by one too (WinMarks)
 		await eventEmitter.broadcastAsync({ type: 'winMarksHide' });
 	},
@@ -458,6 +591,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			return pot ? [{ reel: entry.reel, row: entry.row, pot }] : [];
 		});
 		// (only in the base game: in free spins the bags are not on screen, so nothing can fly to them)
+		// the wait is over (ReelSymbol): they grab and fly, or there is nothing to wait for
+		stateGame.potsPending = false;
 		if (pots.length && stateGame.gameType !== 'freegame') {
 			await Promise.all([animateSymbols({ positions: pots }), eventEmitter.broadcastAsync({ type: 'potFly', pots })]);
 		}
@@ -470,6 +605,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	// MADE UP (the mock rounds only). Pot symbols in view go into their bags.
 	potLand: async (bookEvent: BookEventOfType<'potLand'>) => {
+		stateGame.potsPending = false;
 		await Promise.all([
 			animateSymbols({ positions: bookEvent.pots }),
 			eventEmitter.broadcastAsync({ type: 'potFly', pots: bookEvent.pots }),
@@ -521,7 +657,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		stateBet.winBookEventAmount = bookEvent.amount;
 	},
 	freeSpinTrigger: async (bookEvent: BookEventOfType<'freeSpinTrigger'>) => {
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_scatter_win' });
+		// MEASURED: `bought` (false on every natural trigger seen): a bought round leaves the bags' progress alone
+		if (bookEvent.bought === true) stateGame.roundBought = true;
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_trigger' });
 		eventEmitter.broadcast({ type: 'sceneShake', preset: 'featureTrigger' });
 		// which pots opened (triggerFeatures: the measured flags, else `features`, else the potTrigger)
 		const features = triggerFeatures(bookEvent);
@@ -538,8 +676,6 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 	},
 	updateFreeSpin: async (bookEvent: BookEventOfType<'updateFreeSpin'>) => {
 		freeSpinsTotal = bookEvent.total;
-		// one tick per spin played (the 0 / total that opens the round is silent)
-		if (bookEvent.amount > 0) eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_fs_counter' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 		// the book sends this BEFORE each spin's reveal with the spins already played
 		// (0 ... total - 1): the counter shows the spin in play, 1 / 10 to 10 / 10
@@ -547,12 +683,12 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 			type: 'freeSpinCounterUpdate',
 			current: bookEvent.amount + 1,
 			total: bookEvent.total,
+			// the spins still to come once this one is under way (the count inside Spin): total - 1 down to 0
+			left: bookEvent.total - bookEvent.amount - 1,
 		});
 	},
 	freeSpinRetrigger: async (bookEvent: BookEventOfType<'freeSpinRetrigger'>) => {
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_fs_retrigger' });
 		await animateSymbols({ positions: bookEvent.positions });
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_fs_counter' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', total: bookEvent.totalFs, pop: true });
 	},
 	freeSpinEnd: async (bookEvent: BookEventOfType<'freeSpinEnd'>) => {
@@ -563,7 +699,7 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// the outro plays over the free-spins scene; gameType flips to base only once
 		// the curtains are closed, so the dressing swap is never seen
 		eventEmitter.broadcast({ type: 'freeSpinOutroShow' });
-		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_fs_outro' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: OUTRO_MUSIC });
 		const countSounds = outroCountSounds(winLevelData);
 		await eventEmitter.broadcastAsync({
 			type: 'freeSpinOutroCountUp',
@@ -578,6 +714,8 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		await eventEmitter.broadcastAsync({ type: 'transitionClose' });
 		stateGame.gameType = 'basegame';
 		endFeatures();
+		// the outro music ends behind the veil (stopped, so the next outro starts it from its top); then the base music
+		eventEmitter.broadcast({ type: 'soundStop', name: OUTRO_MUSIC });
 		winLevelSoundsStop();
 		await eventEmitter.broadcastAsync({ type: 'transitionOpen' });
 		await eventEmitter.broadcastAsync({ type: 'uiShow' });
@@ -604,7 +742,10 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		eventEmitter.broadcast({ type: 'winHide' });
 	},
 	// the WIN line stays up with the round's win until the next spin
-	finalWin: async () => {},
+	finalWin: async () => {
+		// (a round whose pot symbols were never sent off must not leave them waiting)
+		stateGame.potsPending = false;
+	},
 	// customised
 	createBonusSnapshot: async (bookEvent: BookEventOfType<'createBonusSnapshot'>) => {
 		const { bookEvents } = bookEvent;
@@ -641,9 +782,9 @@ export const bookEventHandlerMap: BookEventHandlerMap<BookEvent, BookEventContex
 		// total win and music are restored, and the next event is that spin's reveal
 		// (the client records each bonus reveal as the cursor).
 		stateGame.gameType = 'freegame';
-		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_bs_freespin' });
+		eventEmitter.broadcast({ type: 'soundMusic', name: 'bgm_ph_freespin' });
 		eventEmitter.broadcast({ type: 'freeSpinCounterShow' });
 		if (lastUpdateFreeSpinEvent) playBookEvent(lastUpdateFreeSpinEvent, { bookEvents });
-		else eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', current: 1, total: entry.totalFs });
+		else eventEmitter.broadcast({ type: 'freeSpinCounterUpdate', current: 1, total: entry.totalFs, left: entry.totalFs });
 	},
 };

@@ -8,11 +8,13 @@ import type { BetMode } from './types';
  */
 const MODE_NAMES: Record<BetMode, () => string> = {
 	base: i18nDerived.modeBase,
-	ante_1: i18nDerived.offerPotBoost,
-	ante_2: i18nDerived.offerSuperPotBoost,
-	buy_single: i18nDerived.offerSinglePot,
-	buy_double: i18nDerived.offerDoublePot,
-	buy_triple: i18nDerived.offerTriplePot,
+	// (their own keys, not the shop's capitals lower-cased: "POT BOOST" -> "Pot Boost" by code breaks in
+	// Turkish, German and every script without case)
+	ante_1: i18nDerived.modePotBoost,
+	ante_2: i18nDerived.modeSuperPotBoost,
+	buy_single: i18nDerived.modeSinglePot,
+	buy_double: i18nDerived.modeDoublePot,
+	buy_triple: i18nDerived.modeTriplePot,
 };
 
 /** `mode` in either case: the math's 'base' or the RGS's 'BASE' */

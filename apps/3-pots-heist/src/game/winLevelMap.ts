@@ -8,9 +8,9 @@ import { SECOND } from 'constants-shared/time';
  * the count-up evenly between the tiers). Three title arts exist, so the five
  * big levels share them: superwin rides mega's, max rides epic's.
  *
- * Sound: levels 2-3 / 4-5 take the small / medium stinger; every big level opens
- * on the BIG stinger (the MEGA / EPIC stingers fire on WinAnimation's upgrades)
- * over its top tier's bed — the three beds share key and tempo, so cuts are clean.
+ * Sound: the levels below big have no stinger (the wins were heard as they paid); every big level
+ * opens on the title slam (it plays again, a step higher, on WinAnimation's upgrades to MEGA and EPIC)
+ * over its top tier's bed.
  */
 export const winLevelMap = {
 	1: {
@@ -28,7 +28,7 @@ export const winLevelMap = {
 		type: 'small',
 		text: null,
 		presentDuration: 0.6 * SECOND,
-		sound: { sfx: 'sfx_bs_win_small', bgm: undefined },
+		sound: { sfx: undefined, bgm: undefined },
 		tier: undefined,
 	},
 	3: {
@@ -37,7 +37,7 @@ export const winLevelMap = {
 		type: 'small',
 		text: null,
 		presentDuration: 1 * SECOND,
-		sound: { sfx: 'sfx_bs_win_small', bgm: undefined },
+		sound: { sfx: undefined, bgm: undefined },
 		tier: undefined,
 	},
 	4: {
@@ -46,7 +46,7 @@ export const winLevelMap = {
 		type: 'medium',
 		text: null,
 		presentDuration: 1.5 * SECOND,
-		sound: { sfx: 'sfx_bs_win_medium', bgm: undefined },
+		sound: { sfx: undefined, bgm: undefined },
 		tier: undefined,
 	},
 	5: {
@@ -55,7 +55,7 @@ export const winLevelMap = {
 		type: 'medium',
 		text: null,
 		presentDuration: 2.0 * SECOND,
-		sound: { sfx: 'sfx_bs_win_medium', bgm: undefined },
+		sound: { sfx: undefined, bgm: undefined },
 		tier: undefined,
 	},
 	6: {
@@ -64,7 +64,7 @@ export const winLevelMap = {
 		type: 'big',
 		text: 'BIG WIN',
 		presentDuration: 6 * SECOND,
-		sound: { sfx: 'sfx_bs_win_big', bgm: 'bgm_bs_win_big' },
+		sound: { sfx: 'sfx_ph_win_title', bgm: 'bgm_ph_win_big' },
 		tier: 'big',
 	},
 	7: {
@@ -73,7 +73,7 @@ export const winLevelMap = {
 		type: 'big',
 		text: 'SUPER WIN',
 		presentDuration: 18 * SECOND,
-		sound: { sfx: 'sfx_bs_win_big', bgm: 'bgm_bs_win_mega' },
+		sound: { sfx: 'sfx_ph_win_title', bgm: 'bgm_ph_win_big' },
 		tier: 'mega',
 	},
 	8: {
@@ -82,7 +82,7 @@ export const winLevelMap = {
 		type: 'big',
 		text: 'MEGA WIN',
 		presentDuration: 20 * SECOND,
-		sound: { sfx: 'sfx_bs_win_big', bgm: 'bgm_bs_win_mega' },
+		sound: { sfx: 'sfx_ph_win_title', bgm: 'bgm_ph_win_big' },
 		tier: 'mega',
 	},
 	9: {
@@ -91,7 +91,7 @@ export const winLevelMap = {
 		type: 'big',
 		text: 'EPIC WIN!',
 		presentDuration: 26 * SECOND,
-		sound: { sfx: 'sfx_bs_win_big', bgm: 'bgm_bs_win_epic' },
+		sound: { sfx: 'sfx_ph_win_title', bgm: 'bgm_ph_win_big' },
 		tier: 'epic',
 	},
 	10: {
@@ -100,7 +100,7 @@ export const winLevelMap = {
 		type: 'big',
 		text: 'MAX WIN',
 		presentDuration: 32 * SECOND,
-		sound: { sfx: 'sfx_bs_win_big', bgm: 'bgm_bs_win_epic' },
+		sound: { sfx: 'sfx_ph_win_title', bgm: 'bgm_ph_win_big' },
 		tier: 'epic',
 	},
 } as const;

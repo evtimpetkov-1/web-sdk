@@ -47,8 +47,8 @@ const offer = (mode: RgsMode, fields: Pick<ShopOffer, 'title' | 'description' | 
 
 /** the spec's figures: every round is 10 free spins; the antes' trigger rates against the main game */
 export const FREE_SPINS = 10;
-const ANTE_1_FACTOR = 2;
-const ANTE_2_FACTOR = 10;
+export const ANTE_1_FACTOR = 2;
+export const ANTE_2_FACTOR = 10;
 
 export const BUY_OPTIONS: ShopOffer[] = [
 	offer('buy_single', {
@@ -69,7 +69,7 @@ export const BUY_OPTIONS: ShopOffer[] = [
 ];
 
 // the "N x more often" figure stays on the shop cards, as in Chaos Lab and Blast Drop (Evtim,
-// 2026-10-28); the rules show no statistics
+// 2026-10-28); since 2026-12-03 this game's rules state the same two figures, at his word (GameRules.svelte)
 export const ANTE_OPTIONS: ShopOffer[] = [
 	offer('ante_1', {
 		title: i18nDerived.offerPotBoost,

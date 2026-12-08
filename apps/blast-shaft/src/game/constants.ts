@@ -18,6 +18,11 @@ export const GAME_VERSION = '1.0.0';
  *   paytable and rules popups). Everything it needs is still in the app.
  */
 export const UI_KIND: 'generic' | 'themed' = 'generic';
+// The base game's scene (2026-12-03, after the fourth rejection; Evtim picked D of four):
+// 'night' = outside the mine at night, drawn in layers and alive (NightLife.svelte, wide and
+// upright), 'mine' = the tunnel painting the game was reviewed with, with its lanterns,
+// glints and dust (BackgroundLife). Free spins stay inside the mine either way.
+export const BASE_SCENE: 'night' | 'mine' = 'night';
 
 // Cell height (row pitch). Also the unit every size ratio is expressed in.
 export const SYMBOL_SIZE = 100;

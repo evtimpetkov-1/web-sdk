@@ -5,7 +5,7 @@
 	import { EnableHotkey } from 'components-shared';
 	import { MainContainer } from 'components-layout';
 	import { App, BlurFilter, Container } from 'pixi-svelte';
-	import { stateBet, stateModal, stateUrlDerived } from 'state-shared';
+	import { stateBet, stateUrlDerived } from 'state-shared';
 
 	import {
 		ModalError,
@@ -25,6 +25,7 @@
 	import LoadingScreen from './LoadingScreen.svelte';
 	import SceneShake from './SceneShake.svelte';
 	import { sceneBlur } from '../game/stateGame.svelte';
+	import { FS_COUNTER } from '../game/constants';
 	import Board from './Board.svelte';
 	import GameLogo from './GameLogo.svelte';
 	import Prewarm from './Prewarm.svelte';
@@ -41,22 +42,13 @@
 	import ReplayOverlay from './ReplayOverlay.svelte';
 	import { applyBetModeMeta } from '../game/betModeMeta';
 	import { ANTE_OPTIONS, BUY_OPTIONS } from '../game/buyOptions';
-	import { getResumedFreeSpinsEntry } from '../game/utils';
+	import { getResumedFreeSpinsEntry, restoreBagProgress } from '../game/utils';
 	import type { Bet } from '../game/typesBookEvent';
 
 	const context = getContext();
 
-	// Popup open / close: the info page and the bonus shop run on stateModal.
-	let lastModal: string | undefined;
-	$effect(() => {
-		const name = stateModal.modal?.name;
-		if (name && name !== lastModal) {
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_ui_popup_open' });
-		} else if (!name && lastModal && lastModal !== 'buyBonusConfirm') {
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_ui_popup_close' });
-		}
-		lastModal = name;
-	});
+	// (the info page and the bonus shop open and close on the button press that asks for it: the bar's
+	// own press sound is the only one, there is no popup sound on top of it)
 
 	onMount(() => {
 		context.stateLayout.showLoadingScreen = true;
@@ -86,6 +78,8 @@
 		if (getResumedFreeSpinsEntry(stateBet.betToResume as Bet | null)) {
 			context.stateGame.gameType = 'freegame';
 		}
+		// the bags as the last visit left them (bagProgress.ts): before they mount, so they open on their level
+		restoreBagProgress();
 		context.stateLayout.showLoadingScreen = false;
 		await tick();
 		await context.eventEmitter.broadcastAsync({ type: 'transitionOpen' });
@@ -188,12 +182,13 @@
 	game has only the base mode), and ONE info page with the paytable above the rules.
 -->
 {#if !context.stateLayout.showLoadingScreen && !stateUrlDerived.replay()}
-	<GenericUI />
+	<!-- spinCount: the free spins left, shown inside Spin (FreeSpinCounter keeps it; constants.ts FS_COUNTER) -->
+	<GenericUI spinCount={FS_COUNTER === 'frame' ? undefined : context.stateGame.freeSpinsLeft} />
 {/if}
 <GenericShop
 	switches={ANTE_OPTIONS}
 	buys={BUY_OPTIONS}
-	onconfirm={() => context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_buy_confirm' })}
+	onconfirm={() => context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_buy_confirm' })}
 />
 <GenericInfo name="3 Pot Heist">
 	{#snippet paytable()}

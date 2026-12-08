@@ -25,7 +25,9 @@
 	import { CanvasSizeRectangle } from 'components-layout';
 
 	import { getContext } from '../game/context';
+	import { SLAM_RATES } from '../game/constants';
 	import { reachesTotalBet } from '../game/utils';
+	import { replayFootPx } from '../game/replayStrip';
 	import { i18nDerived, showsBakedArt } from '../i18n/i18nDerived';
 	import { drawnOrder } from '../i18n/format';
 	import PressToContinue from './PressToContinue.svelte';
@@ -55,15 +57,24 @@
 	 * mult_reel_and_fs_popups_before_2026-12-02/restore.sh
 	 */
 	const context = getContext();
+	// something is slammed onto the screen (the rig's `thump`: the plate; its `slam`: the main words): the slam sound, and the scene shakes
+	const slam = (weight: keyof typeof SLAM_RATES, preset: 'hit' | 'thump') => {
+		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_slam', forcePlay: true, rate: SLAM_RATES[weight] });
+		context.eventEmitter.broadcast({ type: 'sceneShake', preset });
+	};
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	// the rig's box (his PSD canvas) in design px; its lettering and amount are in RIG units
 	const TITLE_WIDTH = 1080;
 	const UNIT = TITLE_WIDTH / POPUP_RIG.width;
-	const AMOUNT = { size: 235, width: 1380, height: 300 };
+	// Upright screens (Evtim, 2026-12-04, from his iPhone: "fs outro in portrait seems small"): the plate is drawn
+	// nearly the screen's width (the rig's box 0.98 of it, was 0.85) and the amount 1.4 times larger, lowered
+	// (`drop`, rig units) so it still clears the plate
+	const tall = $derived(canvas.height > canvas.width * 1.05);
+	const AMOUNT = $derived(tall ? { size: 330, width: 1300, height: 420, drop: 60 } : { size: 235, width: 1380, height: 300, drop: 0 });
 	// what is seen runs from TOTAL WIN's top to the amount's foot, in rig units from the rig's origin (y down)
-	const SEEN = { top: -POPUP_RIG.total.height / 2 - 40, bottom: POPUP_RIG.amountY + AMOUNT.height / 2 };
-	const BLOCK = { width: 1200, height: (SEEN.bottom - SEEN.top) * UNIT };
-	const RIG_Y = (-(SEEN.top + SEEN.bottom) / 2) * UNIT;
+	const SEEN = $derived({ top: -POPUP_RIG.total.height / 2 - 40, bottom: POPUP_RIG.amountY + AMOUNT.drop + AMOUNT.height / 2 });
+	const BLOCK = $derived({ width: tall ? TITLE_WIDTH / 0.98 : 1200 / 0.94, height: (SEEN.bottom - SEEN.top) * UNIT });
+	const RIG_Y = $derived((-(SEEN.top + SEEN.bottom) / 2) * UNIT);
 
 	let show = $state(false);
 	let amount = $state(0);
@@ -82,10 +93,12 @@
 	const txt = $derived(!showsBakedArt());
 	const animationName = $derived(`outro_${phase ?? 'in'}${txt ? '_txt' : ''}`);
 
+	// the screen's height over the replay strip (the whole height outside a replay)
+	const room = $derived(canvas.height - replayFootPx());
 	const box = $derived({
 		x: canvas.width / 2,
-		y: canvas.height * 0.45,
-		scale: Math.min((canvas.width * 0.94) / BLOCK.width, (canvas.height * 0.72) / BLOCK.height),
+		y: room * 0.45,
+		scale: Math.min(canvas.width / BLOCK.width, (room * 0.72) / BLOCK.height),
 	});
 
 	let startCount = () => {};
@@ -131,7 +144,6 @@
 	const leave = async () => {
 		if (leaving) return;
 		leaving = true;
-		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_popup_out' });
 		phase = 'out';
 		// outro_out is 0.5 s
 		await waitForTimeout(440);
@@ -168,8 +180,8 @@
 											if (phase === 'in') phase = 'idle';
 										},
 										event: (_entry, event) => {
-											if (event.data.name === 'thump') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'hit' });
-											else if (event.data.name === 'slam') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'thump' });
+											if (event.data.name === 'thump') slam('plate', 'hit');
+											else if (event.data.name === 'slam') slam('words', 'thump');
 											else if (event.data.name === 'count') begin();
 										},
 									}}
@@ -187,8 +199,11 @@
 								{/if}
 								{#if txt}
 									<SpineSlot slotName="slot_total">
+										<!-- on the plate's middle, not the slot's: the slot is where his drawn TOTAL WIN stands, high on the
+										     plate (Evtim, 2026-12-04: "PREMIO TOTAL on the fs outro is not vertically centered") -->
 										<Lettering
 											text={i18nDerived.totalWin()}
+											y={POPUP_RIG.totalToPlate}
 											look="gold"
 											size={215}
 											maxWidth={POPUP_RIG.total.width}
@@ -200,6 +215,7 @@
 									<Lettering
 										text={drawnOrder(bookEventAmountToWinCurrencyString(countUpAmount))}
 										look="gold"
+										y={AMOUNT.drop}
 										size={AMOUNT.size}
 										maxWidth={AMOUNT.width}
 										maxHeight={AMOUNT.height}

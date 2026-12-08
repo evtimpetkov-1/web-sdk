@@ -4,19 +4,21 @@
 	import { Tween } from 'svelte/motion';
 	import { sineInOut } from 'svelte/easing';
 
-	import { BaseSprite, BitmapText, Container, PixiRectangle, Sprite, Text, Texture } from 'pixi-svelte';
-	import { FadeContainer, ResponsiveText } from 'components-pixi';
+	import { BaseSprite, Container, PixiRectangle, SpineProvider, SpineTrack, Sprite, Text, Texture } from 'pixi-svelte';
+	import { FadeContainer, ResponsiveBitmapText, ResponsiveText } from 'components-pixi';
 	import { CanvasSizeRectangle } from 'components-layout';
 	import { stateI18nDerived, stateUrlDerived } from 'state-shared';
 
 	import config from '../game/config';
 	import { getContext } from '../game/context';
 	import { displayFont } from '../game/textStyles';
+	import { softLight as softLightTexture } from '../game/softLight';
 	import { stateReplay, setReplayStartHandler } from '../game/stateReplay.svelte';
 	import { fill, formatTimes } from '../i18n/format';
 	import { i18nDerived, showsBakedArt } from '../i18n/i18nDerived';
 	import { CURTAIN_Z } from './Transition.svelte';
 	import PressToContinue from './PressToContinue.svelte';
+	import IntroBombCloner, { BOMB_CLONER_ACT } from './IntroBombCloner.svelte';
 
 	type Props = {
 		/** the press: this screen fades out while Game.svelte brings in the closed curtains */
@@ -35,6 +37,18 @@
 	 * leaves it. The set before: art-review/alt/intro_v2_2026-11-19/restore.sh.
 	 * A press fades it out over the closed curtains (Game.svelte startGame), which
 	 * then open on the game. Sits above the curtains' layer.
+	 *
+	 * It BUILDS UP and then PRESENTS the game (Evtim, 2026-12-03: "create some build up and
+	 * presentation to the game intro, similiar to what we have in 3 pots game"), code only:
+	 * the logo slams onto the beam, the panels drop out from behind the beam on their chains
+	 * one by one (caught with a bounce and a swing; on upright screens the second row drops
+	 * out from behind the first), their symbols pop in, WIN UP TO slams in, the prompt comes
+	 * last. Then each panel in turn acts its feature with the game's own rigs: three winners
+	 * charge, break apart and new ones drop in; the multiplier counts up; the bomb blows
+	 * into a Wild and the cloner throws its copies, which all turn into one symbol
+	 * (IntroBombCloner); the Scatter triggers. One clock (`t`) drives it all;
+	 * prefers-reduced-motion and replay = built at once, still. A press starts the game at
+	 * any moment. The still version: art-review/alt/intro_static_2026-12-03/restore.sh.
 	 *
 	 * Copy is short and social-safe (no pay/bet/buy); English keys, translated
 	 * through the game's messagesMap.
@@ -149,6 +163,8 @@
 	} as const;
 	// how far a chain runs on behind the panel it holds, in panel heights
 	const CHAIN_TUCK = 0.1;
+	// and how far up into the beam (it is pulled down a little as a panel is caught)
+	const CHAIN_EXTRA = 0.1;
 
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 	const spec = $derived(SPECS[context.stateLayoutDerived.layoutType()] ?? SPECS.desktop);
@@ -202,24 +218,24 @@
 		const winH = winW * (WIN_UP_TO.inkH / WIN_UP_TO.inkW);
 		const winY = blockBottom + spec.winGap * ph + rest / 2 + winH / 2;
 
-		// the chains: from the beam's underside to the first row, and (2x2) from the
-		// first row to the second, running on behind the panels they hold
-		const chains: { x: number; y: number; len: number }[] = [];
-		for (let i = 0; i < 4; i++) {
-			const p = panels[i];
-			const fromBeam = i < spec.cols;
-			// the chain's flat-cut top on the beam's bottom edge: it runs on up into the beam
-			const y = fromBeam ? beamBottom : p.y - gapY - CHAIN_TUCK * ph;
-			const len = p.y + CHAIN_TUCK * ph - y;
-			for (const at of spec.chains) chains.push({ x: p.x + at * pw, y, len });
-		}
-
 		return {
-			bg: { key: bg.key, x: W / 2, y: oy + (bg.h * s) / 2, w: bg.w * s, h: bg.h * s },
+			W,
+			H,
+			cols: spec.cols,
+			rows,
+			ph,
+			pw,
+			gapY,
+			chainTop,
+			beamBottom,
+			// the background's own rows down to the beam's underside, for the strip drawn over the panels
+			bg: { key: bg.key, x: W / 2, y: oy + (bg.h * s) / 2, w: bg.w * s, h: bg.h * s, top: oy, beamRows: bg.beamBottom / bg.h },
 			logo: { x: W / 2, y: (beamTop + beamBottom) / 2, w: logoW, h: (logoW * LOGO.h) / LOGO.w },
 			k: ph / PLATE.h,
 			panels,
-			chains,
+			// the chains' lengths: from inside the beam to behind the first row's panels, and
+			// (2x2) from behind a first-row panel to behind the one hanging from it
+			chainLen: { top: (CHAIN_EXTRA + CHAIN_TUCK) * ph + chainTop, low: gapY + 2 * CHAIN_TUCK * ph },
 			win: { x: W / 2, y: winY, w: winW, h: winH },
 			// a translation drawn as text may run wider than the English art
 			press: { x: W / 2, y: pressY, w: pressW, h: pressH, maxW: Math.min(W * 0.92, pressW * 1.4) },
@@ -227,23 +243,28 @@
 		};
 	});
 
-	// The chain cut to the length each one needs (its top is the art's own flat cut, the
-	// other end is cut behind a panel): a texture on the atlas frame's own pixels.
+	// The chain cut to the two lengths needed (its top is the art's own flat cut, the other
+	// end is cut behind a panel): textures on the atlas frame's own pixels.
 	const chainFrame = $derived(context.stateApp.loadedAssets?.['bs_i_chain.png'] as Texture | undefined);
 	const chainScale = $derived(CHAIN_SCALE * layout.k);
-	const chainTexture = (len: number) => {
-		const frame = chainFrame!.frame;
-		const h = Math.max(1, Math.min(frame.height, Math.round(len / chainScale)));
-		return new Texture({ source: chainFrame!.source, frame: new PixiRectangle(frame.x, frame.y, frame.width, h) });
-	};
-	// one texture per distinct length (the chains of a row share theirs)
 	const chainTextures = $derived.by(() => {
-		if (!chainFrame) return [];
-		const byLen = new Map<number, Texture>();
-		return layout.chains.map((chain) => {
-			const len = Math.round(chain.len);
-			if (!byLen.has(len)) byLen.set(len, chainTexture(len));
-			return byLen.get(len)!;
+		if (!chainFrame) return null;
+		const frame = chainFrame.frame;
+		const cut = (len: number) => {
+			const h = Math.max(1, Math.min(frame.height, Math.round(len / chainScale)));
+			return new Texture({ source: chainFrame.source, frame: new PixiRectangle(frame.x, frame.y, frame.width, h) });
+		};
+		return { top: cut(layout.chainLen.top), low: layout.rows > 1 ? cut(layout.chainLen.low) : null };
+	});
+	// The background's top rows, beam included, drawn again OVER the panels and chains: a
+	// panel waiting to drop is hidden behind the beam, and a chain runs up into it.
+	const stripTexture = $derived.by(() => {
+		const texture = context.stateApp.loadedAssets?.[layout.bg.key] as Texture | undefined;
+		if (!texture?.source) return null;
+		const frame = texture.frame;
+		return new Texture({
+			source: texture.source,
+			frame: new PixiRectangle(frame.x, frame.y, frame.width, Math.round(frame.height * layout.bg.beamRows)),
 		});
 	});
 
@@ -334,6 +355,286 @@
 		dropShadow: { color: '#000000', alpha: 0.85, blur: Math.max(1, 3 * layout.k), distance: Math.max(1, 1.5 * layout.k), angle: Math.PI / 2 },
 	});
 
+	// The panels' symbols are the intro atlas's own bs_i_sym_* frames: the game's symbol
+	// art at twice the board's size (Evtim, 2026-11-18: the intro's symbols were "a bit
+	// blurry": it drew the board's 297x321 sprites enlarged). Same proportions.
+	const SYM = { w: 297, h: 321 };
+	const symW = (h: number) => (h * SYM.w) / SYM.h;
+
+	// ---- motion: one clock, `t` = seconds since the intro was first seen ----
+	const reduced = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+	// built at once and still: reduced motion, and replay (only the timbers and the logo show)
+	const STILL = reduced || isReplay;
+	const IDLE = STILL ? 0 : 1;
+	// debug: ?introLoop=1 plays the build-up again every 7 s, ?introAt=1.2 holds the clock there (for stills)
+	const query = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+	const LOOP = !!query?.has('introLoop');
+	const HOLD_AT = query?.has('introAt') ? Number(query.get('introAt')) : NaN;
+	let t = $state(STILL ? 600 : Number.isFinite(HOLD_AT) ? HOLD_AT : 0);
+	onMount(() => {
+		const app = context.stateApp.pixiApplication;
+		if (!app || STILL || Number.isFinite(HOLD_AT)) return;
+		// The build-up waits until nothing covers the canvas: the HTML boot loader (LoaderGame)
+		// fades out after the load and the studio ident (StudioIntro) may still be playing.
+		// Wall-clock time: a slow frame must not slow it down (Pixi caps its own step at 0.1 s).
+		let uncovered = false;
+		let last = performance.now();
+		const tick = () => {
+			const now = performance.now();
+			const dt = Math.min(0.5, (now - last) / 1000);
+			last = now;
+			if (!show) return;
+			if (!uncovered) uncovered = !document.querySelector('.loader-wrap, .studio-intro');
+			if (uncovered) t += dt;
+			if (LOOP && t > 7) t = 0;
+		};
+		app.ticker.add(tick);
+		return () => app.ticker.remove(tick);
+	});
+
+	const TAU = Math.PI * 2;
+	const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+	const seg = (a: number, b: number) => clamp01((t - a) / (b - a));
+	const outCubic = (x: number) => 1 - (1 - x) ** 3;
+	const outBack = (x: number) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+	const bump = (x: number, c: number, w: number) => (Math.abs(x - c) >= w ? 0 : Math.cos(((x - c) / w) * (Math.PI / 2)) ** 2);
+	// a ring that dies away: a caught panel's bounce and swing. Exactly 0 after 4 s, so
+	// everything comes to rest on whole pixels (a Text that stays turned is soft)
+	const ring = (tau: number, amp: number, decay: number, freq: number) =>
+		tau <= 0 || tau > 4 ? 0 : amp * Math.exp(-decay * tau) * Math.sin(TAU * freq * tau);
+	const rand = (i: number, k: number) => {
+		const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453;
+		return v - Math.floor(v);
+	};
+
+	// ---- the build-up's beats, s ----
+	const DROP = 0.38; // a panel's fall, from behind the beam to the end of its chain
+	const beats = $derived.by(() => {
+		// one by one along a row; the second row (2x2) after the first is caught
+		const start = [0, 1, 2, 3].map((i) => 0.72 + 0.16 * (i % layout.cols) + 0.55 * Math.floor(i / layout.cols));
+		const caught = start.map((at) => at + DROP);
+		const win = Math.max(...caught) + 0.3;
+		return { logo: 0.15, logoLand: 0.47, start, caught, win, winLand: win + 0.24, prompt: win + 0.62 };
+	});
+	const built = $derived(t >= beats.prompt);
+
+	// ---- the presentations, one panel after the other once everything stands ----
+	// each act's length (s), a pause between two, then all four rest before it starts over
+	const ACT = [3.0, 2.1, BOMB_CLONER_ACT, 2.0];
+	const ACT_GAP = 0.35;
+	const LEAD = 0.9;
+	const REST = 2.2;
+	const RESET = 0.4; // the multiplier and the bomb's panel go back to where they started
+	const ACT_AT = ACT.reduce<number[]>((at, _, i) => [...at, i === 0 ? 0 : at[i - 1] + ACT[i - 1] + ACT_GAP], []);
+	const CYCLE = ACT_AT[3] + ACT[3] + REST + RESET;
+	const cycleT = $derived(IDLE && t >= beats.prompt + LEAD ? (t - beats.prompt - LEAD) % CYCLE : -1);
+	const cycleN = $derived(cycleT < 0 ? -1 : Math.floor((t - beats.prompt - LEAD) / CYCLE));
+	/** s since panel i's act started in this cycle (negative: not yet) */
+	const actU = (i: number) => (cycleT < 0 ? -1 : cycleT - ACT_AT[i]);
+	const resetK = $derived(cycleT < 0 ? 0 : clamp01((cycleT - (CYCLE - RESET)) / RESET));
+	// the panel that presents is nudged on its chains, its title takes one short punch
+	const nudge = (i: number) => ring(actU(i), i % 2 ? -0.014 : 0.014, 1.6, 0.9);
+	const titleFx = (i: number) => {
+		const u = actU(i);
+		return u < 0 || u > 0.8 ? { scale: 1, glow: 0 } : { scale: 1 + 0.14 * bump(u, 0.16, 0.2), glow: bump(u, 0.22, 0.45) };
+	};
+	/** panel i's symbols pop in once it hangs */
+	const pop = (i: number) => outBack(seg(beats.caught[i] + 0.1, beats.caught[i] + 0.55));
+	/** its rigs may loop from here on */
+	const settled = (i: number) => IDLE === 1 && t >= beats.caught[i] + 0.8;
+
+	// ---- the panels on their chains: one unit per column, hung from the beam's underside ----
+	const units = $derived(
+		Array.from({ length: layout.cols }, (_, c) => {
+			const low = c + layout.cols;
+			const side = c % 2 ? -1 : 1;
+			// falls (gravity), is caught, bounces on the chain
+			const fall = (i: number, from: number) => {
+				const u = seg(beats.start[i], beats.caught[i]);
+				return u < 1 ? -from * (1 - u * u) : ring(t - beats.caught[i], 0.045 * layout.ph, 7, 3);
+			};
+			const lowY = layout.rows > 1 ? fall(low, layout.ph + layout.gapY) : 0;
+			return {
+				x: layout.panels[c].x + layout.pw / 2,
+				y: fall(c, layout.chainTop + layout.ph + 4),
+				rotation: ring(t - beats.caught[c], 0.03 * side, 1.5, 0.85) + nudge(c),
+				low:
+					layout.rows > 1
+						? {
+								index: low,
+								y: lowY,
+								rotation: ring(t - beats.caught[low], -0.035 * side, 1.5, 1.05) + nudge(low),
+								// its chain shows once all of it is behind the panel above
+								chain: lowY > -(1 - CHAIN_TUCK) * layout.ph + 2,
+							}
+						: null,
+			};
+		}),
+	);
+
+	// ---- impacts: each shakes the screen a little and knocks dust off the timber ----
+	type Impact = { at: number; x: number; y: number; w: number; grains: number; puffs: number; power: number };
+	const impacts = $derived.by(() => {
+		const list: Impact[] = [
+			{ at: beats.logoLand, x: layout.logo.x, y: layout.beamBottom, w: layout.logo.w * 0.95, grains: 18, puffs: 5, power: 1 },
+			...layout.panels.map((panel, i) => ({
+				at: beats.caught[i],
+				x: panel.x + layout.pw / 2,
+				y: i < layout.cols ? layout.beamBottom : panel.y - layout.gapY,
+				w: layout.pw * 0.8,
+				grains: 7,
+				puffs: 2,
+				power: 0.4,
+			})),
+			{ at: beats.winLand, x: layout.win.x, y: layout.win.y + layout.win.h * 0.4, w: layout.win.w * 0.9, grains: 10, puffs: 4, power: 0.6 },
+		];
+		// at rest a trickle of dust falls from the beam now and then
+		if (IDLE && built) {
+			const n = Math.floor((t - beats.prompt) / 4.6);
+			for (const m of [n - 1, n]) {
+				if (m < 0) continue;
+				list.push({ at: beats.prompt + 1.6 + m * 4.6, x: layout.W * (0.14 + 0.72 * rand(m, 11)), y: layout.beamBottom, w: layout.pw * 0.25, grains: 9, puffs: 1, power: 0 });
+			}
+		}
+		return list;
+	});
+	const shake = $derived.by(() => {
+		let x = 0;
+		let y = 0;
+		impacts.forEach((impact, e) => {
+			const age = t - impact.at;
+			if (age < 0 || age > 0.35 || !impact.power) return;
+			const k = impact.power * layout.H * 0.006 * Math.exp(-age * 13);
+			x += k * Math.sin(age * 83 + e * 2.1);
+			y += k * Math.cos(age * 67 + e * 1.3);
+		});
+		return { x, y };
+	});
+	const DUST = 0xb9a07a;
+	const dust = $derived.by(() => {
+		const out: { id: number; x: number; y: number; size: number; alpha: number }[] = [];
+		impacts.forEach((impact, e) => {
+			const age = t - impact.at;
+			if (age < 0 || age > 1.8) return;
+			// a trickle is told apart from a build-up impact by its time (ids must not collide)
+			const seed = Math.round(impact.at * 10) + e * 7;
+			for (let j = 0; j < impact.grains + impact.puffs; j++) {
+				const r = (k: number) => rand(seed * 31 + j, k);
+				const a = age - r(1) * 0.14;
+				const life = j < impact.puffs ? 0.9 + 0.7 * r(2) : 0.55 + 0.5 * r(2);
+				if (a < 0 || a > life) continue;
+				const k = a / life;
+				const x = impact.x + (r(3) - 0.5) * impact.w;
+				if (j < impact.puffs) {
+					// a soft puff that swells and sinks slowly
+					out.push({ id: seed * 100 + j, x: x + (r(4) - 0.5) * layout.ph * 0.1 * a, y: impact.y + layout.ph * (0.02 + 0.09 * a), size: layout.ph * (0.1 + 0.2 * k), alpha: 0.2 * (1 - k) * Math.min(1, a * 12) });
+				} else {
+					// a grain that falls
+					out.push({ id: seed * 100 + j, x: x + (r(4) - 0.5) * layout.ph * 0.05 * a, y: impact.y + layout.ph * (0.9 + 1.4 * r(5)) * a * a, size: layout.ph * (0.008 + 0.014 * r(6)), alpha: 0.75 * (1 - k * k) });
+				}
+			}
+		});
+		return out;
+	});
+
+	// ---- the scene: fades in pushed in a little, settles; shaken by the impacts ----
+	const scene = $derived({ scale: 1 + 0.05 * (1 - outCubic(seg(0, 1.3))), alpha: seg(0, 0.35) });
+	// dust in the lantern light, drifting (deterministic, so a resize does not reshuffle it)
+	const MOTES = Array.from({ length: 22 }, (_, i) => ({
+		x: rand(i, 1),
+		y: rand(i, 2),
+		speed: 0.012 + 0.02 * rand(i, 3),
+		size: 0.004 + 0.008 * rand(i, 4),
+		sway: 0.01 + 0.02 * rand(i, 5),
+		freq: 0.05 + 0.1 * rand(i, 6),
+		phase: rand(i, 7) * TAU,
+		alpha: 0.1 + 0.22 * rand(i, 8),
+	}));
+	const softLight = softLightTexture();
+	const GOLD = 0xffc45a;
+
+	// the logo slams onto the beam, then breathes under a lantern's light
+	const logoMotion = $derived.by(() => {
+		const k = seg(beats.logo, beats.logoLand);
+		const breath = IDLE * seg(beats.prompt, beats.prompt + 1.2) * 0.012 * Math.sin((t / 3.4) * TAU);
+		return {
+			scale: (k < 1 ? 1 + 1.5 * (1 - k * k * k) : 1 - ring(t - beats.logoLand, 0.05, 8, 3.2)) + breath,
+			alpha: seg(beats.logo, beats.logo + 0.1),
+			flash: bump(t, beats.logoLand + 0.05, 0.24),
+			// a lantern's unsteady light
+			light: 0.16 + IDLE * 0.04 * (Math.sin(t * 2.1) + 0.6 * Math.sin(t * 5.3 + 1)),
+		};
+	});
+	// WIN UP TO slams in under the panels, then swells gently every few seconds
+	const winMotion = $derived.by(() => {
+		const k = seg(beats.win, beats.winLand);
+		const swell = built && IDLE ? 0.035 * bump(((t - beats.prompt) % 4.2) - 0.6, 0.3, 0.3) : 0;
+		return {
+			scale: (k < 1 ? 1 + 1.1 * (1 - k * k * k) : 1 - ring(t - beats.winLand, 0.045, 8, 3.2)) + swell,
+			alpha: seg(beats.win, beats.win + 0.1),
+			flash: bump(t, beats.winLand + 0.05, 0.22),
+		};
+	});
+	const promptIn = $derived(seg(beats.prompt, beats.prompt + 0.4));
+
+	// ---- act 1, WIN ANYWHERE: three winners charge (`prewin`), break apart in their own
+	// pieces (the game's bsShatter rig) and three new ones drop in (`land`) ----
+	// drawn in this order (the middle one in front); `late` staggers the three that drop in
+	const TRIO = [
+		{ id: 'h2', still: 'bs_i_sym_h2.png', rig: 'msH2Anim', pattern: 'b', x: -0.82, y: 0.03, rotation: -0.05, size: 0.9, late: 0 },
+		{ id: 'h3', still: 'bs_i_sym_h3.png', rig: 'msH3Anim', pattern: 'c', x: 0.82, y: 0.03, rotation: 0.05, size: 0.9, late: 0.16 },
+		{ id: 'h1', still: 'bs_i_sym_h1.png', rig: 'msH1Anim', pattern: 'a', x: 0, y: 0, rotation: 0, size: 1, late: 0.08 },
+	] as const;
+	const PREWIN_S = 1.0;
+	const BREAK_S = 0.8; // the rig's break is 0.84 s and ends empty
+	const DROP_IN = PREWIN_S + BREAK_S + 0.2;
+	const trioPhase = (u: number, late: number) =>
+		u < 0
+			? 'still'
+			: u < PREWIN_S
+				? 'prewin'
+				: u < PREWIN_S + BREAK_S
+					? 'break'
+					: u < DROP_IN + late
+						? 'gone'
+						: u < DROP_IN + late + 0.1
+							? 'fall'
+							: u < DROP_IN + late + 0.65
+								? 'land'
+								: 'still';
+
+	// ---- act 2, MULTIPLIERS: the value on the tile climbs ----
+	const MULT_STEPS = [
+		{ at: 0.25, text: 'x20' },
+		{ at: 0.8, text: 'x50' },
+		{ at: 1.35, text: 'x100' },
+	];
+	// The digits overlapped (Evtim, 2026-12-03, x20 / x50 / x100): the tickup-multipliers face
+	// advances 172 units a digit while a round digit's art with its rim is 205-217 wide, so
+	// two round digits in a row lie over each other. The intro spaces them out (the board's
+	// tiles and plate use the face as it is). The text and style are values of their own so
+	// the per-frame motion below does not hand Pixi a new style object every frame.
+	const MULT_SPACING = 0.11; // of the font size: rims just touch
+	const multiplierText = $derived.by(() => {
+		const u = actU(1);
+		return (resetK > 0.5 ? undefined : [...MULT_STEPS].reverse().find((s) => u >= s.at))?.text ?? 'x10';
+	});
+	const multiplierStyle = $derived.by(() => {
+		const fontSize = ART_H * layout.k * 0.5;
+		return { fontFamily: 'tickup-multipliers', fontSize, fill: 0xffffff, letterSpacing: fontSize * MULT_SPACING };
+	});
+	const multiplier = $derived.by(() => {
+		const u = actU(1);
+		const hits = MULT_STEPS.reduce((sum, s, i) => sum + bump(u, s.at + 0.06, 0.15) * (i === 2 ? 1.3 : 1), 0);
+		return { scale: (1 + 0.32 * hits) * (1 - 0.3 * bump(resetK, 0.5, 0.5)), glow: hits };
+	});
+
+	// ---- act 3, BOMBS & CLONERS: IntroBombCloner (the bomb leaves a Wild, the cloner throws
+	// its copies, all of them turn into one symbol) ----
+
+	// ---- act 4, FREE SPINS: the Scatter triggers (`prewin`); it breathes between acts (`idle`) ----
+	const scatterTriggers = $derived(actU(3) >= 0 && actU(3) < 1.6);
+
 	// the prompt breathes (a fade, never a bounce), as PressToContinue's does
 	const BREATH_MS = 900;
 	const promptAlpha = new Tween(1, { duration: BREATH_MS, easing: sineInOut });
@@ -345,147 +646,264 @@
 		}, BREATH_MS);
 		return () => clearInterval(id);
 	});
-
-	// The panels' symbols are the intro atlas's own bs_i_sym_* frames: the game's symbol
-	// art at twice the board's size (Evtim, 2026-11-18: the intro's symbols were "a bit
-	// blurry": it drew the board's 297x321 sprites enlarged). Same proportions.
-	const SYM = { w: 297, h: 321 };
-	const symW = (h: number) => (h * SYM.w) / SYM.h;
 </script>
+
+<!-- One panel: the plate and what is on it, origin = the middle of the plate's top edge.
+     Each part that comes and goes keeps a persistent Container of its own: pixi-svelte
+     appends a remounted child at the END of its parent, so a rig mounting late would be
+     drawn over what should cover it. -->
+{#snippet panelBody(i: number)}
+	{@const panel = PANELS[i]}
+	{@const k = layout.k}
+	{@const artH = ART_H * k}
+	{@const p = pop(i)}
+	{@const title = titleFx(i)}
+	<Container>
+		<Sprite key="bs_i_plate.png" x={(-PLATE.w / 2) * k} width={PLATE.w * k} height={PLATE.h * k} />
+	</Container>
+	<Container y={ART_Y * k}>
+		{#if panel.id === 'anywhere'}
+			{@const u = actU(0)}
+			<!-- three highs side by side, barely overlapping, the middle one in front -->
+			{#each TRIO as sym (sym.id)}
+				{@const phase = trioPhase(u, sym.late)}
+				{@const f = phase === 'fall' ? clamp01((u - DROP_IN - sym.late) / 0.1) : 1}
+				{@const h = artH * sym.size}
+				<Container
+					x={symW(artH) * sym.x}
+					y={artH * sym.y - (phase === 'fall' ? artH * 0.5 * (1 - f * f) : 0)}
+					rotation={sym.rotation}
+					scale={p}
+				>
+					<Container>
+						<Sprite key={sym.still} anchor={0.5} width={symW(h)} height={h} alpha={phase === 'still' ? 1 : phase === 'fall' ? f : 0} />
+					</Container>
+					<Container>
+						{#if phase === 'prewin' || phase === 'land'}
+							{#key `${cycleN}-${phase}`}
+								<SpineProvider key={sym.rig} width={symW(h)} height={h}>
+									<SpineTrack trackIndex={0} animationName={phase} />
+								</SpineProvider>
+							{/key}
+						{/if}
+					</Container>
+					<Container>
+						{#if phase === 'break'}
+							{#key cycleN}
+								<SpineProvider key="bsShatter" width={symW(h)} height={h}>
+									<SpineTrack trackIndex={0} animationName={`sym_${sym.id}_${sym.pattern}`} />
+									<SpineTrack trackIndex={1} animationName={`break_${sym.pattern}`} />
+								</SpineProvider>
+							{/key}
+						{/if}
+					</Container>
+				</Container>
+			{/each}
+		{:else if panel.id === 'multipliers'}
+			<BaseSprite texture={softLight} tint={GOLD} anchor={0.5} width={artH * 2.2} height={artH * 2.2} alpha={0.55 * Math.min(1, multiplier.glow)} blendMode="add" />
+			<Container scale={p}>
+				<Sprite key="bs_i_sym_mult.png" anchor={0.5} width={symW(artH)} height={artH} />
+				<Container scale={multiplier.scale}>
+					<!-- fitted to the tile as the board's multipliers are -->
+					<ResponsiveBitmapText anchor={0.5} text={multiplierText} maxWidth={symW(artH) * 0.86} style={multiplierStyle} />
+				</Container>
+			</Container>
+		{:else if panel.id === 'bombs'}
+			<IntroBombCloner u={actU(2)} {cycleN} {resetK} {artH} pop={p} alive={settled(i)} />
+		{:else}
+			{@const rig = settled(i)}
+			<Container scale={p}>
+				<Container>
+					<Sprite key="bs_i_sym_bonus.png" anchor={0.5} width={symW(artH)} height={artH} alpha={rig ? 0 : 1} />
+				</Container>
+				<Container>
+					{#if rig}
+						{#key `${cycleN}-${scatterTriggers}`}
+							<SpineProvider key="msBonusAnim" width={symW(artH)} height={artH}>
+								<SpineTrack trackIndex={0} animationName={scatterTriggers ? 'prewin' : 'idle'} loop={!scatterTriggers} />
+							</SpineProvider>
+						{/key}
+					{/if}
+				</Container>
+			</Container>
+		{/if}
+	</Container>
+
+	<!-- the title, straight on the wood as in his preview; one punch as its act starts -->
+	<BaseSprite texture={softLight} tint={GOLD} anchor={0.5} y={TITLE_Y * k} width={PLATE.w * k * 0.95} height={90 * k} alpha={0.5 * title.glow} blendMode="add" />
+	<Container y={TITLE_Y * k} scale={title.scale}>
+		{#if bakedArt}
+			<Sprite
+				key={panel.art.key}
+				anchor={0.5}
+				x={panel.art.dx * k}
+				y={panel.art.dy * k}
+				width={panel.art.w * k}
+				height={panel.art.h * k}
+			/>
+		{:else}
+			<ResponsiveText
+				anchor={0.5}
+				maxWidth={360 * k}
+				text={stateI18nDerived.translate(panel.title)}
+				style={lettering(40 * k)}
+			/>
+		{/if}
+	</Container>
+	<Text
+		anchor={{ x: 0.5, y: 0 }}
+		y={TEXT_Y * k}
+		text={stateI18nDerived.translate(panel.text)}
+		style={textStyle}
+	/>
+{/snippet}
 
 <Container zIndex={CURTAIN_Z + 1}>
 	<FadeContainer {show}>
 		<CanvasSizeRectangle backgroundColor={0x000000} backgroundAlpha={1} />
-		<Sprite key={layout.bg.key} anchor={0.5} x={layout.bg.x} y={layout.bg.y} width={layout.bg.w} height={layout.bg.h} />
+		<!-- the scene, scaled about the screen's middle and shaken as one -->
+		<Container x={layout.W / 2 + shake.x} y={layout.H / 2 + shake.y} scale={scene.scale} alpha={scene.alpha}>
+			<Container x={-layout.W / 2} y={-layout.H / 2}>
+				<Sprite key={layout.bg.key} anchor={0.5} x={layout.bg.x} y={layout.bg.y} width={layout.bg.w} height={layout.bg.h} />
 
-		{#if !isReplay}
-			{@const k = layout.k}
-			<!-- Chains, then panels, then their contents, each in a container of its own: a
-			     layout change (resize, rotation) mounts a child anew, and pixi-svelte appends
-			     a new child at the END of its parent, so in a shared container a chain or a
-			     plate could land over a panel's contents -->
-			<Container>
-				{#each layout.chains as chain, i (i)}
-					{#if chainTextures[i]}
-						<BaseSprite
-							texture={chainTextures[i]}
-							anchor={{ x: 0.5, y: 0 }}
-							x={chain.x}
-							y={chain.y}
-							scale={chainScale}
-						/>
-					{/if}
+				<!-- dust in the lantern light -->
+				{#each MOTES as mote, i (i)}
+					{@const size = Math.max(layout.W, layout.H) * mote.size}
+					<BaseSprite
+						texture={softLight}
+						tint={GOLD}
+						anchor={0.5}
+						x={layout.W * ((((mote.x + mote.sway * Math.sin(t * mote.freq * TAU + mote.phase) + t * mote.speed * 0.4) % 1) + 1) % 1)}
+						y={(layout.H + 40) * ((((mote.y + t * mote.speed) % 1) + 1) % 1) - 20}
+						width={size}
+						height={size}
+						alpha={IDLE * mote.alpha * (0.6 + 0.4 * Math.sin(t * 0.9 + mote.phase)) * Math.min(1, t / 1.5)}
+						blendMode="add"
+					/>
 				{/each}
-			</Container>
-			<Container>
-				{#each layout.panels as panel, i (i)}
-					<Sprite key="bs_i_plate.png" x={panel.x} y={panel.y} width={PLATE.w * k} height={PLATE.h * k} />
-				{/each}
-			</Container>
 
-			{#each PANELS as panel, i (panel.id)}
-				{@const artH = ART_H * k}
-				<Container x={layout.panels[i].x + (PLATE.w / 2) * k} y={layout.panels[i].y}>
-					<Container y={ART_Y * k}>
-						{#if panel.id === 'anywhere'}
-							<!-- three highs side by side, barely overlapping, the middle one in front -->
-							<Sprite key="bs_i_sym_h2.png" anchor={0.5} x={-symW(artH) * 0.82} y={artH * 0.03} rotation={-0.05} width={symW(artH * 0.9)} height={artH * 0.9} />
-							<Sprite key="bs_i_sym_h3.png" anchor={0.5} x={symW(artH) * 0.82} y={artH * 0.03} rotation={0.05} width={symW(artH * 0.9)} height={artH * 0.9} />
-							<Sprite key="bs_i_sym_h1.png" anchor={0.5} width={symW(artH)} height={artH} />
-						{:else if panel.id === 'multipliers'}
-							<Sprite key="bs_i_sym_mult.png" anchor={0.5} width={symW(artH)} height={artH} />
-							<BitmapText
-								anchor={0.5}
-								text="x10"
-								style={{ fontFamily: 'tickup-multipliers', fontSize: artH * 0.5, fill: 0xffffff }}
+				{#if !isReplay}
+					{@const k = layout.k}
+					<!-- the panels on their chains: a column is one unit hung from the beam's underside -->
+					{#each units as unit, c (c)}
+						<Container x={unit.x} y={layout.beamBottom} rotation={unit.rotation}>
+							<Container y={unit.y}>
+								<!-- (2x2) the panel hanging from this one: under it, so it drops out from behind -->
+								<Container y={layout.chainTop + layout.ph} rotation={unit.low?.rotation ?? 0}>
+									{#if unit.low}
+										<Container y={unit.low.y}>
+											<Container>
+												{#if chainTextures?.low && unit.low.chain}
+													<BaseSprite texture={chainTextures.low} anchor={{ x: 0.5, y: 0 }} y={-CHAIN_TUCK * layout.ph} scale={chainScale} />
+												{/if}
+											</Container>
+											<Container y={layout.gapY}>
+												{@render panelBody(unit.low.index)}
+											</Container>
+										</Container>
+									{/if}
+								</Container>
+								<Container>
+									{#if chainTextures}
+										{#each spec.chains as at (at)}
+											<BaseSprite texture={chainTextures.top} anchor={{ x: 0.5, y: 0 }} x={(at - 0.5) * layout.pw} y={-CHAIN_EXTRA * layout.ph} scale={chainScale} />
+										{/each}
+									{/if}
+								</Container>
+								<Container y={layout.chainTop}>
+									{@render panelBody(c)}
+								</Container>
+							</Container>
+						</Container>
+					{/each}
+
+					<!-- the beam again, over the panels and chains -->
+					<Container>
+						{#if stripTexture}
+							<BaseSprite
+								texture={stripTexture}
+								x={layout.bg.x - layout.bg.w / 2}
+								y={layout.bg.top}
+								width={layout.bg.w}
+								height={layout.bg.h * layout.bg.beamRows}
 							/>
-						{:else if panel.id === 'bombs'}
-							<Sprite key="bs_i_sym_bomb.png" anchor={0.5} x={-symW(artH) * 0.56} rotation={-0.08} width={symW(artH * 0.94)} height={artH * 0.94} />
-							<Sprite key="bs_i_sym_cloner.png" anchor={0.5} x={symW(artH) * 0.56} rotation={0.08} width={symW(artH * 0.94)} height={artH * 0.94} />
-						{:else}
-							<Sprite key="bs_i_sym_bonus.png" anchor={0.5} width={symW(artH)} height={artH} />
 						{/if}
 					</Container>
 
-					<!-- the title, straight on the wood as in his preview -->
-					<Container y={TITLE_Y * k}>
-						{#if bakedArt}
+					<!-- dust knocked off the timber -->
+					<Container>
+						{#each dust as grain (grain.id)}
+							<BaseSprite texture={softLight} tint={DUST} anchor={0.5} x={grain.x} y={grain.y} width={grain.size} height={grain.size} alpha={grain.alpha} />
+						{/each}
+					</Container>
+
+					<!-- WIN UP TO, bare lettering under the panels -->
+					<BaseSprite texture={softLight} tint={GOLD} anchor={0.5} x={layout.win.x} y={layout.win.y} width={layout.win.w * 1.5} height={layout.win.h * 4} alpha={0.75 * winMotion.flash} blendMode="add" />
+					<Container x={layout.win.x} y={layout.win.y} scale={winMotion.scale} alpha={winMotion.alpha}>
+						{#if winArt}
+							{@const sc = layout.win.w / WIN_UP_TO.inkW}
 							<Sprite
-								key={panel.art.key}
+								key={WIN_UP_TO.key}
 								anchor={0.5}
-								x={panel.art.dx * k}
-								y={panel.art.dy * k}
-								width={panel.art.w * k}
-								height={panel.art.h * k}
+								x={WIN_UP_TO.dx * sc}
+								y={WIN_UP_TO.dy * sc}
+								width={WIN_UP_TO.w * sc}
+								height={WIN_UP_TO.h * sc}
 							/>
 						{:else}
 							<ResponsiveText
 								anchor={0.5}
-								maxWidth={360 * k}
-								text={stateI18nDerived.translate(panel.title)}
-								style={lettering(40 * k)}
+								maxWidth={layout.winMaxW}
+								text={fill(i18nDerived.winUpTo(), formatTimes(topMaxWin))}
+								style={lettering(layout.win.h * 1.5)}
 							/>
 						{/if}
 					</Container>
-					<Text
-						anchor={{ x: 0.5, y: 0 }}
-						y={TEXT_Y * k}
-						text={stateI18nDerived.translate(panel.text)}
-						style={textStyle}
-					/>
-				</Container>
-			{/each}
 
-			<!-- WIN UP TO, bare lettering under the panels -->
-			{#if winArt}
-				{@const sc = layout.win.w / WIN_UP_TO.inkW}
-				<Sprite
-					key={WIN_UP_TO.key}
-					anchor={0.5}
-					x={layout.win.x + WIN_UP_TO.dx * sc}
-					y={layout.win.y + WIN_UP_TO.dy * sc}
-					width={WIN_UP_TO.w * sc}
-					height={WIN_UP_TO.h * sc}
-				/>
-			{:else}
-				<ResponsiveText
-					anchor={0.5}
-					x={layout.win.x}
-					y={layout.win.y}
-					maxWidth={layout.winMaxW}
-					text={fill(i18nDerived.winUpTo(), formatTimes(topMaxWin))}
-					style={lettering(layout.win.h * 1.5)}
-				/>
-			{/if}
-
-			<!-- the prompt, breathing -->
-			<Container x={layout.press.x} y={layout.press.y} alpha={promptAlpha.current}>
-				{#if bakedArt}
-					{@const sc = layout.press.w / PRESS.inkW}
-					<Sprite
-						key={PRESS.key}
-						anchor={0.5}
-						x={PRESS.dx * sc}
-						y={PRESS.dy * sc}
-						width={PRESS.w * sc}
-						height={PRESS.h * sc}
-					/>
-				{:else}
-					<ResponsiveText
-						anchor={0.5}
-						maxWidth={layout.press.maxW}
-						text={i18nDerived.pressToContinue()}
-						style={lettering(layout.press.h * 1.25)}
-					/>
+					<!-- the prompt, last, breathing -->
+					<Container x={layout.press.x} y={layout.press.y} alpha={promptIn * promptAlpha.current}>
+						{#if bakedArt}
+							{@const sc = layout.press.w / PRESS.inkW}
+							<Sprite
+								key={PRESS.key}
+								anchor={0.5}
+								x={PRESS.dx * sc}
+								y={PRESS.dy * sc}
+								width={PRESS.w * sc}
+								height={PRESS.h * sc}
+							/>
+						{:else}
+							<ResponsiveText
+								anchor={0.5}
+								maxWidth={layout.press.maxW}
+								text={i18nDerived.pressToContinue()}
+								style={lettering(layout.press.h * 1.25)}
+							/>
+						{/if}
+					</Container>
 				{/if}
-			</Container>
-		{/if}
 
-		<!-- the logo on the beam -->
-		<Sprite key="msLogoRow" anchor={0.5} x={layout.logo.x} y={layout.logo.y} width={layout.logo.w} height={layout.logo.h} />
+				<!-- the logo on the beam: slams on, a lantern's light behind it -->
+				<BaseSprite
+					texture={softLight}
+					tint={GOLD}
+					anchor={0.5}
+					x={layout.logo.x}
+					y={layout.logo.y}
+					width={layout.logo.w * 1.5}
+					height={layout.logo.h * 1.5}
+					alpha={logoMotion.alpha * logoMotion.light + 0.7 * logoMotion.flash}
+					blendMode="add"
+				/>
+				<Container x={layout.logo.x} y={layout.logo.y} scale={logoMotion.scale} alpha={logoMotion.alpha}>
+					<Sprite key="msLogoRow" anchor={0.5} width={layout.logo.w} height={layout.logo.h} />
+				</Container>
+			</Container>
+		</Container>
 
 		{#if !isReplay}
-			<!-- the tap / Space handling only: the prompt is the lettering above -->
+			<!-- the tap / Space handling only: the prompt is the lettering above. A press
+			     starts the game at any moment, the build-up never holds a player back. -->
 			<PressToContinue onpress={start} showText={false} />
 		{/if}
 	</FadeContainer>

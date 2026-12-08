@@ -26,7 +26,8 @@ export type BetMode = keyof typeof config.betModes;
 // the book's values (reveal.gameType); the presentation flips at the curtains
 export type GameType = keyof typeof config.paddingReels;
 
-export const SYMBOL_STATES = ['static', 'spin', 'land', 'win', 'postWinStatic'] as const;
+// (`pending` is never a reel's own state: ReelSymbol shows a resting pot symbol in it while it waits for its fly)
+export const SYMBOL_STATES = ['static', 'spin', 'land', 'win', 'postWinStatic', 'pending'] as const;
 
 export type SymbolState = SpinningReelSymbolState | (typeof SYMBOL_STATES)[number];
 

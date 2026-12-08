@@ -1,0 +1,15 @@
+/* Self-hosted game fonts (Stake: no external font loading beyond the platform Typekit). */
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('./inter-latin-400.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('./inter-latin-700.woff2') format('woff2');
+}

@@ -170,6 +170,15 @@ function createSound<TSoundName extends string>() {
 		get players() {
 			return players;
 		},
+		/**
+		 * Whether a sound asked for NOW would be heard now. Browsers keep audio locked until the first press on the
+		 * page (unless the embedding page is allowed to autoplay), and Howler plays whatever was asked for while
+		 * locked LATE, all at once, when it unlocks: anything that plays before the first press (a loading or intro
+		 * screen's build-up) asks this first.
+		 */
+		get audioRunning() {
+			return !!players && Howler.ctx?.state === 'running';
+		},
 	};
 }
 

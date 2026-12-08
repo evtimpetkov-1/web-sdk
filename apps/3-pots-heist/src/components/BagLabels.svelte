@@ -26,6 +26,9 @@
 	};
 	const baked = $derived(showsBakedArt());
 	const text = BAG_LABEL.text;
+	// a name on a bag's foot is one short line: without its bracketed part ("MOVING COLLECT (WILD)" -> "MOVING
+	// COLLECT", as his own bag lettering reads; in other languages the full name was shrunk to a sliver)
+	const short = (name: string) => name.replace(/\s*[（(][^）)]*[）)]\s*$/, '');
 </script>
 
 <!-- with the bags: they ride up with the frame when it grows, and are off the screen in free spins -->
@@ -40,7 +43,7 @@
 				<Sprite key={`label_txt_${FEATURE[bag]}.png`} anchor={0.5} width={words[0] * k} height={words[1] * k} />
 				<Sprite key={`label_txt_${FEATURE[bag]}.png`} anchor={0.5} width={words[0] * k} height={words[1] * k} alpha={0.7 * hit} blendMode="add" />
 			{:else}
-				<Lettering text={LABEL_TEXT[FEATURE[bag]]()} look="gold" size={text.height * 0.72} maxWidth={text.maxWidth} maxHeight={text.height} />
+				<Lettering text={short(LABEL_TEXT[FEATURE[bag]]())} look="gold" size={text.height * 0.72} maxWidth={text.maxWidth} maxHeight={text.height} />
 			{/if}
 		</Container>
 	{/each}

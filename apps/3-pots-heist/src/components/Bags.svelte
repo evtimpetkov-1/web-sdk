@@ -43,7 +43,9 @@
 	 * `hit_N` and `win_N` play at it and end on it, `up_N_M` fills it one level.
 	 * The level is stateGame.bagLevels and follows the spec's "Pots Visual Levels": the items a bag
 	 * has collected (stateGame.bagItems, one per pot symbol that lands in it: BoardFx potFly) against
-	 * 3 / 8 / 16 / 30 (constants.ts bagLevelFor). A bag that opened starts again from empty.
+	 * 3 / 8 / 16 / 30 (constants.ts bagLevelFor). A bag that opened starts again from empty, unless the round was
+ * bought (stateGame.roundBought: a buy neither fills nor empties a bag). The counts are kept across page loads
+ * (game/bagProgress.ts).
 	 * They stand on the frame's top bar, in front of it (constants.ts BAG_LABEL); their names, across their
 	 * feet, are BagLabels.
 	 */
@@ -67,6 +69,8 @@
 			await play(bag, `win_${level(bag)}`);
 		},
 		bagTake: async ({ bag }) => {
+			// a bought round leaves the bags' progress alone (stateGame.roundBought): the bag takes the hit, no count
+			if (context.stateGame.roundBought) return await play(bag, `hit_${level(bag)}`);
 			context.stateGame.bagItems[bag] += 1;
 			const from = level(bag);
 			// one step at a time (an item is one step at most)

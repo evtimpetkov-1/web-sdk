@@ -3,12 +3,13 @@
  * Rules Specification.docx"; memory reference_3_pot_heist_spec.md):
  * - `symbols`: the spec's pays PER WAY, x base bet, for 3 / 4 / 5 / 6 of a kind (checked against a real
  *   round: H4, 4 of a kind, 12 ways paid 4.8x);
- * - `betModes`: the spec's six modes, cost and RTP (96.50% each). `max_win` is 0 = NOT KNOWN: the spec
- *   gives none, it comes off the Stake dashboard per mode.
+ * - `betModes`: the spec's six modes, cost and RTP (96.50% each). `max_win` = each mode's top win, x BASE bet,
+ *   off the Stake dashboard's Modes table (pasted by Evtim, 2026-12-08; every mode's checks read Pass). They
+ *   differ, so there is no win cap; the rules list one per mode and the intro shows the largest (`topMaxWin`).
  *   The keys are the RGS mode names (sent uppercase). CONFIRMED by Evtim, 2026-12-01: BUY_DOUBLE (my guess
  *   BUY_DOUBLE_POT was refused with ERR_VAL "invalid amount"), so the buys are buy_single / buy_double /
- *   buy_triple. STILL A GUESS: ante_1, ante_2 (no bet in them has been seen). Rename them HERE and nowhere
- *   else: the shop, the mode meta and the mode names key off these.
+ *   buy_triple. ante_1 / ante_2 are the dashboard's own mode names (2026-12-08); no bet in them has been
+ *   SEEN yet. Rename them HERE and nowhere else: the shop, the mode meta and the mode names key off these.
  * - `paddingReels`: made-up strips, used only as the filler that passes while the reels spin. They
  *   decide nothing: every landing comes from the book.
  */
@@ -47,15 +48,26 @@ const NUM_REELS = 6;
 const fillerReels = (seed: number) =>
 	Array.from({ length: NUM_REELS }, (_, reelIndex) => strip(seed + reelIndex * 97, FILLER_WEIGHTS));
 
+// cost / rtp / max_win per RGS mode (see the header)
+const betModes = {
+	base: { cost: 1.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 18366, description: 'main game' },
+	// the antes: free spins trigger more often (2x / 10x), more Wilds and Collects in the base game
+	ante_1: { cost: 2.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 39000, description: 'ante 1' },
+	ante_2: { cost: 6.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 43239, description: 'ante 2' },
+	// the buys: straight into 10 free spins with one / two / all three Pot features (drawn at random)
+	buy_single: { cost: 60, feature: false, buyBonus: true, rtp: 0.965, max_win: 24036, description: 'buy single pot' },
+	buy_double: { cost: 120, feature: false, buyBonus: true, rtp: 0.965, max_win: 46239, description: 'buy double pot' },
+	buy_triple: { cost: 600, feature: false, buyBonus: true, rtp: 0.965, max_win: 58726, description: 'buy triple pot' },
+};
+
 export default {
 	// identity (metadata: nothing reads these at runtime). gameID = the Stake game id /
 	// url slug, ours until Stake assigns one.
 	providerName: 'royal_cat_gaming',
 	gameName: '3_pots_heist',
 	gameID: '3-pots-heist',
-	// the game's top win, x bet (Evtim, 2026-12-02: "the max win x58,726 should be added in the intro"). The per-mode
-	// `max_win` below stay 0 = not known: which mode this figure belongs to, and the others', come off the dashboard.
-	topMaxWin: 58726,
+	// the game's top win, x base bet: the largest of the modes' (58,726x, Triple Pot). The intro's WIN UP TO reads it.
+	topMaxWin: Math.max(...Object.values(betModes).map((mode) => mode.max_win)),
 	rtp: 0.965,
 	// the spec's obtainable values, x base bet: what a Coin can carry, what the multiplier reel can stop on
 	coinValues: [1, 2, 3, 5, 8, 10, 15, 25, 50, 100],
@@ -64,16 +76,7 @@ export default {
 	ways: { base: 4096, expanded: 46656 },
 	numReels: NUM_REELS,
 	numRows: [4, 4, 4, 4, 4, 4],
-	betModes: {
-		base: { cost: 1.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'main game' },
-		// the antes: free spins trigger more often (2x / 10x), more Wilds and Collects in the base game
-		ante_1: { cost: 2.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'ante 1' },
-		ante_2: { cost: 6.0, feature: true, buyBonus: false, rtp: 0.965, max_win: 0, description: 'ante 2' },
-		// the buys: straight into 10 free spins with one / two / all three Pot features (drawn at random)
-		buy_single: { cost: 60, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy single pot' },
-		buy_double: { cost: 120, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy double pot' },
-		buy_triple: { cost: 600, feature: false, buyBonus: true, rtp: 0.965, max_win: 0, description: 'buy triple pot' },
-	},
+	betModes,
 	symbols: {
 		// the four thieves and the vault (Evtim's T1-T5)
 		H1: pays(0.5, 1, 1.5, 2.5),

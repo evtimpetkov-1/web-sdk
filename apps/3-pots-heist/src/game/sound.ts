@@ -1,89 +1,87 @@
 import { createSound } from 'utils-sound';
 
 /**
- * Every cue the game plays: Mad Science's own (sfx_bs_ / bgm_bs_, built from
- * tools/audio-pipeline/games/chaos-lab, map in SOUND-MAP-chaos-lab.md) plus
- * the shared library cues it still leans on. Ladders (reel land, bonus land,
- * cascade step) are ONE file pitched up per repeat via soundOnce `rate`.
+ * Every cue the game plays. Its own set (sfx_ph_*, tools/audio-pipeline/manifest-3-pots-heist.json)
+ * is FEW sounds on purpose (Evtim, 2026-12-07: "I dont want too many sounds, because it becomes a
+ * mess"): one sound per moment, re-used where a moment repeats, a ladder is ONE file pitched up per
+ * repeat via soundOnce `rate`. Silent on purpose: small and medium win stingers, a count-up tick on
+ * small wins, the popups arriving and leaving, the big win's exit, the black veil, the free spins count.
+ *
+ * The MUSIC is Evtim's own since 2026-12-08: pieces he made by hand on elevenlabs.io and placed on the review
+ * board (round 19): base game, free spins, the free spins OUTRO (bgm_ph_totalwin: it plays through the whole
+ * outro) and ONE big win music for BIG, MEGA and EPIC (bgm_ph_win_big). So are the reel spin loop (and the wait
+ * for reel 6 made from it), the tick-up loop (sfx_ph_count_loop) and the win end (sfx_ph_count_end). The free
+ * spins intro has no music for now (FS_INTRO_MUSIC in constants.ts).
  */
 export type MusicName =
-	| 'bgm_bs_main'
-	| 'bgm_bs_freespin'
-	| 'bgm_bs_totalwin'
-	| 'bgm_bs_win_big'
-	| 'bgm_bs_win_mega'
-	| 'bgm_bs_win_epic';
+	| 'bgm_ph_main'
+	| 'bgm_ph_freespin'
+	| 'bgm_ph_totalwin'
+	| 'bgm_ph_win_big';
 
 export type SoundEffectName =
-	// boot + ui
-	| 'sfx_bs_game_start'
-	| 'sfx_bs_ui_click'
-	| 'sfx_bs_ui_spin'
-	| 'sfx_bs_ui_stop'
-	| 'sfx_bs_ui_popup_open'
-	| 'sfx_bs_ui_popup_close'
-	| 'sfx_bs_buy_confirm'
-	// board
-	| 'sfx_bs_board_dropout'
-	| 'sfx_bs_reel_land'
-	| 'sfx_bs_tumble_drop'
-	| 'sfx_bs_anticipation_start'
-	| 'sfx_bs_anticipation'
-	| 'sfx_bs_anticipation_end'
-	// symbol landings
-	| 'sfx_bs_bonus_land'
-	| 'sfx_bs_wild_land'
-	| 'sfx_bs_mult_land'
-	| 'sfx_bs_bomb_land'
-	| 'sfx_bs_cloner_land'
-	| 'sfx_bs_bomb_fuse'
-	// wins and cascades
-	| 'sfx_bs_win_cycle'
-	| 'sfx_bs_win_zap'
-	| 'sfx_bs_cluster_amount'
-	| 'sfx_bs_shatter'
-	| 'sfx_bs_cascade_step'
-	| 'sfx_bs_tickup'
-	| 'sfx_bs_tickup_end'
-	| 'sfx_bs_win_small'
-	| 'sfx_bs_win_medium'
-	| 'sfx_bs_win_big'
-	| 'sfx_bs_win_mega'
-	| 'sfx_bs_win_epic'
-	| 'sfx_bs_win_end'
-	| 'sfx_bs_shower'
-	// multiplier
-	| 'sfx_bs_mult_activate'
-	| 'sfx_bs_mult_fly'
-	| 'sfx_bs_mult_up'
-	| 'sfx_bs_mult_reset'
-	| 'sfx_bs_mult_apply'
-	// bomb
-	| 'sfx_bs_bomb_arm'
-	| 'sfx_bs_bomb_explode'
-	| 'sfx_bs_blast_hit'
-	// cloner
-	| 'sfx_bs_cloner_cast'
-	| 'sfx_bs_clone_splat'
-	| 'sfx_bs_cloner_flood'
-	// free spins
-	| 'sfx_bs_scatter_win'
-	| 'sfx_bs_curtain_close'
-	| 'sfx_bs_curtain_open'
-	| 'sfx_bs_fs_intro'
-	| 'sfx_bs_popup_out'
-	| 'sfx_bs_fs_counter'
-	| 'sfx_bs_fs_retrigger'
-	| 'sfx_bs_fs_outro'
-	// the mascot's laugh: five takes, one at random (MASCOT_LAUGHS)
-	| 'sfx_bs_mascot_win_1'
-	| 'sfx_bs_mascot_win_2'
-	| 'sfx_bs_mascot_win_3'
-	| 'sfx_bs_mascot_win_4'
-	| 'sfx_bs_mascot_win_5';
+	// any button, the stop press / the Spin press / a buy confirmed
+	| 'sfx_ph_ui_click'
+	| 'sfx_ph_ui_spin'
+	| 'sfx_ph_buy_confirm'
+	// the loop while the reels turn / each reel stop (a step higher per reel), also the free spins
+	// intro's plates / a Coin landing / a pot symbol landing / a Collect landing (also the moving Collect
+	// on its new cell) / reel 6 waited for: the spin loop itself, running faster, higher and louder
+	| 'sfx_ph_reel_spin'
+	| 'sfx_ph_reel_land'
+	| 'sfx_ph_coin_land'
+	| 'sfx_ph_special_land'
+	| 'sfx_ph_collect_land'
+	| 'sfx_ph_anticipation'
+	// the wait for reel 6 paid off: a Collect landed there
+	| 'sfx_ph_anticipation_hit'
+	// each Coin value arriving at a Collect (a step higher per coin) / an amount landing on WIN or TOTAL WIN
+	| 'sfx_ph_collect_take'
+	| 'sfx_ph_count_hit'
+	// a pot symbol to its bag, the Collect's hop, the multiplier to the amounts / the pot symbol in its bag
+	| 'sfx_ph_fly'
+	| 'sfx_ph_bag_take'
+	// free spins triggered / the frame growing two rows and locking / the multiplier reel hitting its value
+	| 'sfx_ph_trigger'
+	| 'sfx_ph_expand'
+	| 'sfx_ph_mult_stop'
+	// the crown bursting off a Coin as its value shows / something slammed onto the screen (the free spins
+	// intro and outro's plate and words, the multiplier reel arriving, the intro's logo) / an item of the
+	// game intro popping in as it builds
+	| 'sfx_ph_coin_reveal'
+	| 'sfx_ph_slam'
+	| 'sfx_ph_pop'
+	// each winning way (a step higher per way) / the count-up loop under big wins and the free spins
+	// total / its figure landing / a big win title slamming on (a step higher for MEGA and EPIC)
+	| 'sfx_ph_win_way'
+	| 'sfx_ph_count_loop'
+	| 'sfx_ph_count_end'
+	| 'sfx_ph_win_title';
 
 export type SoundName = MusicName | SoundEffectName;
 
+/**
+ * Wired, but not played: a sound Evtim has asked to be made again is taken out of the sound sprite
+ * and named here until he has picked its replacement on the review board; its triggers stay in the
+ * code and Sound.svelte drops them. Every effect is chosen (2026-12-07).
+ *
+ * Empty since 2026-12-07: every sound and every piece of music is chosen. While a bed is off, the music
+ * that is playing simply goes on.
+ */
+export const SOUNDS_OFF_FOR_NOW: ReadonlySet<SoundName> = new Set<SoundName>([]);
+
 const sound = createSound<SoundName>();
+
+/**
+ * A sound of the GAME INTRO, which builds before the first press. Browsers keep audio locked until a press
+ * (unless the casino's page lets its game frame play at once), and a sound asked for while locked is played
+ * late, all together, when it unlocks: so the intro's sounds are played only when audio already runs, and are
+ * simply not heard otherwise. (The game's own sound player, Sound.svelte, mounts on the intro's press.)
+ */
+export const introSound = (name: SoundEffectName, rate = 1) => {
+	if (SOUNDS_OFF_FOR_NOW.has(name) || !sound.audioRunning) return;
+	sound.players?.once.play({ name, forcePlay: true });
+	if (rate !== 1) sound.rate({ name, rate });
+};
 
 export { sound };

@@ -5,11 +5,15 @@
 </script>
 
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { untrack, type Snippet } from 'svelte';
+	import { Tween } from 'svelte/motion';
+	import { cubicInOut } from 'svelte/easing';
 
 	import { SpineProvider, SpineTrack, SpineSlot } from 'pixi-svelte';
+	import { stateBetDerived } from 'state-shared';
 
 	import { getContext } from '../game/context';
+	import { WIN_TITLE_RATES } from '../game/constants';
 
 	/**
 	 * The big-win titles: Evtim's BIG WIN / MEGA WIN / EPIC WIN as ONE RIG
@@ -50,14 +54,23 @@
 	// EPIC's width on screen, main units: wider than the board, inside the screen
 	const WIDE_FILL = 0.62;
 	const TALL_FILL = 0.94;
-	const epicWidth = $derived.by(() => {
+	// each title's width in rig units: on an upright screen the title ON SHOW fills TALL_FILL of the width, not EPIC
+	// (Evtim, 2026-12-04, from his iPhone: "big win ... in portrait seems small": sized for EPIC, BIG WIN and its
+	// amount were 0.74 of that); an upgrade eases to the next title's size while the old one is blown apart
+	const TIER_WIDTH: Record<WinTier, number> = { big: 740, mega: 880, epic: RIG.epicWidth };
+	const epicTarget = $derived.by(() => {
 		const main = context.stateLayoutDerived.mainLayout();
 		const canvas = context.stateLayoutDerived.canvasSizes();
 		const visible = { width: canvas.width / main.scale, height: canvas.height / main.scale };
 		const tall = visible.height > visible.width;
-		return Math.min(visible.width * (tall ? TALL_FILL : WIDE_FILL), (visible.height * 0.46 * RIG.epicWidth) / RIG.epicHeight);
+		const fill = tall ? (TALL_FILL * RIG.epicWidth) / TIER_WIDTH[shown] : WIDE_FILL;
+		return Math.min(visible.width * fill, (visible.height * 0.46 * RIG.epicWidth) / RIG.epicHeight);
 	});
-	const width = $derived((epicWidth * RIG.width) / RIG.epicWidth);
+	const epicWidth = new Tween(untrack(() => epicTarget), { duration: 450, easing: cubicInOut });
+	$effect(() => {
+		epicWidth.target = epicTarget;
+	});
+	const width = $derived((epicWidth.current * RIG.width) / RIG.epicWidth);
 
 	const animationName = $derived(phase === 'in' ? 'big_in' : phase === 'to' ? `to_${shown}` : `${shown}_${phase}`);
 	const idx = (tier: WinTier) => WIN_TIERS.indexOf(tier);
@@ -65,7 +78,10 @@
 	// the upgrades play back to back: they run faster then, and faster still once the
 	// player has asked to close, so EPIC WIN is always seen and nobody waits long for it.
 	const behind = $derived(idx(props.tier) - idx(shown));
-	const timeScale = $derived(phase !== 'to' ? 1 : props.requestExit ? 2 : behind > 0 ? 1.4 : 1);
+	// In turbo the titles come in, climb and leave at the game's turbo speed (Win.svelte); their idle loop does not
+	// race (it only fills the time the count-up takes, and that is shorter already)
+	const turbo = $derived(phase === 'idle' ? 1 : stateBetDerived.timeScale());
+	const timeScale = $derived(turbo * (phase !== 'to' ? 1 : props.requestExit ? 2 : behind > 0 ? 1.4 : 1));
 
 	const SHAKES = { big: 'bigWin', mega: 'megaWin', epic: 'epicWin' } as const;
 
@@ -76,13 +92,12 @@
 		if (idx(props.tier) > idx(shown)) {
 			shown = WIN_TIERS[idx(shown) + 1];
 			phase = 'to';
-			// BIG's stinger opened the presentation (winLevelMap); each upgrade stamps its own
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: shown === 'epic' ? 'sfx_bs_win_epic' : 'sfx_bs_win_mega' });
+			// BIG's slam opened the presentation (winLevelMap); each upgrade slams again, a step higher
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_win_title', forcePlay: true, rate: WIN_TITLE_RATES[shown] });
 			return;
 		}
 		if (props.requestExit) {
 			phase = 'out';
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_win_end' });
 			return;
 		}
 		phase = 'idle';

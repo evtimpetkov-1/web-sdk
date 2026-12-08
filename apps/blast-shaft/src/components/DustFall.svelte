@@ -16,6 +16,7 @@
 	import type { Particle } from 'pixi.js';
 
 	import { getContext } from '../game/context';
+	import { BASE_SCENE } from '../game/constants';
 	import { SHAKE_PRESETS } from './SceneShake.svelte';
 
 	const context = getContext();
@@ -68,6 +69,9 @@
 	};
 	context.eventEmitter.subscribeOnMount({
 		sceneShake: ({ preset }) => {
+			// the night scene's base game is under the open sky: no roof to shake dust off
+			// (NightLife answers a shake there); in free spins, inside the mine, it still falls
+			if (BASE_SCENE === 'night' && context.stateGame.gameType !== 'freegame') return;
 			const { trauma = 0, kick = 0 } = SHAKE_PRESETS[preset] as { trauma?: number; kick?: number };
 			if (trauma >= 0.5) bring(Math.round(3 + trauma * 9));
 			else if (kick >= 0.5) bring(2);

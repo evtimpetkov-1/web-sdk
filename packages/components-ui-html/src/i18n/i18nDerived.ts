@@ -6,7 +6,10 @@ export const i18nDerived = {
 	betMenu: () => stateUrlDerived.social() ? 'PLAY MENU' : stateI18nDerived.translate('BET MENU'),
 	selectYourBet: () => stateUrlDerived.social() ? 'SELECT YOUR PLAY' : stateI18nDerived.translate('SELECT YOUR BET'),
 	confirm: () => stateI18nDerived.translate('CONFIRM'),
-	cost: () => stateI18nDerived.translate('COST'),
+	// stake.us restricts "cost" (Engine review 2026-12-08, Dynamite Gulch's shop
+	// confirmations); the operator's table gives Cost -> Value, as Chaos Lab's
+	// approved replay card reads
+	cost: () => stateUrlDerived.social() ? 'VALUE' : stateI18nDerived.translate('COST'),
 	masterVolume: () => stateI18nDerived.translate('MASTER VOLUME'),
 	musicVolume: () => stateI18nDerived.translate('MUSIC VOLUME'),
 	soundEffectVolume: () => stateI18nDerived.translate('SOUND EFFECT VOLUME'),

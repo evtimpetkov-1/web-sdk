@@ -23,6 +23,7 @@
 	import { waitForResolve, waitForTimeout } from 'utils-shared/wait';
 	import { bookEventAmountToWinCurrencyString } from 'utils-shared/amount';
 	import { CanvasSizeRectangle, MainContainer } from 'components-layout';
+	import { stateBetDerived } from 'state-shared';
 	import { OnMount } from 'components-shared';
 
 	import WinCoins from './WinCoins.svelte';
@@ -56,8 +57,12 @@
 	 * multiples of 0.1x, so sub-$0.10 bets pay in thousandths and two decimals
 	 * rendered them as $0.00 (Stake raised this against Kraken's shipped build).
 	 */
-	// the final figure stays up this long before the box leaves (a press skips it)
+	// the final figure stays up this long before the box leaves (a press skips it); half that in turbo
 	const FINAL_AMOUNT_HOLD_MS = 2000;
+	// Turbo runs the whole presentation faster: the count-up, the hold on its figure and the titles (WinAnimation)
+	// take the game's turbo speed, 2x (Evtim, 2026-12-07: "big win celebration can be faster on turbo right now the
+	// tickup is not affected by the turbo"). Read when a win starts, so a turbo switched mid-count waits for the next
+	const speed = () => stateBetDerived.timeScale();
 	// ...but a press closes the box only once the final figure has been up this long:
 	// a held Space or a spammed spin button are presses too, and in turbo the amount
 	// was gone the moment the count was skipped (Evtim, 2026-10-26)
@@ -155,7 +160,7 @@
 <FadeContainer {show}>
 	{#if winLevelData}
 		{@const isBigWin = winLevelData.type === 'big'}
-		{@const duration = winLevelData.presentDuration}
+		{@const duration = winLevelData.presentDuration / speed()}
 		<WinCountUpProvider {amount} {duration} oncomplete={() => (finalShownAt = performance.now())}>
 			{#snippet children({ countUpAmount, startCountUp, finishCountUp, countUpCompleted })}
 				{#if isBigWin}
@@ -170,7 +175,7 @@
 						// the final figure lands (or was skipped to): the tickup ends on its hit,
 						// the shower stops and a big win's bed fades back into the game's music
 						if (run === winRun) oncountend();
-						await waitForTimeout(FINAL_AMOUNT_HOLD_MS);
+						await waitForTimeout(FINAL_AMOUNT_HOLD_MS / speed());
 						// skipped by a press meanwhile: this timer must not close a later win
 						if (run !== winRun) return;
 						close(isBigWin);

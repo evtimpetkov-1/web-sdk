@@ -1,194 +1,59 @@
-// Mad Science's own strings (keys = the English text, see en.ts). Figures are
-// __n__ placeholders filled at runtime; the bet word is written into each sentence.
+// 3 Pot Heist's own strings (keys = the English text, see en.ts). Figures are __n__ placeholders filled at
+// runtime; the bet word is written into each sentence.
 export default {
 	'PRESS ANYWHERE TO CONTINUE': 'НАЖМИТЕ В ЛЮБОМ МЕСТЕ, ЧТОБЫ ПРОДОЛЖИТЬ',
-	'WIN ANYWHERE': 'ВЫИГРЫШ ВЕЗДЕ',
-	'8 or more of a symbol anywhere win. Winners tumble away and new symbols drop in.':
-		'8 и более одинаковых символов выигрывают в любом месте. Выигравшие исчезают, и падают новые символы.',
-	MULTIPLIERS: 'МНОЖИТЕЛИ',
-	'Collected into one total that multiplies every win after it.':
-		'Собираются в общую сумму, которая умножает каждый следующий выигрыш.',
-	'BOMBS & CLONERS': 'БОМБЫ И КЛОНЕРЫ',
-	'Bombs blast their area and leave a Wild. Cloners turn symbols into copies of one.':
-		'Бомбы взрывают область вокруг и оставляют Wild. Клонеры превращают символы в копии одного символа.',
-	'4 or more Scatters award 10 to 20 Free Spins. The multiplier keeps growing.':
-		'4 и более Scatter дают от 10 до 20 фриспинов. Множитель продолжает расти.',
-	'WIN UP TO __0__': 'ВЫИГРЫШ ДО __0__',
-	'CONGRATULATIONS!': 'ПОЗДРАВЛЯЕМ!',
-	'YOU WON': 'ВЫ ВЫИГРАЛИ',
-	'TOTAL WIN': 'ОБЩИЙ ВЫИГРЫШ',
-	'BUY FEATURE': 'ПОКУПКА ФУНКЦИИ',
-	'BOOST MODES': 'РЕЖИМЫ УСИЛЕНИЯ',
-	'PER SPIN': 'ЗА СПИН',
-	ON: 'ВКЛ',
-	OFF: 'ВЫКЛ',
-	BUY: 'КУПИТЬ',
-	'PROSPECTOR FREE SPINS': 'ФРИСПИНЫ «СТАРАТЕЛЬ»',
-	'POWDER KEG FREE SPINS': 'ФРИСПИНЫ «ПОРОХОВАЯ БОЧКА»',
-	'MOTHERLODE FREE SPINS': 'ФРИСПИНЫ «ЗОЛОТАЯ ЖИЛА»',
-	'BLAST MODE': 'ВЗРЫВНОЙ РЕЖИМ',
-	'FREE SPINS BOOST': 'УСИЛЕНИЕ ФРИСПИНОВ',
-	'Straight into Free Spins. The number of spins is drawn at random: __0__.':
-		'Сразу во фриспины. Количество спинов выбирается случайно: __0__.',
-	'Free Spins with far more Multipliers, Cloners and Bombs. __0__ spins at random.':
-		'Фриспины с гораздо большим числом Множителей, Клонеров и Бомб. __0__ спинов случайным образом.',
-	'Free Spins that start with a total multiplier of __0__ to __1__. __2__ spins at random.':
-		'Фриспины, которые начинаются с общим множителем от __0__ до __1__. __2__ спинов случайным образом.',
-	'Multipliers, Cloners & Bombs appear __0__ more often. Free Spins trigger __1__ more often.':
-		'Множители, Клонеры и Бомбы появляются __0__ чаще. Фриспины запускаются __1__ чаще.',
+	'FREE SPINS LEFT': 'ОСТАЛОСЬ ФРИСПИНОВ',
+	'COINS': 'МОНЕТЫ',
+	'LAND WITH VALUES': 'ВЫПАДАЮТ СО ЗНАЧЕНИЯМИ',
+	'AWARDS THE SUM OF COINS': 'ДАЁТ СУММУ МОНЕТ',
+	'+2 ROWS': '+2 РЯДА',
+	'MOVING COLLECT (WILD)': 'ПОДВИЖНЫЙ COLLECT (WILD)',
+	'MULTIPLIER REEL': 'БАРАБАН МНОЖИТЕЛЕЙ',
+	'POT BOOST': 'УСИЛЕНИЕ КУША',
+	'SUPER POT BOOST': 'СУПЕРУСИЛЕНИЕ КУША',
+	'SINGLE POT FREE SPINS': 'ФРИСПИНЫ «ОДИН КУШ»',
+	'DOUBLE POT FREE SPINS': 'ФРИСПИНЫ «ДВА КУША»',
+	'TRIPLE POT FREE SPINS': 'ФРИСПИНЫ «ТРИ КУША»',
+	'__0__ Free Spins with one Pot feature, drawn at random.': '__0__ фриспинов с одной функцией Куша, выбранной случайно.',
+	'__0__ Free Spins with two Pot features, drawn at random.': '__0__ фриспинов с двумя функциями Кушей, выбранными случайно.',
+	'__0__ Free Spins with all three Pot features.': '__0__ фриспинов со всеми тремя функциями Кушей.',
 	'Free Spins trigger __0__ more often.': 'Фриспины запускаются __0__ чаще.',
-	bet: 'ставка',
+	'Main game': 'Основная игра',
+	'Pot Boost': 'Усиление Куша',
+	'Super Pot Boost': 'Суперусиление Куша',
+	'Single Pot Free Spins': 'Фриспины «Один Куш»',
+	'Double Pot Free Spins': 'Фриспины «Два Куша»',
+	'Triple Pot Free Spins': 'Фриспины «Три Куша»',
+	'WITH': 'С',
+	'WILD': 'WILD',
+	'YOU WON': 'ВЫ ВЫИГРАЛИ',
+	'WIN UP TO __0__': 'ВЫИГРЫШ ДО __0__',
+	'TOTAL WIN': 'ОБЩИЙ ВЫИГРЫШ',
+	'bet': 'ставка',
 	'Game Overview': 'Обзор игры',
 	'Game Modes': 'Режимы игры',
-	'Win Anywhere': 'Выигрыш где угодно',
-	Tumbles: 'Каскады',
-	Wild: 'Wild',
-	Scatter: 'Scatter',
-	Multiplier: 'Множитель',
-	Bomb: 'Бомба',
-	Cloner: 'Клонер',
 	'Order of Play': 'Порядок игры',
 	'Free Spins': 'Фриспины',
-	'Blast Mode and Free Spins Boost': 'Взрывной режим и Усиление фриспинов',
-	'Buy Feature': 'Покупка функции',
 	'General Rules': 'Общие правила',
 	'User Interface Guide': 'Руководство по интерфейсу',
-	Disclaimer: 'Отказ от ответственности',
-	'Main game': 'Основная игра',
-	'Blast Mode': 'Взрывной режим',
-	'Free Spins Boost': 'Усиление фриспинов',
-	'Prospector Free Spins': 'Фриспины «Старатель»',
-	'Powder Keg Free Spins': 'Фриспины «Пороховая бочка»',
-	'Motherlode Free Spins': 'Фриспины «Золотая жила»',
-	Mode: 'Режим',
-	Cost: 'Стоимость',
-	RTP: 'RTP',
-	'Max win': 'Макс. выигрыш',
-	'Blast Drop is a 6-reel, 5-row cascading slot. There are 9 paying symbols, 4 high and 5 low, and 5 special symbols: Wild, Scatter, Multiplier, Bomb and Cloner.':
-		'Blast Drop — каскадный слот с 6 барабанами и 5 рядами. В нём 9 оплачиваемых символов, 4 старших и 5 младших, и 5 специальных символов: Wild, Scatter, Множитель, Бомба и Клонер.',
-	'The game has six modes. Each mode costs a multiple of the base bet, and in every mode all wins are multiples of the base bet. The RTP is the theoretical return to player, calculated over many rounds.':
-		'В игре шесть режимов. Каждый режим стоит кратное базовой ставки, и во всех режимах все выигрыши кратны базовой ставке. RTP — теоретический возврат игроку, рассчитанный на большом количестве раундов.',
-	'A paying symbol wins when 8 or more of it are on the screen at the same time, in any positions. The win depends on how many there are: 8–9, 10–11, or 12 or more (see the Paytable). Several symbols can win at the same time, and their wins are added together.':
-		'Оплачиваемый символ выигрывает, когда на экране одновременно 8 или более таких символов в любых позициях. Выигрыш зависит от их количества: 8–9, 10–11 или 12 и более (см. таблицу выплат). Несколько символов могут выиграть одновременно, и их выигрыши складываются.',
-	'After every win, the winning symbols and all Wilds are removed. The remaining symbols fall down and new symbols drop in from above to fill the empty positions. This repeats for as long as new wins appear.':
-		'После каждого выигрыша выигрышные символы и все Wild удаляются. Оставшиеся символы падают вниз, а сверху падают новые символы, заполняя пустые позиции. Это повторяется, пока появляются новые выигрыши.',
-	'A Wild is created only when a Bomb explodes. It substitutes for every paying symbol at the same time and counts toward each of them, so one Wild can be part of several wins. Wilds alone do not form a win.':
-		'Wild появляется только при взрыве Бомбы. Он одновременно заменяет любой оплачиваемый символ и засчитывается для каждого из них, поэтому один Wild может участвовать в нескольких выигрышах. Одни лишь Wild выигрыш не образуют.',
-	'Scatters do not form wins and are never removed during a spin. The number of Scatters on the screen when the spin ends decides the free spins, including Scatters that dropped in during tumbles:':
-		'Scatter не образуют выигрышей и никогда не удаляются во время спина. Количество Scatter на экране в конце спина определяет фриспины, включая Scatter, упавшие во время каскадов:',
-	'4 Scatters award 10 free spins.': '4 Scatter дают 10 фриспинов.',
-	'5 Scatters award 15 free spins.': '5 Scatter дают 15 фриспинов.',
-	'6 or more Scatters award 20 free spins.': '6 и более Scatter дают 20 фриспинов.',
-	'Multipliers are collected into a total multiplier that multiplies every win awarded after them. Multipliers, Bombs and Cloners can appear on the first screen of a spin or among the new symbols that drop in during tumbles.':
-		'Множители собираются в общий множитель, который умножает каждый выигрыш, начисленный после них. Множители, Бомбы и Клонеры могут появиться на первом экране спина или среди новых символов, падающих во время каскадов.',
-	'Values: each Multiplier is worth __0__.': 'Значения: каждый Множитель равен __0__.',
-	'Landing: one to three Multipliers can appear at the same time.':
-		'Появление: одновременно может появиться от одного до трёх Множителей.',
-	'Collection: whenever Multipliers are on the screen, they are all collected before any win is awarded. They are removed, their values are added to the total multiplier, and new symbols drop in to fill their positions.':
-		'Сбор: когда на экране есть Множители, все они собираются до начисления любого выигрыша. Они удаляются, их значения прибавляются к общему множителю, а на их места падают новые символы.',
-	'Total multiplier: the sum of all Multiplier values collected. It multiplies every win awarded after it is collected. Wins awarded earlier in the spin are not multiplied. With no Multiplier collected, wins are not multiplied.':
-		'Общий множитель: сумма значений всех собранных Множителей. Он умножает каждый выигрыш, начисленный после его сбора. Выигрыши, начисленные раньше в этом спине, не умножаются. Если ни один Множитель не собран, выигрыши не умножаются.',
-	'Base game: the total multiplier starts empty on every spin and lasts only for that spin.':
-		'Базовая игра: в начале каждого спина общий множитель пуст и действует только в этом спине.',
-	'Free spins: the total multiplier lasts for the whole free spins round (see Free Spins).':
-		'Фриспины: общий множитель действует весь раунд фриспинов (см. Фриспины).',
-	'A Bomb clears the paying symbols around it and turns into a Wild.':
-		'Бомба убирает оплачиваемые символы вокруг себя и превращается в Wild.',
-	'Landing: one or two Bombs can appear at the same time.':
-		'Появление: одновременно могут появиться одна или две Бомбы.',
-	'When it explodes: only when there is no winning combination on the screen. All Bombs on the screen explode at the same time.':
-		'Когда взрывается: только когда на экране нет выигрышной комбинации. Все Бомбы на экране взрываются одновременно.',
-	'What it clears: every paying symbol in the 3×3 area centred on the Bomb. At the edges of the screen the area is smaller. Scatters, Wilds, Cloners and other Bombs in the area are not cleared.':
-		'Что убирает: каждый оплачиваемый символ в области 3×3 с Бомбой в центре. У краёв экрана область меньше. Scatter, Wild, Клонеры и другие Бомбы в этой области не убираются.',
-	'After it explodes: each Bomb stays in place as a Wild. The remaining symbols fall down, new symbols drop in, and the spin continues in the order of play.':
-		'После взрыва: каждая Бомба остаётся на месте в виде Wild. Оставшиеся символы падают вниз, падают новые символы, и спин продолжается в порядке игры.',
-	'The Cloner turns itself and 4 to 11 paying symbols on the screen into one paying symbol, to create or grow a win.':
-		'Клонер превращает себя и от 4 до 11 оплачиваемых символов на экране в один оплачиваемый символ, чтобы создать или увеличить выигрыш.',
-	'When it activates: only when there is no winning combination on the screen and no Bomb is left to explode.':
-		'Когда срабатывает: только когда на экране нет выигрышной комбинации и не осталось Бомб для взрыва.',
-	'What it does: one paying symbol is chosen at random. The Cloner and 4 to 11 randomly selected paying symbols on the screen all turn into that symbol.':
-		'Что делает: случайно выбирается один оплачиваемый символ. Клонер и от 4 до 11 случайно выбранных оплачиваемых символов на экране превращаются в этот символ.',
-	'What it does not change: Scatters, Wilds, Bombs and Multipliers.':
-		'Что не меняет: Scatter, Wild, Бомбы и Множители.',
-	'After it activates: wins are checked again and the spin continues in the order of play.':
-		'После срабатывания: выигрыши проверяются снова, и спин продолжается в порядке игры.',
-	'Only one Cloner can be on the screen at a time.':
-		'На экране одновременно может быть только один Клонер.',
-	'Each step of a spin resolves in this order, until nothing applies:':
-		'Каждый шаг спина выполняется в таком порядке, пока больше ничего не применимо:',
-	'All Multipliers on the screen are collected.': 'Собираются все Множители на экране.',
-	'Winning symbols are awarded and the screen tumbles.':
-		'Начисляются выигрыши за выигрышные символы, и происходит каскад.',
-	'If there is no win, all Bombs explode.': 'Если выигрыша нет, взрываются все Бомбы.',
-	'If there is no win and no Bomb, the Cloner activates.':
-		'Если нет ни выигрыша, ни Бомбы, срабатывает Клонер.',
-	'When there is no win, no Bomb and no Cloner, the spin ends.':
-		'Когда нет ни выигрыша, ни Бомбы, ни Клонера, спин заканчивается.',
-	'4, 5, or 6 or more Scatters at the end of a base game spin award 10, 15 or 20 free spins, played with a total multiplier that keeps growing for the whole round. Free spins follow all base game rules, with these differences:':
-		'4, 5 или 6 и более Scatter в конце спина базовой игры дают 10, 15 или 20 фриспинов, которые играются с общим множителем, растущим в течение всего раунда. Фриспины подчиняются всем правилам базовой игры со следующими отличиями:',
-	'Persistent multiplier: the total multiplier is not reset between free spins. Every Multiplier collected during the round adds to it, and it multiplies every win until the round ends. A multiplier collected on the triggering base game spin is not carried into free spins.':
-		'Постоянный множитель: общий множитель не сбрасывается между фриспинами. Каждый Множитель, собранный за раунд, прибавляется к нему, и он умножает каждый выигрыш до конца раунда. Множитель, собранный в запускающем спине базовой игры, во фриспины не переносится.',
-	'Features: Multipliers, Bombs and Cloners appear more often than in the base game.':
-		'Функции: Множители, Бомбы и Клонеры появляются чаще, чем в базовой игре.',
-	'Retrigger: 3 or more Scatters at the end of a free spin award 5 extra free spins. There is no limit on retriggers.':
-		'Повторный запуск: 3 и более Scatter в конце фриспина дают 5 дополнительных фриспинов. Количество повторных запусков не ограничено.',
-	'Blast Mode and Free Spins Boost are switched on and off in the feature menu while the game is idle. Only one can be on at a time. While one is on, each spin is played at the multiple of the base __0__ shown below, and wins stay multiples of the base __0__.':
-		'Взрывной режим и Усиление фриспинов включаются и выключаются в меню функций, когда игра простаивает. Одновременно может быть включён только один из них. Пока один включён, каждый спин стоит указанное ниже кратное базовой ставки, а выигрыши остаются кратными базовой ставке.',
-	'Blast Mode: __0__ the base __1__ per spin. Multipliers, Bombs and Cloners appear more often in the base game, and free spins trigger more often.':
-		'Взрывной режим: __0__ базовой ставки за спин. Множители, Бомбы и Клонеры чаще появляются в базовой игре, а фриспины запускаются чаще.',
-	'Free Spins Boost: __0__ the base __1__ per spin. Free spins trigger more often, and triggers with 5 or more Scatters, which award more free spins, become more likely. The base game is otherwise the same as the main game.':
-		'Усиление фриспинов: __0__ базовой ставки за спин. Фриспины запускаются чаще, а запуски с 5 и более Scatter, дающие больше фриспинов, становятся вероятнее. В остальном базовая игра такая же, как основная.',
-	'Each of these three modes goes straight into free spins, without a base game spin, and asks for confirmation before it starts. The number of free spins is drawn at random: __0__.':
-		'Каждый из этих трёх режимов сразу переходит к фриспинам, без спина базовой игры, и перед стартом запрашивает подтверждение. Количество фриспинов выбирается случайно: __0__.',
-	'__0__ the base __1__. The free spins are the same as in the main game.':
-		'__0__ базовой ставки. Фриспины такие же, как в основной игре.',
-	'__0__ the base __1__. Free spins where Multipliers, Bombs and Cloners appear much more often than in the main game.':
-		'__0__ базовой ставки. Фриспины, в которых Множители, Бомбы и Клонеры появляются гораздо чаще, чем в основной игре.',
-	'__0__ the base __1__. Free spins that start with a persistent total multiplier already active, drawn at random from __2__. Multipliers collected during the round add to it.':
-		'__0__ базовой ставки. Фриспины, которые начинаются с уже активным постоянным общим множителем, случайно выбранным из __2__. Множители, собранные за раунд, прибавляются к нему.',
-	"Wins from tumbles, features and free spins in one round are added together into the round's total win.":
-		'Выигрыши от каскадов, функций и фриспинов за один раунд складываются в общий выигрыш раунда.',
-	'Scatters award free spins in any position.': 'Scatter дают фриспины в любой позиции.',
-	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.':
-		'Максимальный выигрыш каждого режима, указанный в разделе «Режимы игры», — это наибольший выигрыш, который может начислить этот режим.',
+	'Disclaimer': 'Отказ от ответственности',
+	'Cost': 'Стоимость',
 	'Spin: Start a spin at the current __0__ amount.': 'Спин: запускает спин с текущей суммой ставки.',
-	'Stop: Stop the reels early during a spin.':
-		'Стоп: досрочно останавливает барабаны во время спина.',
-	'Autoplay: Spin automatically a set number of times.':
-		'Автоигра: автоматически выполняет заданное количество спинов.',
+	'Stop: Stop the reels early during a spin.': 'Стоп: досрочно останавливает барабаны во время спина.',
+	'Autoplay: Spin automatically a set number of times.': 'Автоигра: автоматически выполняет заданное количество спинов.',
 	'Turbo: Speed up animations.': 'Турбо: ускоряет анимацию.',
-	'Buy Feature (Scatter symbol): Open the feature menu with the three free spins modes and the Blast Mode and Free Spins Boost switches.':
-		'Покупка функции (символ Scatter): открывает меню функций с тремя режимами фриспинов и переключателями Взрывного режима и Усиления фриспинов.',
 	'+/−: Increase or decrease the __0__ amount.': '+/−: увеличивает или уменьшает сумму ставки.',
 	'Menu (☰): Open the menu.': 'Меню (☰): открывает меню.',
-	'Paytable: View the symbol payout values.': 'Таблица выплат: показывает выплаты за символы.',
-	'Game Rules: View the game rules and the disclaimer.':
-		'Правила игры: показывает правила игры и отказ от ответственности.',
+	'Game Rules: View the game rules and the disclaimer.': 'Правила игры: показывает правила игры и отказ от ответственности.',
 	'Sound: Turn game sounds on or off.': 'Звук: включает или выключает звуки игры.',
-	'Settings: Adjust game settings.': 'Настройки: изменяет настройки игры.',
-	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.':
-		'Неисправность аннулирует все выигрыши и игры. Требуется стабильное интернет-соединение. В случае отключения перезагрузите игру для завершения незавершённых раундов. Ожидаемый возврат рассчитывается на основе множества игр. Изображение игры не является представлением какого-либо физического устройства и предназначено только для иллюстративных целей. Выигрыши рассчитываются на основе суммы, полученной от Удалённого Игрового Сервера, а не на основе событий в веб-браузере.',
-	Paytable: 'Таблица выплат',
-	'Values are shown for the current base __0__. A symbol wins when 8 or more of it are on the screen, in any positions.':
-		'Значения указаны для текущей базовой ставки. Символ выигрывает, когда на экране 8 или более таких символов в любых позициях.',
+	'Malfunction voids all wins and plays. A consistent internet connection is required. In the event of a disconnection, reload the game to finish any uncompleted rounds. The expected return is calculated over many plays. The game display is not representative of any physical device and is for illustrative purposes only. Winnings are settled according to the amount received from the Remote Game Server and not from events within the web browser.': 'Неисправность аннулирует все выигрыши и игры. Требуется стабильное интернет-соединение. В случае отключения перезагрузите игру для завершения незавершённых раундов. Ожидаемый возврат рассчитывается на основе множества игр. Изображение игры не является представлением какого-либо физического устройства и предназначено только для иллюстративных целей. Выигрыши рассчитываются на основе суммы, полученной от Удалённого Игрового Сервера, а не на основе событий в веб-браузере.',
 	'Special Symbols': 'Специальные символы',
 	'Symbol Payouts': 'Выплаты символов',
-	'Created only when a Bomb explodes. Substitutes for every paying symbol and counts toward each of them. Wilds alone do not form a win.':
-		'Появляется только при взрыве Бомбы. Заменяет любой оплачиваемый символ и засчитывается для каждого из них. Одни лишь Wild выигрыш не образуют.',
-	'4 Scatters = 10 Free Spins\n5 Scatters = 15 Free Spins\n6 or more = 20 Free Spins\n3 or more during Free Spins = 5 more Free Spins':
-		'4 Scatter = 10 фриспинов\n5 Scatter = 15 фриспинов\n6 и более = 20 фриспинов\n3 и более во фриспинах = ещё 5 фриспинов',
-	'Worth __0__. Collected into the total multiplier before any win is awarded.':
-		'Равен __0__. Собирается в общий множитель до начисления любого выигрыша.',
-	'When there is no win, it clears the paying symbols in the 3×3 area around it and stays as a Wild.':
-		'Если выигрыша нет, убирает оплачиваемые символы в области 3×3 вокруг себя и остаётся в виде Wild.',
-	'When there is no win and no Bomb, it turns itself and 4 to 11 paying symbols into one paying symbol chosen at random.':
-		'Если нет ни выигрыша, ни Бомбы, превращает себя и от 4 до 11 оплачиваемых символов в один случайно выбранный оплачиваемый символ.',
-	'Brain Jar': 'Банка с мозгом',
-	Heart: 'Сердце',
-	Eyeball: 'Глазное яблоко',
-	Hand: 'Рука',
-	REPLAY: 'ПОВТОР',
+	'REPLAY': 'ПОВТОР',
 	'Bet Replay': 'Повтор ставки',
+	'Mode': 'Режим',
+	'Max win': 'Макс. выигрыш',
+	'The maximum win of each mode, listed under Game Modes, is the highest win that mode can award.': 'Максимальный выигрыш каждого режима, указанный в разделе «Режимы игры», — это наибольший выигрыш, который может начислить этот режим.',
 	'Base Bet': 'Базовая ставка',
 	'Cost Multiplier': 'Множитель стоимости',
 	'Total Bet Cost': 'Общая стоимость ставки',
@@ -196,6 +61,77 @@ export default {
 	'Total Win': 'Общий выигрыш',
 	'Start Replay': 'Начать повтор',
 	'Replay Again': 'Повторить снова',
-	'This is a replay of a previous bet round. No bets will be placed.':
-		'Это повтор предыдущего раунда. Ставки не будут сделаны.',
+	'This is a replay of a previous bet round. No bets will be placed.': 'Это повтор предыдущего раунда. Ставки не будут сделаны.',
+	'3 Pot Heist is a __0__-reel, __1__-row ways slot with __2__ ways to win. Coins and a Collect can land on the reels, and three Pots can open Free Spins with their own features.': '3 Pot Heist — слот с __0__ барабанами и __1__ рядами, с выигрышами по способам и __2__ способами выиграть. На барабаны могут выпадать Монеты и Collect, а три Куша могут открыть фриспины со своими функциями.',
+	'The theoretical return to player (RTP) is __0__ in every mode.': 'Теоретический возврат игроку (RTP) составляет __0__ в каждом режиме.',
+	'The maximum win is __0__ the base bet.': 'Максимальный выигрыш — __0__ базовой ставки.',
+	'Ways Wins': 'Выигрыши по способам',
+	'A paying symbol wins when it lands on 3 or more adjacent reels, starting from the leftmost reel, in any rows.': 'Оплачиваемый символ выигрывает, когда выпадает на 3 или более соседних барабанах, начиная с крайнего левого барабана, в любых рядах.',
+	'Ways: the number of ways is the number of that symbol on each reel, multiplied together. The win is the pay for that symbol, shown in the paytable per way, times the number of ways.': 'Способы: число способов — это количество таких символов на каждом барабане, перемноженное между собой. Выигрыш равен выплате за этот символ, указанной в таблице выплат за один способ, умноженной на число способов.',
+	'Each symbol pays only its longest win. Several symbols can win at the same time, and all their wins are added together.': 'Каждый символ оплачивается только за свой самый длинный выигрыш. Несколько символов могут выиграть одновременно, и все их выигрыши складываются.',
+	'All payouts are multiples of the base bet.': 'Все выплаты кратны базовой ставке.',
+	'Wild: lands on reels 2 to 6. It substitutes for every paying symbol at the same time and counts toward each of them. It does not pay on its own.': 'Wild: выпадает на барабанах со 2 по 6. Он одновременно заменяет любой оплачиваемый символ и засчитывается для каждого из них. Сам по себе он не оплачивается.',
+	'Coins and Collect': 'Монеты и Collect',
+	'Coins carry a value. A Collect collects the values of all Coins on the screen and pays their total.': 'Монеты несут значение. Collect собирает значения всех Монет на экране и выплачивает их сумму.',
+	'Values: each Coin is worth __0__ the base bet.': 'Значения: каждая Монета равна __0__ базовой ставки.',
+	'Base game: Coins land on reels 1 to 5 and at most one Collect lands on reel 6. Coins pay only when a Collect is on the screen.': 'Базовая игра: Монеты выпадают на барабанах с 1 по 5, а на барабане 6 выпадает не более одного Collect. Монеты оплачиваются, только когда на экране есть Collect.',
+	'Free Spins: Coins and Collects can land on any reel, and up to two Collects can land on the same spin.': 'Фриспины: Монеты и Collect могут выпасть на любом барабане, а за один спин может выпасть до двух Collect.',
+	'Several Collects: every Collect collects the full total of all Coins. Two Collects pay the total twice.': 'Несколько Collect: каждый Collect собирает полную сумму всех Монет. Два Collect выплачивают эту сумму дважды.',
+	'Pots': 'Куши',
+	'Three Pot symbols can land on the reels: cash, diamond and gold. Each one belongs to a loot bag above the reels and to one Free Spins feature.': 'На барабаны могут выпасть три символа Куша: наличные, алмаз и золото. Каждый из них относится к мешку с добычей над барабанами и к одной функции фриспинов.',
+	'Pot 1 (cash): +2 Rows. Pot 2 (diamond): Moving Collect. Pot 3 (gold): Multiplier Reel.': 'Куш 1 (наличные): +2 ряда. Куш 2 (алмаз): Подвижный Collect. Куш 3 (золото): Барабан множителей.',
+	'Landing: each reel can show at most one Pot. Pots do not pay and do not count for ways wins.': 'Появление: на каждом барабане может быть не более одного Куша. Куши не оплачиваются и не учитываются в выигрышах по способам.',
+	'Opening: when Pots are on the screen, they may open at the end of the spin. Only Pot types that are on the screen can open, and every Pot of a type that opens takes part.': 'Открытие: когда на экране есть Куши, они могут открыться в конце спина. Открыться могут только те типы Кушей, которые есть на экране, и участвует каждый Куш открывшегося типа.',
+	'Combinations: one, two or all three Pot types can open on the same spin. The Free Spins are played with the features of every Pot type that opened.': 'Комбинации: за один спин могут открыться один, два или все три типа Кушей. Фриспины играются с функциями каждого открывшегося типа Куша.',
+	'Loot bags: a Pot symbol that lands is thrown into its bag. How full a bag looks is for show only: it does not change whether a Pot opens.': 'Мешки с добычей: выпавший символ Куша бросается в свой мешок. То, насколько полным выглядит мешок, служит только для вида: это не влияет на то, откроется ли Куш.',
+	'Pots do not land in Free Spins.': 'Во фриспинах Куши не выпадают.',
+	'Each base game spin resolves in this order:': 'Каждый спин базовой игры выполняется в таком порядке:',
+	'The reels stop, with any Coins, Collect and Pots.': 'Барабаны останавливаются с выпавшими Монетами, Collect и Кушами.',
+	'The Collect win and the ways wins are paid.': 'Выплачиваются выигрыш Collect и выигрыши по способам.',
+	'If Pots are on the screen, they may open and award Free Spins.': 'Если на экране есть Куши, они могут открыться и дать фриспины.',
+	'Open Pots award __0__ Free Spins, played with the features of every Pot type that opened.': 'Открытые Куши дают __0__ фриспинов, которые играются с функциями каждого открывшегося типа Куша.',
+	'Free Spins follow all base game rules, with the differences below.': 'Фриспины подчиняются всем правилам базовой игры с отличиями, указанными ниже.',
+	'Features: the features of the open Pots are active on every free spin, for the whole round. Features from several Pots work together.': 'Функции: функции открытых Кушей активны в каждом фриспине на протяжении всего раунда. Функции нескольких Кушей работают вместе.',
+	'Coins and Collects: can land on any reel, with up to two Collects per spin.': 'Монеты и Collect: могут выпасть на любом барабане, до двух Collect за спин.',
+	'No retriggers: the round is always __0__ Free Spins. No Pots land during Free Spins.': 'Без повторных запусков: раунд всегда состоит из __0__ фриспинов. Во время фриспинов Куши не выпадают.',
+	'Open Pots': 'Открытые Куши',
+	'Screen': 'Экран',
+	'Moving Collect': 'Подвижный Collect',
+	'Multiplier Reel': 'Барабан множителей',
+	'Pot 1: +2 Rows': 'Куш 1: +2 ряда',
+	'The screen grows to __0__ reels × 6 rows for the whole Free Spins round, with __1__ ways to win. Coins, Collects, the Moving Collect and the Multiplier Reel work the same way on the bigger screen.': 'Экран увеличивается до __0__ барабанов × 6 рядов на весь раунд фриспинов, с __1__ способами выиграть. Монеты, Collect, Подвижный Collect и Барабан множителей работают на увеличенном экране так же.',
+	'Pot 2: Moving Collect': 'Куш 2: Подвижный Collect',
+	'On every free spin, a Moving Collect lands on a random position of the screen.': 'В каждом фриспине Подвижный Collect выпадает на случайной позиции экрана.',
+	'Landing: it can land on any reel and any row, including reel 1. It replaces the symbol in that position.': 'Появление: он может выпасть на любом барабане и в любом ряду, включая барабан 1. Он занимает место символа в этой позиции.',
+	'Wild: it substitutes for every paying symbol, like a Wild, and counts on whichever reel it lands.': 'Wild: он заменяет любой оплачиваемый символ, как Wild, и засчитывается на том барабане, на котором выпал.',
+	'Collect: it also collects the values of all Coins on the screen, like a Collect. Together with regular Collects, each one pays the full total of all Coins.': 'Collect: он также собирает значения всех Монет на экране, как Collect. Вместе с обычными Collect каждый из них выплачивает полную сумму всех Монет.',
+	'Pot 3: Multiplier Reel': 'Куш 3: Барабан множителей',
+	'On every free spin, the Multiplier Reel spins with the reels and stops on one multiplier.': 'В каждом фриспине Барабан множителей вращается вместе с барабанами и останавливается на одном множителе.',
+	'Values: the reel stops on __0__.': 'Значения: барабан останавливается на __0__.',
+	'Display: the value between the pointers is the multiplier for the spin; the values around it are its neighbours on the reel.': 'Отображение: значение между указателями — это множитель спина; значения вокруг него — его соседи на барабане.',
+	'Wins: the multiplier multiplies every ways win and every Collect win of that spin.': 'Выигрыши: множитель умножает каждый выигрыш по способам и каждый выигрыш Collect в этом спине.',
+	'Duration: the multiplier applies to one spin only. A new multiplier is drawn on every free spin.': 'Длительность: множитель действует только один спин. В каждом фриспине выбирается новый множитель.',
+	'The game has six modes, chosen in the bonus menu. Each one costs a multiple of the base bet.': 'В игре шесть режимов, которые выбираются в бонусном меню. Каждый из них стоит кратное базовой ставки.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: фриспины запускаются __1__ чаще, а в базовой игре больше Wild и больше Collect. Режим остаётся включённым для каждого спина, пока его не выключат.',
+	'__0__: Free Spins trigger __1__ more often, and the base game has many more Wilds and more Collects. It stays on for every spin until it is switched off.': '__0__: фриспины запускаются __1__ чаще, а в базовой игре гораздо больше Wild и больше Collect. Режим остаётся включённым для каждого спина, пока его не выключат.',
+	'__0__: goes straight into __1__ Free Spins, without a base game spin, with one Pot feature drawn at random.': '__0__: сразу переходит к __1__ фриспинам, без спина базовой игры, с одной функцией Куша, выбранной случайно.',
+	'__0__: goes straight into __1__ Free Spins with two Pot features drawn at random.': '__0__: сразу переходит к __1__ фриспинам с двумя функциями Кушей, выбранными случайно.',
+	'__0__: goes straight into __1__ Free Spins with all three Pot features.': '__0__: сразу переходит к __1__ фриспинам со всеми тремя функциями Кушей.',
+	'All wins of a spin, and all wins of a Free Spins round, are added together into the round\'s total win.': 'Все выигрыши спина и все выигрыши раунда фриспинов складываются в общий выигрыш раунда.',
+	'Free Spins are played at the base bet of the spin that awarded them.': 'Фриспины играются на базовой ставке спина, который их дал.',
+	'Pots award Free Spins in any position.': 'Куши дают фриспины в любой позиции.',
+	'Bonus (the cat): Open the bonus menu with the __0__ and __1__ switches and the three Free Spins modes.': 'Бонус (кот): открывает бонусное меню с переключателями «__0__» и «__1__» и тремя режимами фриспинов.',
+	'Wild': 'Wild',
+	'Lands on reels 2 to 6. Substitutes for every paying symbol. Does not pay on its own.': 'Выпадает на барабанах со 2 по 6. Заменяет любой оплачиваемый символ. Сам по себе не оплачивается.',
+	'Coin': 'Монета',
+	'Carries one of these values: __0__. Coins pay only when a Collect is on the screen.': 'Несёт одно из этих значений: __0__. Монеты оплачиваются, только когда на экране есть Collect.',
+	'Collect': 'Collect',
+	'Collects the values of all Coins on the screen and pays their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.': 'Собирает значения всех Монет на экране и выплачивает их сумму. Во фриспинах с Кушем 2 в каждом спине выпадает Подвижный Collect: он также является Wild.',
+	'Pot 1: Cash': 'Куш 1: Наличные',
+	'Goes into the cash bag. When the Pot opens: __0__ Free Spins with +2 Rows (a 6×6 screen).': 'Отправляется в мешок с наличными. Когда Куш открывается: __0__ фриспинов с +2 рядами (экран 6×6).',
+	'Pot 2: Diamond': 'Куш 2: Алмаз',
+	'Goes into the diamond bag. When the Pot opens: __0__ Free Spins with a Moving Collect that is also Wild.': 'Отправляется в мешок с алмазами. Когда Куш открывается: __0__ фриспинов с Подвижным Collect, который также является Wild.',
+	'Pot 3: Gold': 'Куш 3: Золото',
+	'Goes into the gold bag. When the Pot opens: __0__ Free Spins with the Multiplier Reel.': 'Отправляется в мешок с золотом. Когда Куш открывается: __0__ фриспинов с Барабаном множителей.',
+	'Values are shown for the current bet and are paid per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.': 'Значения указаны для текущей ставки и выплачиваются за каждый способ. Символ выигрывает на соседних барабанах, от 3 до 6, начиная с крайнего левого барабана: выигрыш равен его значению, умноженному на число способов.',
 };

@@ -5,6 +5,21 @@ import { FRAME_ART, FRAME6_ART, MULT_ART, SYMBOL_ART, BAG_ART } from './heistArt
 // first submission (Kraken's numbering, bumped on each resubmission).
 export const GAME_VERSION = '0.1.0';
 
+// How the Egyptian pound is written: 'arabic' = "10.00 م.ج" (the sign the SDK had), 'docs' = "10.00 EGP" (the
+// shared table, as the Engine docs list it). This game only; applied by game/currency.ts.
+export const EGP_SIGN: 'arabic' | 'docs' = 'arabic';
+
+// The music under the FREE SPINS INTRO. He picked no intro piece on 2026-12-08 ("leave intro without sound for
+// now"), then the same day: "for the free spins intro can you start playing the free spins music, but at a lower
+// level, like 0.3 volume, then after the intro to volume up to 1".
+//   'quiet'      the free spins music starts with the intro at FS_INTRO_MUSIC_LEVEL and rises to full as the intro
+//                is pressed away (now)
+//   'none'       no music under the intro; the free spins music starts as the intro is pressed away
+//   'freespins'  the free spins music at full level from the intro on (how it was before 2026-12-08)
+// In every case the base music fades out as the veil closes, and the intro's own effects (trigger, slams) play.
+export const FS_INTRO_MUSIC: 'quiet' | 'none' | 'freespins' = 'quiet';
+export const FS_INTRO_MUSIC_LEVEL = 0.3;
+
 // 6 reels x 4 rows; the Expand pot adds EXPAND_ROWS above them for the free spins (6x6)
 export const BOARD_DIMENSIONS = { x: 6, y: 4 };
 export const EXPAND_ROWS = 2;
@@ -305,9 +320,77 @@ export const REST_IDLE = true;
 /** two ways that start on the same cell: the second amount stands this far under the first (WinMarks; the multiplier's flight aims at it) */
 export const WIN_LABEL_STACK = SYMBOL_SIZE * 0.36;
 export const COIN_REVEAL = true;
+/**
+ * A Coin KEEPS its value after a Collect has taken it: a copy flies, the figure stays on the coin (Evtim,
+ * 2026-12-07: "dont remove the multipliers on the coins, if there is more then one collect, for the second
+ * collection the coins are empty"). Every Collect of the spin takes the same values off the same coins.
+ * false = the value leaves its coin and the face is empty until the next spin (BoardFx coinsTaken).
+ */
+export const COIN_KEEPS_VALUE = true;
+/**
+ * The pot symbols WAIT for their fly (Evtim, 2026-12-03): from their landing until potTrigger sends them to their
+ * bags, while the spin's wins are shown first, they play their rigs' `pending` loop, lit over the win shade
+ * (ReelSymbol, stateGame.potsPending). false = they rest on their idle and go under the shade like any symbol.
+ */
+export const POTS_WAIT = true;
+/**
+ * The game intro's three feature demos (PotDemo) are acted out LARGE: on its turn a pot's demo rises out of its bag's
+ * place to almost the screen's width, centred over the intro, plays there, holds, and goes back to its place, where it
+ * stays small as before (Evtim, 2026-12-04, portrait: "we need to find a way to increase the size of the presentations
+ * of the 3 features, they are not very readable at the moment"; on a phone a demo was ~95 CSS px wide).
+ * 'auto' = upright screens, and wide ones (desktop, landscape) LOWER than INTRO_SPOTLIGHT_BELOW CSS px (Evtim,
+ * 2026-12-08: "Can we do the same for landscape/desktop when the height is smaller than 700 lets say?"; Stake's
+ * desktop frame is 1200x675, its popouts 800x450 and 400x225); 'tall' = upright screens only (as it was until then),
+ * 'all' = every layout, 'off' = the demos stay in their places.
+ */
+export const INTRO_SPOTLIGHT: 'auto' | 'tall' | 'all' | 'off' = 'auto';
+export const INTRO_SPOTLIGHT_BELOW = 700;
+/**
+ * A spin whose ways pay this many times the bet or more, and that is not a big win, throws banknotes up from under
+ * the reels as its winners act (Evtim, 2026-12-03; NoteSpray.svelte). 0 = never.
+ */
+export const NOTE_SPRAY_X = 5;
+/**
+ * What a spin's ways pay FLIES to the counter under the frame, amount by amount, as the collected coins' values do,
+ * and the counter grows as each lands: TOTAL WIN in free spins, WIN in the base game (Evtim, 2026-12-03; WinMarks
+ * winMarksFly). false = the amounts fade on their cells; WIN shows the spin's win at once and TOTAL WIN changes at
+ * the spin's end, as it was.
+ */
+export const WAYS_FLY_TO_TOTAL = true;
+/**
+ * Where the free spins counter is (Evtim, 2026-12-03: "I want the free spins counter for the free spins left
+ * embedded in the spin button"): 'button' = the spins LEFT inside the generic bar's Spin, and TOTAL WIN alone
+ * and centred on the frame's bottom steel; 'frame' = how it was, FREE SPINS n / total on the steel's left half
+ * and TOTAL WIN on its right; 'both'. A replay has no bar, so it always shows the frame's line.
+ */
+export const FS_COUNTER: 'button' | 'frame' | 'both' = 'button';
+/**
+ * Free spins on a WIDE screen (desktop, phone landscape): where the logo stands. 'top' = the one-row logo over the
+ * frame, the board as large as the screen lets it and centred (Evtim, 2026-12-08, with a screenshot of exactly that:
+ * "I dont like these arrangements in desktop and phone landscape. We should show the one line logo on top of reels,
+ * then try to fill in the empty space with the reels board and center it"); 'side' = the two-row logo left of the
+ * frame (his ask of 2026-12-03, reversed on 2026-12-08). Tablet and upright screens: always over the frame.
+ */
+export const FS_LOGO_WIDE: 'side' | 'top' = 'top';
+/**
+ * Free spins on a WIDE screen: how far TOTAL WIN's brush stroke is pulled up onto the frame's bottom steel, board
+ * units (Evtim, 2026-12-08: "We can put the total win counter and its background just a touch on the bottom part of
+ * the reels frame"). The stroke is 70 units tall (stateGame TOTAL_BELOW) and the steel bar 17; 0 = under the frame
+ * as it was. The base game's WIN and the upright screens keep their place.
+ */
+export const TOTAL_ON_FRAME = 24;
+/**
+ * The win counters: TOTAL WIN in free spins (Evtim, 2026-12-03: "I dont like the total counter, maybe we should put
+ * it below the reels, make it bigger, implement some background behind it - maybe the purple brush effect
+ * background which we have in the game intro") and, the same day, the base game's WIN ("the win amount which is on
+ * top of the reels frame (bottom part) needs to have purple background similiar to total win and be below the
+ * reels frame"). 'below' = under the frame, larger, on the intro's purple brush stroke (the stage keeps room for
+ * it there in both games: stateGame TOTAL_BELOW); 'frame' = how it was, small on the frame's bottom steel.
+ */
+export const TOTAL_WIN_PLACE: 'below' | 'frame' = 'below';
 export const GRID_OVER_SPINNING = true;
 
-type RigAnimation = 'land' | 'win' | 'idle';
+type RigAnimation = 'land' | 'win' | 'idle' | 'pending';
 const symbolInfo = (name: SymbolName) => {
 	const art: Art = SYMBOL_ART[name];
 	const layout = fit(name, art);
@@ -344,6 +427,9 @@ const symbolInfo = (name: SymbolName) => {
 		land: coinStill ? still : rig('land'),
 		win: coinStill ? still : rig('win'),
 		postWinStatic: rest,
+		// a pot symbol that waits for its fly to its bag while the spin's wins are shown first (ReelSymbol):
+		// its rig's `pending` loop; no other symbol has one
+		pending: 'pending' in animations ? rig('pending') : rest,
 	};
 };
 
@@ -357,5 +443,27 @@ export type SymbolInfo = ReturnType<typeof symbolInfo>[keyof ReturnType<typeof s
 // never numbered files.
 /** the reel stop, one step per column left to right */
 export const REEL_LAND_RATES = [1.0, 1.04, 1.08, 1.12, 1.16, 1.2] as const;
+/** each winning way as it lights up, and each Coin value a Collect takes: a semitone per step */
+export const WAY_RATES = [1.0, 1.06, 1.12, 1.19, 1.26, 1.33, 1.41, 1.5] as const;
+export const COIN_TAKE_RATES = [1.0, 1.06, 1.12, 1.19, 1.26, 1.33, 1.41, 1.5] as const;
+/**
+ * The win sound plays ONCE PER WINNING WAY, as that way lights up, each a step higher than the one before
+ * (Evtim, 2026-12-07: "play it the amount of ways wins we have, so once per symbol"): three ways = three hits,
+ * one way = one. For an hour that day every way had three hits (his "try to play it three times"; first 95 ms
+ * apart, which ran into one sound, then 220 ms apart): WAY_HITS 3 brings that back. The sound's loud part lasts
+ * 140 ms, so hits closer than WAY_HIT_GAP_MS are not heard apart.
+ */
+export const WAY_HITS = 1;
+export const WAY_HIT_GAP_MS = 220;
+/** in turbo the hits come closer, but never closer than this (still apart) */
+export const WAY_HIT_GAP_MIN_MS = 160;
+/** a Collect's amount standing on it, counted (no multiplier): the count's end bell, this much higher */
+export const COLLECTED_RATE = 1.12;
+/** an amount multiplied by the multiplier reel: the reel's own stop sound, this much higher */
+export const MULTIPLIED_RATE = 1.26;
+/** the slam: the heavier hit is lower. The popup's plate, its main words, a lighter arrival (the multiplier reel) */
+export const SLAM_RATES = { plate: 1.0, words: 0.88, light: 1.14 } as const;
+/** the big win title's slam: BIG, then a step higher as it climbs to MEGA and to EPIC */
+export const WIN_TITLE_RATES = { big: 1.0, mega: 1.06, epic: 1.12 } as const;
 export const ladderRate = (rates: readonly number[], step: number) =>
 	rates[Math.max(0, Math.min(step, rates.length - 1))];

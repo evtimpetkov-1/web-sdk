@@ -22,6 +22,13 @@
 	 * - the two blue TUBE LAMPS hum and stutter now and then, their light falling in cones
 	 * - the gold piles glow and glint, the diamonds sparkle
 	 * - the polished floor shimmers; warm dust rises
+	 * - (2026-12-03, Evtim: "create some animations to the free spins background, right now its too static")
+	 *   what moves is LARGE and never stops: beams of torch light come in through the vault door and search the
+	 *   room (upright cut: the tube lamps' light swings), the door swells with light as a beam turns to the
+	 *   viewer; big out-of-focus dust floats near the viewer.
+	 *   TURNED DOWN the same day and removed: banknotes drifting down through the air ("they are very very AI and
+	 *   not smooth, not realistic") and a slow drift of the painting itself ("background is moving - i dont want
+	 *   that"). Do not bring either back
 	 * A shake of the board (SceneShake) is answered: the lamps flare or stutter, a handful of glints, the dust
 	 * jumps.
 	 * One additive ParticleContainer on a six-cell atlas (art-review/3-pots-heist/scene/build_scene_fx.py),
@@ -37,7 +44,7 @@
 	const scale = $derived(Math.max(canvas.width / art.width, canvas.height / art.height));
 
 	const CELL = 128;
-	const [GLOW, STAR, MOTE, STREAK, RING, CONE] = [0, 1, 2, 3, 4, 5];
+	const [GLOW, STAR, MOTE, STREAK, RING, CONE, BOKEH] = [0, 1, 2, 3, 4, 5, 6];
 	// Pixi 8.8's Particle reads a NUMBER tint as blue-green-red: every tint goes through this
 	const bgr = (rgb: number) => ((rgb & 0xff) << 16) | (rgb & 0xff00) | ((rgb >> 16) & 0xff);
 	const rand = (a: number, b: number) => a + Math.random() * (b - a);
@@ -58,8 +65,23 @@
 	const AT = { alarm: 0, tubes: ALARM, warm: ALARM + TUBES, mirror: ALARM + TUBES + WARM, glints: ALARM + TUBES + WARM + MIRROR };
 	const MOTE0 = AT.glints + GLINTS;
 	const RIPPLE0 = MOTE0 + MOTES;
-	const SIZE = RIPPLE0 + RIPPLES;
-
+	const BEAMS = 3; // two beams and the light they come from
+	const BOKEHS = 12;
+	const BEAM0 = RIPPLE0 + RIPPLES;
+	const BOKEH0 = BEAM0 + BEAMS;
+	const SIZE = BOKEH0 + BOKEHS;
+	type Speck = { x: number; y: number; vy: number; size: number; phase: number; tint: number; level: number };
+	let specks: Speck[] = [];
+	/**
+	 * What of the painting the canvas shows (the painting is cover-fitted, so on most screens its sides or its top
+	 * and bottom are cut off), in the painting's px. What floats in the air is kept inside it: spread over the
+	 * whole painting, most of the notes and the dust were off the screen or behind the board, and nothing showed.
+	 */
+	const view = (now: SceneLifeArt) => {
+		const width = Math.min(now.width, canvas.width / scale);
+		const height = Math.min(now.height, canvas.height / scale);
+		return { left: (now.width - width) / 2, top: (now.height - height) / 2, width, height, wide: canvas.width > canvas.height };
+	};
 	type Glint = { age: number; life: number; x: number; y: number; size: number; tint: number; spin: number };
 	type Mote = { x: number; y: number; vx: number; vy: number; size: number; phase: number; lit: boolean; box: [number, number, number, number] };
 	type Ripple = { age: number; life: number; x: number; y: number; reach: number };
@@ -103,6 +125,16 @@
 				box,
 			};
 		});
+		const seen = view(now);
+		specks = Array.from({ length: Math.min(BOKEHS, now.bokeh ?? 0) }, () => ({
+			x: seen.left + rand(0, seen.width),
+			y: seen.top + rand(0, seen.height),
+			vy: -rand(6, 16),
+			size: rand(56, 150),
+			phase: rand(0, 6.28),
+			tint: Math.random() < 0.7 ? 0xffc878 : 0x9ccfff,
+			level: rand(0.1, 0.22),
+		}));
 	};
 
 	const startGlint = () => {
@@ -127,7 +159,7 @@
 
 	const init = (particles: Particle[]) => {
 		const source = particles[0].texture.source;
-		cells = [0, 1, 2, 3, 4, 5].map((i) => new Texture({ source, frame: new PixiRectangle(i * CELL, 0, CELL, CELL) }));
+		cells = [0, 1, 2, 3, 4, 5, 6].map((i) => new Texture({ source, frame: new PixiRectangle(i * CELL, 0, CELL, CELL) }));
 		for (const particle of particles) {
 			particle.anchorX = particle.anchorY = 0.5;
 			particle.texture = cells[GLOW];
@@ -279,7 +311,49 @@
 			// the floor is seen at a low angle: the ring is a flat ellipse
 			put(RIPPLE0 + i, RING, ripple.x, ripple.y, width, width * 0.26, 0xcfe0ff, 0.4 * (1 - k) ** 1.4);
 		});
+
+		// ---- beams of light that search the room: each swings between its two directions, never in step with
+		// the other; where they come from swells as one turns towards the viewer (the middle of its swing)
+		let facing = 0;
+		for (let i = 0; i < BEAMS - 1; i++) {
+			const beam = now.beams?.[i];
+			if (!beam) {
+				hide(particles[BEAM0 + i]);
+				continue;
+			}
+			const swing = Math.sin((2 * Math.PI * t) / beam.period + i * 2.1);
+			// (it lingers at the ends of its swing, as a hand with a torch does)
+			const eased = Math.sign(swing) * Math.abs(swing) ** 0.8;
+			const angle = ((beam.from + beam.to) / 2 + ((beam.to - beam.from) / 2) * eased) * (Math.PI / 180);
+			const level = 0.27 + 0.05 * Math.sin(t * 1.7 + i * 3) + 0.03 * Math.sin(t * 9.3 + i) + 0.25 * flare;
+			put(BEAM0 + i, CONE, beam.at[0], beam.at[1], beam.width, beam.length, beam.tint, level, angle - Math.PI / 2);
+			particles[BEAM0 + i].anchorY = 0;
+			facing = Math.max(facing, 1 - Math.abs(eased));
+		}
+		if (now.beamSource && now.beams?.length) {
+			const [x, y, width, height] = now.beamSource;
+			put(BEAM0 + BEAMS - 1, GLOW, x, y, width * (1 + 0.25 * facing), height * (1 + 0.25 * facing), 0xbfe0ff, 0.2 + 0.3 * facing + 0.2 * flare);
+		} else hide(particles[BEAM0 + BEAMS - 1]);
+
+		// ---- big soft dust near the viewer: it rises slowly and swims in and out of the light
+		for (let i = 0; i < BOKEHS; i++) {
+			const speck = specks[i];
+			if (!speck) {
+				hide(particles[BOKEH0 + i]);
+				continue;
+			}
+			speck.y += speck.vy * dt;
+			speck.x += 9 * Math.sin(t * 0.35 + speck.phase) * dt;
+			const seen = view(now);
+			if (speck.y < seen.top - speck.size || speck.x < seen.left - speck.size || speck.x > seen.left + seen.width + speck.size) {
+				speck.y = seen.top + seen.height + speck.size;
+				speck.x = seen.left + rand(0, seen.width);
+			}
+			const breath = 0.55 + 0.45 * Math.sin(t * 0.7 + speck.phase * 2);
+			put(BOKEH0 + i, BOKEH, speck.x, speck.y, speck.size, speck.size, speck.tint, speck.level * breath);
+		}
 	};
+
 </script>
 
 <Container x={canvas.width / 2} y={canvas.height / 2} {scale}>

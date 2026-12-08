@@ -326,6 +326,7 @@ export const SYMBOL_ART = {
 		"animations": {
 			"land": 0.55,
 			"idle": 3.0,
+			"pending": 1.4,
 			"win": 1.0
 		},
 		"blur": {
@@ -353,6 +354,7 @@ export const SYMBOL_ART = {
 		"animations": {
 			"land": 0.55,
 			"idle": 3.0,
+			"pending": 1.4,
 			"win": 1.0
 		},
 		"blur": {
@@ -380,6 +382,7 @@ export const SYMBOL_ART = {
 		"animations": {
 			"land": 0.55,
 			"idle": 3.0,
+			"pending": 1.4,
 			"win": 1.0
 		},
 		"blur": {

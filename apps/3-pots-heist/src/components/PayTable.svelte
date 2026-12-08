@@ -6,7 +6,7 @@
 	import { drawnOrder } from '../i18n/format';
 	import config from '../game/config';
 	import { FREE_SPINS } from '../game/buyOptions';
-	import { en } from '../i18n/english';
+	import { tx } from '../i18n/translate';
 	import { fitColumns } from './fitColumns';
 
 	/**
@@ -14,7 +14,7 @@
 	 * pictures are the game's own symbols (static/assets/heist/paytable, cut by
 	 * art-review/3-pots-heist/app/build_app_assets.py).
 	 * The pays read off config.symbols (the spec's pays per way): never retype a payout in this file.
-	 * The special symbols' lines are written from the math's spec (2026-12-02), English only for now.
+	 * The special symbols' lines are written from the math's spec (2026-12-02); translated since 2026-12-03 (tx(), i18n/translate.ts).
 	 */
 
 	// URL-relative literals like assets.ts (a template literal makes Vite glob
@@ -56,54 +56,66 @@
 	const formatWin = (multiplier: number) =>
 		drawnOrder(numberToWinCurrencyString(multiplier * stateBet.betAmount));
 
-	// The special symbols, from the math's spec (2026-12-02; English only for now, see i18n/english.ts).
+	// The special symbols, from the math's spec (2026-12-02; each sentence is its own translation key: i18n/translate.ts).
 	// A Coin's values are shown in currency at the current bet, like the pays above.
 	const coinValues = $derived(config.coinValues.map((value) => formatWin(value)).join(', '));
 	const specials = $derived([
 		{
 			img: IMG.W,
-			name: en('Wild'),
-			text: en(
+			name: tx('Wild'),
+			text: tx(
 				'Lands on reels 2 to 6. Substitutes for every paying symbol. Does not pay on its own.',
-				'Lands on reels 2 to 6. Substitutes for every paying symbol. Has no win of its own.',
+				[],
+				'Lands on reels 2 to 6. Substitutes for every regular symbol. Has no win of its own.',
 			),
 		},
 		{
 			img: IMG.C,
-			name: en('Coin'),
-			text: en(
-				`Carries one of these values: ${coinValues}. Coins pay only when a Collect is on the screen.`,
-				`Carries one of these values: ${coinValues}. Coins are awarded only when a Collect is on the screen.`,
+			name: tx('Coin'),
+			text: tx(
+				'Carries one of these values: __0__. Coins pay only when a Collect is on the screen.',
+				[coinValues],
+				'Carries one of these values: __0__. Coins are awarded only when a Collect is on the screen.',
 			),
 		},
 		{
 			img: IMG.X,
-			name: en('Collect'),
-			text: en(
+			name: tx('Collect'),
+			text: tx(
 				'Collects the values of all Coins on the screen and pays their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.',
+				[],
 				'Collects the values of all Coins on the screen and awards their total. In Free Spins with Pot 2 a Moving Collect lands on every spin: it is also Wild.',
 			),
 		},
 		{
 			img: IMG.P1,
-			name: en('Pot 1: Cash'),
-			text: en(`Goes into the cash bag. When the Pot opens: ${FREE_SPINS} Free Spins with +2 Rows (a 6×6 screen).`),
+			// (social: "cash" is a restricted word on stake.us; the symbol is a stack of banknotes)
+			name: tx('Pot 1: Cash', [], 'Pot 1: Banknotes'),
+			text: tx(
+				'Goes into the cash bag. When the Pot opens: __0__ Free Spins with +2 Rows (a 6×6 screen).',
+				[FREE_SPINS],
+				'Goes into the banknote bag. When the Pot opens: __0__ Free Spins with +2 Rows (a 6×6 screen).',
+			),
 		},
 		{
 			img: IMG.P2,
-			name: en('Pot 2: Diamond'),
-			text: en(`Goes into the diamond bag. When the Pot opens: ${FREE_SPINS} Free Spins with a Moving Collect that is also Wild.`),
+			name: tx('Pot 2: Diamond'),
+			text: tx(
+				'Goes into the diamond bag. When the Pot opens: __0__ Free Spins with a Moving Collect that is also Wild.',
+				[FREE_SPINS],
+			),
 		},
 		{
 			img: IMG.P3,
-			name: en('Pot 3: Gold'),
-			text: en(`Goes into the gold bag. When the Pot opens: ${FREE_SPINS} Free Spins with the Multiplier Reel.`),
+			name: tx('Pot 3: Gold'),
+			text: tx('Goes into the gold bag. When the Pot opens: __0__ Free Spins with the Multiplier Reel.', [FREE_SPINS]),
 		},
 	]);
 
 	const INTRO = $derived(
-		en(
+		tx(
 			'Values are shown for the current bet and are paid per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.',
+			[],
 			'Values are shown for the current play amount and are awarded per way. A symbol wins on 3 to 6 adjacent reels, starting from the leftmost reel: the win is its value times the number of ways.',
 		),
 	);

@@ -9,6 +9,7 @@
 
 	import { getContext } from '../game/context';
 	import { promptText } from '../game/textStyles';
+	import { replayFootPx } from '../game/replayStrip';
 
 	type Props = {
 		onpress: () => void;
@@ -45,7 +46,7 @@
 		<ResponsiveText
 			anchor={{ x: 0.5, y: 1 }}
 			x={context.stateLayoutDerived.mainLayout().width * 0.5}
-			y={context.stateLayoutDerived.mainLayout().height - BOTTOM_MARGIN}
+			y={context.stateLayoutDerived.mainLayout().height - BOTTOM_MARGIN - replayFootPx() / context.stateLayoutDerived.mainLayout().scale}
 			alpha={alpha.current}
 			maxWidth={MAX_WIDTH}
 			text={context.i18nDerived.pressToContinue()}

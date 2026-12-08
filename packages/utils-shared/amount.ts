@@ -1,7 +1,11 @@
 import { BOOK_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { stateBet } from 'state-shared';
 
-// Stake Engine currency formatting (https://stake-engine.com/docs/reference/currencies)
+// Engine currency formatting, copied from the live docs' "Supported currencies"
+// table (https://stake-engine.com/docs/rgs, read 2026-12-08: 85 codes). Keep it
+// in step with that page: reviewers test the game in several currencies. A code
+// that is not here is shown after the amount ("10.00 XYZ"), as the docs ask.
+// EGP is the letters "EGP" (it was the Arabic م.ج before 2026-12-08).
 interface CurrencyInfo {
 	symbol: string;
 	decimals: number;
@@ -21,7 +25,7 @@ const CurrencyMeta: Record<string, CurrencyInfo> = {
 	KRW: { symbol: '₩', decimals: 0 },
 	BRL: { symbol: 'R$', decimals: 2 },
 	MXN: { symbol: 'MX$', decimals: 2 },
-	DKK: { symbol: 'KR', decimals: 2, symbolAfter: true },
+	DKK: { symbol: 'kr', decimals: 2, symbolAfter: true },
 	PLN: { symbol: 'zł', decimals: 2, symbolAfter: true },
 	VND: { symbol: '₫', decimals: 0, symbolAfter: true },
 	TRY: { symbol: '₺', decimals: 2 },
@@ -30,34 +34,79 @@ const CurrencyMeta: Record<string, CurrencyInfo> = {
 	PEN: { symbol: 'S/', decimals: 2 },
 	NGN: { symbol: '₦', decimals: 2 },
 	SAR: { symbol: 'SAR', decimals: 2, symbolAfter: true },
-	ILS: { symbol: 'ILS', decimals: 2, symbolAfter: true },
+	ILS: { symbol: '₪', decimals: 2 },
 	AED: { symbol: 'AED', decimals: 2, symbolAfter: true },
 	TWD: { symbol: 'NT$', decimals: 2 },
-	NOK: { symbol: 'kr', decimals: 2 },
-	KWD: { symbol: 'KD', decimals: 2 },
-	JOD: { symbol: 'JD', decimals: 2 },
+	NOK: { symbol: 'kr', decimals: 2, symbolAfter: true },
+	KWD: { symbol: 'KD', decimals: 3 },
+	JOD: { symbol: 'JD', decimals: 3 },
 	CRC: { symbol: '₡', decimals: 2 },
-	TND: { symbol: 'TND', decimals: 2, symbolAfter: true },
+	TND: { symbol: 'TND', decimals: 3, symbolAfter: true },
 	SGD: { symbol: 'SG$', decimals: 2 },
 	MYR: { symbol: 'RM', decimals: 2 },
-	OMR: { symbol: 'OMR', decimals: 2, symbolAfter: true },
+	OMR: { symbol: 'OMR', decimals: 3, symbolAfter: true },
 	QAR: { symbol: 'QAR', decimals: 2, symbolAfter: true },
-	BHD: { symbol: 'BD', decimals: 2 },
-	PKR: { symbol: 'Rs', decimals: 2 },
-	EGP: { symbol: 'م.ج', decimals: 2, symbolAfter: true },
+	BHD: { symbol: 'BD', decimals: 3 },
+	PKR: { symbol: '₨', decimals: 2 },
+	EGP: { symbol: 'EGP', decimals: 2, symbolAfter: true },
 	NZD: { symbol: 'NZ$', decimals: 2 },
 	BOB: { symbol: 'Bs', decimals: 2 },
 	GHS: { symbol: 'GH₵', decimals: 2 },
 	KES: { symbol: 'KSh', decimals: 2 },
-	MAD: { symbol: 'MAD', decimals: 2 },
+	MAD: { symbol: 'MAD', decimals: 2, symbolAfter: true },
 	BAM: { symbol: 'KM', decimals: 2 },
-	ISK: { symbol: 'kr', decimals: 2 },
+	ISK: { symbol: 'kr', decimals: 0, symbolAfter: true },
 	TZS: { symbol: 'TSh', decimals: 2 },
-	UGX: { symbol: 'USh', decimals: 2 },
-	XOF: { symbol: 'CFA', decimals: 2 },
+	UGX: { symbol: 'USh', decimals: 0 },
+	XOF: { symbol: 'CFA', decimals: 0, symbolAfter: true },
+	AUD: { symbol: 'A$', decimals: 2 },
+	BWP: { symbol: 'P', decimals: 2 },
+	GEL: { symbol: '₾', decimals: 2 },
+	HNL: { symbol: 'L', decimals: 2 },
+	JMD: { symbol: 'J$', decimals: 2 },
+	KGS: { symbol: 'KGS', decimals: 2, symbolAfter: true },
+	MZN: { symbol: 'MZN', decimals: 2, symbolAfter: true },
+	PGK: { symbol: 'K', decimals: 2 },
+	TMT: { symbol: 'TMT', decimals: 2, symbolAfter: true },
+	TTD: { symbol: 'TT$', decimals: 2 },
+	UAH: { symbol: '₴', decimals: 2 },
+	XCD: { symbol: 'EC$', decimals: 2 },
+	APE: { symbol: 'APE', decimals: 4, symbolAfter: true },
+	BCH: { symbol: 'BCH', decimals: 6, symbolAfter: true },
+	BNB: { symbol: 'BNB', decimals: 6, symbolAfter: true },
+	BTC: { symbol: 'BTC', decimals: 6, symbolAfter: true },
+	BUSD: { symbol: 'BUSD', decimals: 2, symbolAfter: true },
+	CRO: { symbol: 'CRO', decimals: 4, symbolAfter: true },
+	DAI: { symbol: 'DAI', decimals: 2, symbolAfter: true },
+	DOGE: { symbol: 'DOGE', decimals: 4, symbolAfter: true },
+	EOS: { symbol: 'EOS', decimals: 4, symbolAfter: true },
+	ETH: { symbol: 'ETH', decimals: 6, symbolAfter: true },
+	LINK: { symbol: 'LINK', decimals: 4, symbolAfter: true },
+	LTC: { symbol: 'LTC', decimals: 6, symbolAfter: true },
+	POL: { symbol: 'POL', decimals: 4, symbolAfter: true },
+	SAND: { symbol: 'SAND', decimals: 4, symbolAfter: true },
+	SHIB: { symbol: 'SHIB', decimals: 0, symbolAfter: true },
+	SOL: { symbol: 'SOL', decimals: 6, symbolAfter: true },
+	TRUMP: { symbol: 'TRUMP', decimals: 4, symbolAfter: true },
+	TRX: { symbol: 'TRX', decimals: 4, symbolAfter: true },
+	UNI: { symbol: 'UNI', decimals: 4, symbolAfter: true },
+	USDC: { symbol: 'USDC', decimals: 2, symbolAfter: true },
+	USDT: { symbol: 'USDT', decimals: 2, symbolAfter: true },
+	XRP: { symbol: 'XRP', decimals: 4, symbolAfter: true },
 	XGC: { symbol: 'GC', decimals: 2, symbolAfter: true },
 	XSC: { symbol: 'SC', decimals: 2, symbolAfter: true },
 	XEC: { symbol: 'SC', decimals: 2, symbolAfter: true },
+	XRC: { symbol: 'SC', decimals: 2, symbolAfter: true },
+	WRW: { symbol: 'SC', decimals: 2, symbolAfter: true },
+};
+
+/**
+ * A game's own entry for one currency code, in place of the table's. Opt-in: no game that does not call it
+ * changes. Amounts are plain strings, not reactive to this, so call it at module scope before anything is
+ * drawn (3 Pot Heist: src/game/currency.ts, imported by its +layout.svelte).
+ */
+export const setCurrencyMeta = (code: string, info: CurrencyInfo) => {
+	CurrencyMeta[code] = info;
 };
 
 // bookEventAmount: is the amount or win numbers in the events of books, e.g. the amount in setTotalWin bookEvent

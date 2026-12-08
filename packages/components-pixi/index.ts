@@ -6,6 +6,8 @@ import ResponsiveBitmapText from './src/components/ResponsiveBitmapText.svelte';
 import ResponsiveText from './src/components/ResponsiveText.svelte';
 import Button, { type Props as ButtonProps } from './src/components/Button.svelte';
 import Amount, { type Props as AmountProps } from './src/components/Amount.svelte';
+import ResponsiveAmountText from './src/components/ResponsiveAmountText.svelte';
+import { bitmapFontCanDraw } from './src/bitmapFontCanDraw';
 
 export {
 	EnablePixiExtension,
@@ -13,9 +15,11 @@ export {
 	LoadingProgress,
 	WinCountUpProvider,
 	ResponsiveBitmapText,
+	ResponsiveAmountText,
 	ResponsiveText,
 	Amount,
 	Button,
+	bitmapFontCanDraw,
 };
 
 export type { ButtonProps, AmountProps };

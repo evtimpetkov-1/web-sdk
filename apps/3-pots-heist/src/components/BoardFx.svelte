@@ -39,7 +39,7 @@
 	import { cellCentre, getCellKey } from '../game/utils';
 	import { coinsTaken } from '../game/stateGame.svelte';
 	import CoinValue from './CoinValue.svelte';
-	import { BAG_LAYOUT, COIN_REVEAL, EXPAND_HEIGHT, SYMBOL_SIZE, symbolScale } from '../game/constants';
+	import { BAG_LAYOUT, COIN_KEEPS_VALUE, COIN_REVEAL, COIN_TAKE_RATES, COLLECTED_RATE, EXPAND_HEIGHT, MULTIPLIED_RATE, SYMBOL_SIZE, ladderRate, symbolScale } from '../game/constants';
 	import { stageProgress } from '../game/stateGame.svelte';
 	import { POT_RIG, SYMBOL_ART } from '../game/heistArt';
 	import { POTS } from '../game/types';
@@ -78,7 +78,7 @@
 	let bursts = $state<Burst[]>([]);
 	type ValueFlyer = { id: number; value: number; from: Point; to: Point; t: Tween<number> };
 	let values = $state<ValueFlyer[]>([]);
-	// a Coin's value on its way to a Collect (the coin stays behind, its face empty)
+	// a Coin's value on its way to a Collect (a copy: the coin keeps its value, COIN_KEEPS_VALUE)
 	let coinValues = $state<ValueFlyer[]>([]);
 	const flyCoinValue = async (value: number, from: Point, to: Point, duration: number) => {
 		coinValues.push({ id: nextId++, value, from, to, t: new Tween(0) });
@@ -163,7 +163,7 @@
 					const k = symbolScale(pot);
 					const inkHeight = (art.box[3] - art.box[1]) * k;
 					const at = cellCentre(position);
-					context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_mult_fly' });
+					context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_fly' });
 					potFlyers.push({
 						id: nextId++,
 						key: `${pot}.png`,
@@ -179,7 +179,7 @@
 					const flyer = potFlyers[potFlyers.length - 1];
 					await flyer.t.set(1, { duration: 600 / speed() });
 					potFlyers = potFlyers.filter((other) => other.id !== flyer.id);
-					context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_bonus_land' });
+					context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_bag_take' });
 					burst(flyer.to);
 					hit();
 					await context.eventEmitter.broadcastAsync({ type: 'bagTake', bag });
@@ -210,7 +210,8 @@
 						// the value lifts off its coin and flies (Evtim, 2026-12-01: "reveals the coin amount which
 						// then if a collect is present flyes to the collect symbol")
 						if (COIN_REVEAL) {
-							coinsTaken[getCellKey(coin)] = true;
+							// a copy of the value flies; the coin keeps its own for the next Collect (COIN_KEEPS_VALUE)
+							if (!COIN_KEEPS_VALUE) coinsTaken[getCellKey(coin)] = true;
 							await flyCoinValue(coin.value, cellCentre(coin), at, 460);
 						} else {
 							await fly(
@@ -234,7 +235,8 @@
 						burst(at);
 						hit();
 						context.eventEmitter.broadcast({ type: 'collectorPunch', position: collector });
-						context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_cluster_amount', forcePlay: true });
+						// each value taken is heard a step higher than the one before
+						context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_collect_take', forcePlay: true, rate: ladderRate(COIN_TAKE_RATES, order) });
 					}),
 				);
 				await waitForTimeout(220 / speed());
@@ -247,7 +249,15 @@
 			await Promise.all(
 				counted.map(async ({ tally, amount }, order) => {
 					await waitForTimeout((order * 170) / speed());
-					if (multiplier && multiplier > 1) await context.eventEmitter.broadcastAsync({ type: 'multiplierReelApply', to: tally.at });
+					if (multiplier && multiplier > 1) {
+						await context.eventEmitter.broadcastAsync({ type: 'multiplierReelApply', to: tally.at });
+						// the Collect's amount is multiplied: the multiplier reel's own bell, higher
+						context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_mult_stop', forcePlay: true, rate: MULTIPLIED_RATE });
+					} else {
+						// what this Collect has collected pops on it (Evtim, 2026-12-07: "When amounts are collected and pop-up in the
+						// collect symbols we need sound for this"): the count's end bell, a step higher
+						context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_count_end', forcePlay: true, rate: COLLECTED_RATE });
+					}
 					tally.text = drawnOrder(bookEventAmountToWinCurrencyString(amount));
 					tally.pop.set(0.7, { duration: 0 });
 					hit();

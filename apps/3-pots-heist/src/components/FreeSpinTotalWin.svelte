@@ -8,6 +8,8 @@
 
 	import BoardContainer from './BoardContainer.svelte';
 	import { getContext } from '../game/context';
+	import { TOTAL_WIN_PLACE } from '../game/constants';
+	import { TOTAL_BELOW } from '../game/stateGame.svelte';
 	import CounterLine from './CounterLine.svelte';
 	import { i18nDerived } from '../i18n/i18nDerived';
 	import { drawnOrder } from '../i18n/format';
@@ -19,6 +21,10 @@
 	 */
 	const context = getContext();
 	const line = $derived(context.stateGameDerived.counterLine());
+	// under the frame, larger, on the intro's purple brush stroke (Evtim, 2026-12-03; constants.ts TOTAL_WIN_PLACE),
+	// or on the frame's steel as it was
+	const below = TOTAL_WIN_PLACE === 'below';
+	const at = $derived(context.stateGameDerived.totalWinAt());
 
 	const shown = new Tween(0, { duration: 400, easing: cubicOut });
 	// a Collect's value that has flown to the line counts in at once (the book's setTotalWin only comes at the
@@ -38,6 +44,8 @@
 	context.eventEmitter.subscribeOnMount({
 		freeSpinCounterShow: () => (show = true),
 		freeSpinCounterHide: () => (show = false),
+		// under the frame it would stand right under the outro's own count: it leaves as the outro comes
+		freeSpinOutroShow: () => (show = false),
 		counterBump: async ({ amount }) => {
 			if (context.stateGame.gameType !== 'freegame') return;
 			landed += amount;
@@ -52,12 +60,13 @@
 	<BoardContainer>
 		<CounterLine
 			id="total"
-			x={line.right}
-			y={line.y}
+			x={at.x}
+			y={at.y}
 			label={i18nDerived.totalWin()}
 			amount={drawnOrder(bookEventAmountToWinCurrencyString(shown.current))}
-			size={line.size}
-			maxWidth={line.maxWidth}
+			size={below ? TOTAL_BELOW.size : line.size}
+			maxWidth={below ? TOTAL_BELOW.maxWidth : line.maxWidth}
+			swash={below ? { height: TOTAL_BELOW.height, min: TOTAL_BELOW.swashMin } : undefined}
 			bump={bump.current}
 		/>
 	</BoardContainer>

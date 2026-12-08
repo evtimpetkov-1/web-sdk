@@ -6,7 +6,10 @@
 
 	import Game from '../components/Game.svelte';
 	import LoaderGame from '../components/LoaderGame.svelte';
+	import FpsMeter from '../components/FpsMeter.svelte';
 	import { setContext } from '../game/context';
+	// this game's own currency entries (EGP_SIGN in constants.ts): before anything is drawn
+	import '../game/currency';
 	import { displayFont } from '../game/textStyles';
 
 	import messagesMap from '../i18n/messagesMap';
@@ -58,5 +61,8 @@
 	loader from the first frame: GlobalStyle mounts it, the same in every game.
 -->
 <LoaderGame />
+
+<!-- debug only: `?fps=true` in the URL; over the loader, the game and the popups (Chaos Lab 2's meter, ported 2026-12-04) -->
+<FpsMeter />
 
 {@render props.children()}

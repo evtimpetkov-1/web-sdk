@@ -1,3 +1,16 @@
+<script lang="ts" module>
+	import { eventEmitter } from '../game/eventEmitter';
+
+	// The crown bursts off a Coin and its value shows: ONE sound for the Coins of a reel, which reveal in the same instant
+	let coinRevealAt = -1e9;
+	const coinRevealSound = () => {
+		const now = performance.now();
+		if (now - coinRevealAt < 80) return;
+		coinRevealAt = now;
+		eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_coin_reveal', forcePlay: true });
+	};
+</script>
+
 <script lang="ts">
 	import { Tween } from 'svelte/motion';
 	import { backOut } from 'svelte/easing';
@@ -46,6 +59,7 @@
 	});
 	const reveal = () => {
 		revealed = true;
+		coinRevealSound();
 		pop.set(0.2, { duration: 0 });
 		pop.set(1, { duration: COIN_VALUE_POP_MS / stateBetDerived.timeScale(), easing: backOut });
 	};
@@ -57,7 +71,7 @@
 
 	// a state shown by a looping rig (the idle) has nothing to wait for
 	$effect(() => {
-		if (symbolInfo.type === 'spine' && symbolInfo.animationName === 'idle') props.oncomplete?.();
+		if (symbolInfo.type === 'spine' && (symbolInfo.animationName === 'idle' || symbolInfo.animationName === 'pending')) props.oncomplete?.();
 	});
 </script>
 
@@ -78,6 +92,9 @@
 			<!-- at rest: the loop never ends, so the state is over at once; each symbol keeps its own
 			     pace, or a row of the same thief would breathe as one -->
 			<SpineTrack trackIndex={0} loop animationName="idle" timeScale={idlePace} />
+		{:else if symbolInfo.animationName === 'pending'}
+			<!-- a pot symbol waiting for its fly: a loop too, on the game's clock so every waiting pot hops on one beat -->
+			<SpineTrack trackIndex={0} loop animationName="pending" timeScale={stateBetDerived.timeScale()} />
 		{:else}
 			<SpineTrack
 				trackIndex={0}

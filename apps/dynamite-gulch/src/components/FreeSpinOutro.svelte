@@ -20,7 +20,7 @@
 	import {
 		FadeContainer,
 		WinCountUpProvider,
-		ResponsiveBitmapText,
+		ResponsiveAmountText,
 		ResponsiveText,
 	} from 'components-pixi';
 	import { bookEventAmountToWinCurrencyString } from 'utils-shared/amount';
@@ -29,7 +29,7 @@
 
 	import { getContext } from '../game/context';
 	import { reachesTotalBet } from '../game/utils';
-	import { ART_STONE, BLACK_OPS_CAP_OFFSET, artTitleText } from '../game/textStyles';
+	import { ART_STONE, BLACK_OPS_CAP_OFFSET, artTitleText, counterText } from '../game/textStyles';
 	import { i18nDerived, showsBakedArt } from '../i18n/i18nDerived';
 	import {
 		POPUP_LINE_MAX_WIDTH,
@@ -151,9 +151,10 @@
 						}}
 					/>
 					<SpineSlot slotName="slot_amount">
-						<ResponsiveBitmapText
+						<ResponsiveAmountText
 							anchor={0.5}
 							maxWidth={AMOUNT_MAX_WIDTH}
+							fallbackStyle={counterText(AMOUNT_SIZE)}
 							text={bookEventAmountToWinCurrencyString(countUpAmount)}
 							style={{ fontFamily: 'tickup-win', fontSize: AMOUNT_SIZE, align: 'center', letterSpacing: 0, fill: 0xffffff }}
 						/>

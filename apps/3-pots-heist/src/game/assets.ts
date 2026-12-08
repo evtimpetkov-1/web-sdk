@@ -23,6 +23,12 @@ export default {
 		type: 'sprite',
 		src: new URL('../../assets/heist/bg/free_portrait.webp', import.meta.url).href,
 	},
+	// the win spray's banknote: a 4 x 4 flipbook of one turn (NoteSpray; art-review/3-pots-heist/notes/build_notes.py)
+	phNotes: {
+		type: 'sprite',
+		src: new URL('../../assets/heist/fx/notes.webp', import.meta.url).href,
+		preload: true,
+	},
 	// six 128 px cells of light (glow, star, mote, streak, ring, cone): the living scene and the reel
 	// frame's effects (SceneLife, FrameFx; art-review/3-pots-heist/scene/build_scene_fx.py)
 	phSceneFx: {

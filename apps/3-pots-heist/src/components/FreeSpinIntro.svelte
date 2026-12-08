@@ -19,6 +19,9 @@
 		top: { width: 913, height: 227 },
 		main: { width: 989, height: 238 },
 		total: { width: 965, height: 284 },
+		/** how far below TOTAL WIN's slot the plate's middle is (fspopup_info.json: slot_total y -32, plate y -61, y up
+		 *  there): his drawn TOTAL WIN stands high on the plate, a translated line is centred on the plate instead */
+		totalToPlate: 29,
 	};
 </script>
 
@@ -32,7 +35,9 @@
 	import { Container, SpineProvider, SpineSlot, SpineTrack, Sprite } from 'pixi-svelte';
 
 	import { getContext } from '../game/context';
+	import { SLAM_RATES } from '../game/constants';
 	import { UI_ART } from '../game/heistArt';
+	import { replayFootPx } from '../game/replayStrip';
 	import { FEATURE_KEYS } from '../game/types';
 	import { i18nDerived, showsBakedArt } from '../i18n/i18nDerived';
 	import PressToContinue from './PressToContinue.svelte';
@@ -60,6 +65,11 @@
 	 * mult_reel_and_fs_popups_before_2026-12-02/restore.sh
 	 */
 	const context = getContext();
+	// something is slammed onto the screen (the rig's `thump`: the plate; its `slam`: the main words): the slam sound, and the scene shakes
+	const slam = (weight: keyof typeof SLAM_RATES, preset: 'hit' | 'thump') => {
+		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_slam', forcePlay: true, rate: SLAM_RATES[weight] });
+		context.eventEmitter.broadcast({ type: 'sceneShake', preset });
+	};
 	const canvas = $derived(context.stateLayoutDerived.canvasSizes());
 
 	let show = $state(false);
@@ -86,7 +96,7 @@
 		for (let index = 0; index < features.length && mine === run; index++) {
 			if (index === 0) tab.set(1, { duration: 220, easing: cubicOut });
 			plates[index].set(1, { duration: 300, easing: backOut });
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_reel_land', forcePlay: true, rate: 1 + index * 0.08 });
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_reel_land', forcePlay: true, rate: 1 + index * 0.08 });
 			await waitForTimeout(190);
 		}
 	};
@@ -125,7 +135,6 @@
 		if (leaving || !show || !ready) return;
 		leaving = true;
 		run += 1;
-		context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_popup_out' });
 		phase = 'out';
 		// intro_out is 0.5 s; the pots leave with it
 		await exit.set(1, { duration: 420, easing: cubicIn });
@@ -159,11 +168,13 @@
 			pots: { plateTop: top + titleHeight + between + row.plateTop, plateWidth, gap },
 		};
 	});
+	// the screen's height over the replay strip (the whole height outside a replay): the block and its prompt fit in it
+	const room = $derived(canvas.height - replayFootPx());
 	const block = $derived.by(() => ({
 		x: canvas.width / 2,
-		// the prompt keeps the screen's foot
-		y: canvas.height * 0.46,
-		scale: Math.min((canvas.width * 0.96) / plan.size.width, (canvas.height * 0.8) / plan.size.height),
+		// the prompt keeps the room's foot
+		y: room * 0.46,
+		scale: Math.min((canvas.width * 0.96) / plan.size.width, (room * 0.8) / plan.size.height),
 	}));
 </script>
 
@@ -186,8 +197,8 @@
 								if (phase === 'in') phase = 'idle';
 							},
 							event: (_entry, event) => {
-								if (event.data.name === 'thump') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'hit' });
-								else if (event.data.name === 'slam') context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'thump' });
+								if (event.data.name === 'thump') slam('plate', 'hit');
+								else if (event.data.name === 'slam') slam('words', 'thump');
 								else if (event.data.name === 'pots') void pots();
 							},
 						}}

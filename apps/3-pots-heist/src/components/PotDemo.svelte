@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import { FRAME_ART, MULT_ART } from '../game/heistArt';
 	import type { FeatureKey } from '../game/types';
 
 	/** how long each demo acts, s; then it holds its last state (the intro plays them one after the other) */
@@ -6,12 +7,21 @@
 	/** the panel's size for a cell size: 6 columns, 4 rows (6 while expand grows), the padding (the multiplier's
 	 *  is wider by its reel: about 8 cells, the stone plate's own width) */
 	export const demoPanel = (cell: number) => ({ width: 6.6 * cell, rows4: 4.6 * cell, rows6: 6.6 * cell });
+	/** the multiplier demo's reel and the gap before it: his reel frame as tall as the game's frame is against 4 rows */
+	const reelWidth = (cell: number) => (MULT_ART.small.width * 4 * cell) / FRAME_ART.cells.height + cell * 0.06;
+	/** a demo's panel at its largest (the expand board grown to 6 rows, the multiplier board with its reel), and how
+	 *  far under the panel its origin (the plate's top) is */
+	export const demoSize = (kind: FeatureKey, cell: number) => ({
+		width: 6.6 * cell + (kind === 'multiplier' ? reelWidth(cell) : 0),
+		height: (kind === 'expand' ? 6.6 : 4.6) * cell,
+		foot: 0.12 * cell,
+	});
 </script>
 
 <script lang="ts">
 	import { Container, Rectangle, Sprite } from 'pixi-svelte';
 
-	import { FRAME_ART, MULT_ART, SYMBOL_ART, UI_ART } from '../game/heistArt';
+	import { SYMBOL_ART, UI_ART } from '../game/heistArt';
 	import Lettering from './Lettering.svelte';
 
 	/**
@@ -144,7 +154,8 @@
 	const flying = $derived(props.kind === 'multiplier' && props.u >= FLY[0] && props.u < FLY[1]);
 </script>
 
-<!-- the panel: dark, a gold rim (brighter while it is its turn), standing on the plate -->
+<!-- the panel: dark (opaque: in the intro's spotlight it lies over the intro's text), a gold rim (brighter while it is
+     its turn), standing on the plate -->
 <Rectangle
 	x={-panelW / 2}
 	y={BOTTOM - panelH}
@@ -152,7 +163,7 @@
 	height={panelH}
 	borderRadius={C * 0.28}
 	backgroundColor={0x120e0b}
-	backgroundAlpha={0.95}
+	backgroundAlpha={1}
 	borderColor={props.active ? 0xffe27a : 0xc8961a}
 	borderWidth={Math.max(2, C * (props.active ? 0.11 : 0.08))}
 />

@@ -34,6 +34,16 @@ export type SceneLifeArt = {
 	floor: [number, number, number, number];
 	/** the dust in the air */
 	dust: number;
+	/**
+	 * beams of light that sweep through the air (the vault, 2026-12-03): where each starts, the two directions it
+	 * swings between (degrees, 0 = to the right, 90 = down), its length and its width at the far end, the seconds
+	 * of one swing there and back, its colour
+	 */
+	beams?: { at: Point; from: number; to: number; length: number; width: number; period: number; tint: number }[];
+	/** where the beams come from: a light that swells as a beam turns towards the viewer. [x, y, width, height] */
+	beamSource?: [number, number, number, number];
+	/** large out-of-focus dust near the viewer: how many specks */
+	bokeh?: number;
 };
 
 /**
@@ -55,6 +65,8 @@ const widen = (art: SceneLifeArt, wide: { width: number; painting: { x: number }
 		mirror: art.mirror.map(([x, y, colour]) => [x + dx, y, colour]),
 		shaft: art.shaft && box(art.shaft),
 		floor: box(art.floor),
+		beams: art.beams?.map((beam) => ({ ...beam, at: [beam.at[0] + dx, beam.at[1]] as Point })),
+		beamSource: art.beamSource && [art.beamSource[0] + dx, art.beamSource[1], art.beamSource[2], art.beamSource[3]],
 	};
 };
 
@@ -118,6 +130,16 @@ export const SCENE_LIFE: Record<'base' | 'free', Record<'wide' | 'tall', SceneLi
 				mirror: [[640, 860, GOLD], [780, 900, GOLD], [1020, 870, GOLD], [1180, 930, GOLD], [900, 950, GOLD], [520, 930, BLUE]],
 				floor: [200, 800, 1330, 1010],
 				dust: 0xffd9a0,
+				// (2026-12-03, "create some animations to the free spins background, right now its too static")
+				// torch beams from the corridor come in through the open vault door (in the right band: x 1577) and
+				// search the vault
+				beams: [
+					// (long: the left wall, 1,700 px from the door, is where the board leaves them to be seen)
+					{ at: [1577, 440], from: 150, to: 197, length: 3100, width: 900, period: 13, tint: 0xa8d4ff },
+					{ at: [1577, 470], from: 163, to: 208, length: 2900, width: 720, period: 19, tint: 0xc8e2ff },
+				],
+				beamSource: [1577, 455, 420, 640],
+				bokeh: 12,
 			},
 			FREE_BACKGROUND_ART,
 		),
@@ -135,6 +157,12 @@ export const SCENE_LIFE: Record<'base' | 'free', Record<'wide' | 'tall', SceneLi
 			mirror: [[450, 1580, GOLD], [480, 1700, GOLD], [700, 1560, GOLD], [640, 1790, GOLD], [320, 1790, BLUE]],
 			floor: [150, 1520, 1000, 1910],
 			dust: 0xffd9a0,
+			// (the door is shut in this cut: here the two tube lamps' light swings through the air)
+			beams: [
+				{ at: [367, 450], from: 74, to: 106, length: 1700, width: 640, period: 9, tint: 0x8cc8ff },
+				{ at: [800, 450], from: 78, to: 108, length: 1700, width: 640, period: 12.5, tint: 0x8cc8ff },
+			],
+			bokeh: 10,
 		},
 	},
 };

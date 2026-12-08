@@ -1,8 +1,8 @@
 <script lang="ts" module>
 	import type { Position } from '../game/types';
 
-	/** what one way pays, shown on its first cell; `mult` = the multiplier reel's value in it */
-	export type WinMarkLabel = Position & { amount: number; mult?: number };
+	/** what one way pays and the cell of the way it is shown on (the handler's wayLabelCells keeps the amounts off each other); `mult` = the multiplier reel's value in it */
+	export type WinMarkLabel = Position & { amount: number; mult?: number; /** how many steps (WIN_LABEL_STACK) under its cell's centre it stands: it had no clear cell */ stack?: number };
 	/** one step of a win: its cells get their frames together, its amount comes with them */
 	export type WinMarkGroup = { cells: Position[]; label?: WinMarkLabel };
 
@@ -20,6 +20,12 @@
 		 * (winMarksShow's order), or every one in turn when no index is given
 		 */
 		| { type: 'winMarksMultiply'; index?: number }
+		/**
+		 * every amount that is up flies to `to` (board-local: a counter's figure), one after another in the order
+		 * the ways came; `onland(amount)` as each arrives (book units). broadcastAsync resolves when the last has
+		 * landed. The frames stay: winMarksHide takes them off afterwards.
+		 */
+		| { type: 'winMarksFly'; to: { x: number; y: number }; onland?: (amount: number) => void }
 		| { type: 'winMarksHide' };
 </script>
 
@@ -34,7 +40,7 @@
 	import { waitForTimeout } from 'utils-shared/wait';
 
 	import { getContext } from '../game/context';
-	import { BOARD_SIZES, EXPAND_HEIGHT, FRAME_COVER, SYMBOL_SIZE, SYMBOL_WIDTH, WIN_LABEL_STACK } from '../game/constants';
+	import { BOARD_SIZES, EXPAND_HEIGHT, FRAME_COVER, MULTIPLIED_RATE, SYMBOL_SIZE, SYMBOL_WIDTH, WIN_LABEL_STACK } from '../game/constants';
 	import { stageProgress, winFramed } from '../game/stateGame.svelte';
 	import { cellCentre, getCellKey } from '../game/utils';
 	import { drawnOrder } from '../i18n/format';
@@ -48,7 +54,8 @@
 	 *   - every winning cell gets an animated win frame (WinFrame.svelte; Evtim: "instead of this line
 	 *     thing which is going through symbols on win I want some winframes animation around every
 	 *     winning symbol"), one way after another, 0.18 s apart, each arrival a light shake;
-	 *   - what a way pays is written on over its first cell, oversized, and settles; it stays until the win
+	 *   - what a way pays is written on over one of its cells (its first reel's, or further along the way when an
+	 *     earlier amount is there: the handler's wayLabelCells), oversized, and settles; it stays until the win
 	 *     is cleared and is never still while it is up (it bobs, breathes and tilts a little, each amount
 	 *     on its own beat; Evtim, 2026-12-01: "I want the wins on the ways wins moving slightly and be
 	 *     kind of animated, right now they just stay static"; the reference's amounts drift upward the
@@ -80,10 +87,17 @@
 	// leaving: this long between two ways, and no longer than this for all of them
 	const LEAVE_STEP_MS = 180;
 	const LEAVE_MAX_MS = 700;
+	// an amount's flight to a counter (winMarksFly): how long it takes, the time between two, and no longer than
+	// this before the last one starts
+	const FLY_MS = 400;
+	const FLY_STEP_MS = 150;
+	const FLY_MAX_MS = 750;
 	const LABEL_SIZE = SYMBOL_SIZE * 0.4;
 	const TAG_SIZE = SYMBOL_SIZE * 0.27;
-	// while tagged, the figure ends here (right of the cell's centre) and the tag starts after it
-	const TAG_SPLIT = SYMBOL_WIDTH * 0.14;
+	// the gap between the figure and its multiplier tag ("0.10 x4")
+	const TAG_GAP = SYMBOL_SIZE * 0.05;
+	// an amount (figure and tag) is kept this far inside the reels' outer edges (the frame's steel lies beyond them)
+	const EDGE = SYMBOL_SIZE * 0.04;
 	const speed = () => stateBetDerived.timeScale();
 
 	type Frame = { id: number; group: number; key: string; cell: Position; leaving: boolean };
@@ -102,6 +116,15 @@
 		punch: Tween<number>;
 		value: Tween<number>;
 		gone: Tween<number>;
+		/** its flight to a counter (winMarksFly): 0 on its cell, 1 there */
+		fly: Tween<number>;
+		to?: { x: number; y: number };
+		/** the figure's drawn width now, and when it was first drawn (its count starts from nothing: the narrowest) */
+		width: number;
+		base: number;
+		/** the tag's drawn width, and the widest the whole line (figure + tag) has been: what must fit inside the reels */
+		tag: number;
+		span: number;
 	};
 
 	let frames = $state<Frame[]>([]);
@@ -139,7 +162,7 @@
 				if (group.label) {
 					const { amount, mult } = group.label;
 					const cell = { reel: group.label.reel, row: group.label.row };
-					const stack = labels.filter((other) => !other.leaving && getCellKey(other.cell) === getCellKey(cell)).length;
+					const stack = group.label.stack ?? labels.filter((other) => !other.leaving && getCellKey(other.cell) === getCellKey(cell)).length;
 					labels.push({
 						id: nextId++,
 						group: from + index,
@@ -154,6 +177,11 @@
 						punch: new Tween(1),
 						value: new Tween(0),
 						gone: new Tween(0),
+						fly: new Tween(0),
+						width: 0,
+						base: 0,
+						tag: 0,
+						span: 0,
 					});
 					const label = labels[labels.length - 1];
 					label.pop.set(1, { duration: 420 / speed(), easing: cubicOut });
@@ -174,12 +202,34 @@
 				if (mine !== run) return;
 				// ... which punches up, counts to what the way pays now and shakes the board
 				label.merged = true;
+				// the amount is multiplied: the multiplier reel's own bell, higher (the two layers hear the same event: one plays it)
+				if (props.layer === 'over') context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_mult_stop', forcePlay: true, rate: MULTIPLIED_RATE });
 				label.value.set(label.amount, { duration: 160 / speed(), easing: cubicOut });
 				label.punch.set(1.32, { duration: 0 });
 				label.punch.set(1, { duration: 320 / speed(), easing: backOut });
 				shake();
 			}
 			if (tagged.length) await waitForTimeout(320 / speed());
+		},
+		// In free spins what the ways pay goes to TOTAL WIN as the collected coins' values do (Evtim, 2026-12-03:
+		// "ways wins are not flying toward total win during free spins similar to what collected coins are
+		// doing"): each amount lifts off its cell and flies to the counter's figure, which takes it as it lands.
+		winMarksFly: async ({ to, onland }) => {
+			// (the two layers hear the same events: the amounts are the top one's)
+			if (props.layer !== 'over') return;
+			const mine = run;
+			const going = labels.filter((label) => !label.leaving && !label.to);
+			// one after another; a long list leaves faster
+			const step = Math.min(FLY_STEP_MS, FLY_MAX_MS / Math.max(1, going.length - 1));
+			await Promise.all(
+				going.map(async (label, order) => {
+					await waitForTimeout((order * step) / speed());
+					if (mine !== run || label.leaving) return;
+					label.to = to;
+					await label.fly.set(1, { duration: FLY_MS / speed(), easing: cubicIn });
+					onland?.(label.amount);
+				}),
+			);
 		},
 		winMarksHide: async () => {
 			run += 1;
@@ -237,6 +287,36 @@
 	// the expanded board's two rows are above y 0
 	const grown = $derived(EXPAND_HEIGHT * stageProgress.expand.current);
 	const money = (amount: number) => drawnOrder(bookEventAmountToWinCurrencyString(amount));
+	/**
+	 * An amount's LEFT EDGE, from its cell's centre `x` (board-local). Every amount, tagged or not, starts CENTRED on its
+	 * cell at the width it has as its count starts (its narrowest) and grows to the right from there, the tag after the
+	 * figure (Evtim, 2026-12-07: "if they grow, they simply grow to the right"). It is then kept inside the reels: it
+	 * never starts left of reel 1's edge, and where it would run past reel 6's edge it stands further left by as much.
+	 * Its widest line so far counts (`span`), so it only ever moves left, never back.
+	 * (Until 2026-12-08 a tagged figure ENDED just right of its cell's centre, so on reel 1 most of it stood past the
+	 * frame and, on an upright phone, off the screen; and it jumped right when the tag merged into it.
+	 * Evtim: "in portrait the win symbols ways wins are cut off before they are multiplied, they stay too far to the left".)
+	 */
+	const leftEdge = (label: Label, x: number) => {
+		const centred = x - label.base / 2;
+		const most = BOARD_SIZES.width - EDGE - label.span;
+		return Math.max(EDGE, Math.min(centred, most)) - x;
+	};
+	const tagged = (label: Label) => !!label.mult && !label.merged;
+	const reach = (label: Label) => {
+		label.span = Math.max(label.span, label.width + (tagged(label) && label.tag ? TAG_GAP + label.tag : 0));
+	};
+	const measure = (label: Label) => (width: number) => {
+		label.width = width;
+		if (!label.base) label.base = width;
+		reach(label);
+	};
+	// the tag's width as drawn at rest (it shrinks as it slides into the figure)
+	const measureTag = (label: Label) => (width: number) => {
+		if (label.slide.current > 0) return;
+		label.tag = width;
+		reach(label);
+	};
 </script>
 
 {#if props.layer === 'under'}
@@ -259,35 +339,40 @@
 		{@const at = cellCentre(label.cell)}
 		{@const enter = entrance(label.pop.current)}
 		{@const move = alive(label)}
+		{@const flight = label.fly.current}
+		{@const left = leftEdge(label, at.x)}
+		{@const from = { x: at.x + left, y: at.y + label.stack * WIN_LABEL_STACK + move.y * (1 - flight) - SYMBOL_SIZE * 0.12 * label.gone.current }}
+		<!-- on its way to a counter it rises a little first, shrinks as it goes and is gone as it lands -->
 		<Container
-			x={at.x}
-			y={at.y + label.stack * WIN_LABEL_STACK + move.y - SYMBOL_SIZE * 0.12 * label.gone.current}
-			alpha={enter.alpha * (1 - label.gone.current)}
-			scale={enter.scale * move.scale * label.punch.current}
-			rotation={move.rotation}
+			x={label.to ? from.x + (label.to.x + left - from.x) * flight : from.x}
+			y={label.to ? from.y + (label.to.y - from.y) * flight - SYMBOL_SIZE * 0.5 * 4 * flight * (1 - flight) ** 2 : from.y}
+			alpha={flight >= 1 ? 0 : enter.alpha * (1 - label.gone.current)}
+			scale={enter.scale * move.scale * label.punch.current * (1 - 0.3 * flight)}
+			rotation={move.rotation * (1 - flight)}
 		>
 
 			{#if label.mult && !label.merged}
-				<!-- "0.10 x4": the figure ends at TAG_SPLIT, the tag starts after it and slides into it -->
+				<!-- "0.10 x4": the figure from the left edge (the container's origin), the tag right after it, sliding into it -->
 				<Lettering
 					text={money(label.value.current)}
 					look="gold"
 					size={LABEL_SIZE}
-					x={TAG_SPLIT}
-					anchor={{ x: 1, y: 0.5 }}
+					anchor={{ x: 0, y: 0.5 }}
 					maxWidth={SYMBOL_WIDTH * 1.3}
+					onwidth={measure(label)}
 				/>
 				<Lettering
 					text={`x${label.mult}`}
 					look="gold"
 					size={TAG_SIZE}
-					x={TAG_SPLIT + SYMBOL_SIZE * 0.05 - SYMBOL_WIDTH * 0.35 * label.slide.current}
+					x={label.width + TAG_GAP - SYMBOL_WIDTH * 0.35 * label.slide.current}
 					anchor={{ x: 0, y: 0.5 }}
 					alpha={1 - label.slide.current}
 					scale={1 - 0.4 * label.slide.current}
+					onwidth={measureTag(label)}
 				/>
 			{:else}
-				<Lettering text={money(label.value.current)} look="gold" size={LABEL_SIZE} maxWidth={SYMBOL_WIDTH * 1.8} />
+				<Lettering text={money(label.value.current)} look="gold" size={LABEL_SIZE} anchor={{ x: 0, y: 0.5 }} maxWidth={SYMBOL_WIDTH * 1.8} onwidth={measure(label)} />
 			{/if}
 		</Container>
 	{/each}

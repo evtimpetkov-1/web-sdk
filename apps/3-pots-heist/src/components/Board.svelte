@@ -29,6 +29,7 @@
 	import WinMarks from './WinMarks.svelte';
 	import Anticipation from './Anticipation.svelte';
 	import FrameFx from './FrameFx.svelte';
+	import NoteSpray from './NoteSpray.svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { stateBetDerived } from 'state-shared';
 	import { expandRawBoard, collapseRawBoard, stageProgress, reelTurning } from '../game/stateGame.svelte';
@@ -60,10 +61,11 @@
 			context.stateGameDerived.setRows(6, expandRawBoard(context.stateGameDerived.boardRaw()));
 			// the 6x6 board's symbols mount on this frame: the rise starts on the ones after
 			await waitForFrames(3);
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_board_dropout' });
+			// ONE sound: the shutter grinds up and its clank falls 1.15 s in, as the frame locks (the take is cut
+			// to that); in turbo the rise is twice as fast, and so is the sound
+			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_ph_expand', forcePlay: true, rate: stateBetDerived.timeScale() });
 			context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'expand' });
 			await stageProgress.expand.set(1, { duration: 1150 / stateBetDerived.timeScale(), easing: cubicInOut });
-			context.eventEmitter.broadcast({ type: 'soundOnce', name: 'sfx_bs_cloner_land' });
 			context.eventEmitter.broadcast({ type: 'sceneShake', preset: 'thump' });
 		},
 		boardExpandSet: ({ expanded }) => {
@@ -109,8 +111,9 @@
 	The board group, bottom to top: the multiplier reel (it comes out from BEHIND the
 	frame), the frame's panel (the dark cells and their grid), the reels behind their
 	mask, the shade and the win frames of a win, the frame's steel border, the symbols that
-	are acting (winners, and the ones that rest on a rig), unmasked and over the steel, the
-	loot bags, and over all of it the roaming Collect and whatever flies (coins, pot symbols).
+	are acting (winners, and the ones that rest on a rig), unmasked and over the steel, the bags'
+	names, and over all of it the roaming Collect and whatever flies (coins, pot symbols). The loot
+	bags themselves stand behind the steel border.
 -->
 <BoardContainer>
 	<MultiplierReel />
@@ -131,6 +134,12 @@
 	<WinMarks layer="under" />
 </BoardContainer>
 
+<!-- the loot bags stand BEHIND the frame: its top bar covers their feet (Evtim, 2026-12-03: "bags on top of the
+     reels should be behind the reels frame"; they stood in front of it since his mock-up of 2026-12-02) -->
+<BoardContainer>
+	<Bags />
+</BoardContainer>
+
 <!-- the steel border: over everything that moves with a reel (and over the Collect anticipation's light) -->
 <BoardContainer>
 	<Anticipation />
@@ -148,9 +157,8 @@
 	</BoardContainer>
 </BoardContext>
 
-<!-- the loot bags stand on the frame, over a top-row head; each bag's feature name lies across its foot -->
+<!-- each bag's feature name lies across its foot, over the frame's top bar -->
 <BoardContainer>
-	<Bags />
 	<BagLabels />
 </BoardContainer>
 
@@ -158,6 +166,8 @@
 	<!-- the Collect anticipation's Collect: over the reels, the acting symbols, the steel and its own lightning -->
 	<Anticipation layer="over" />
 	<Collector />
+	<!-- a good win's banknotes, thrown up from under the frame: over the board, under the amounts -->
+	<NoteSpray />
 	<BoardFx />
 	<!-- what each way pays, over everything -->
 	<WinMarks layer="over" />

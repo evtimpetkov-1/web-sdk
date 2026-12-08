@@ -1,29 +1,78 @@
 import _ from 'lodash';
-import { stateBet, stateBetDerived } from 'state-shared';
+import { stateBet, stateBetDerived, stateUrlDerived } from 'state-shared';
 import { bookEventAmountToNormalisedAmount } from 'utils-shared/amount';
 import { createPlayBookUtils } from 'utils-book';
 import { createGetEmptyPaddedBoard } from 'utils-slots';
 
-import { SYMBOL_SIZE, SYMBOL_WIDTH, SYMBOL_INFO_MAP, BOARD_DIMENSIONS } from './constants';
+import config from './config';
+import { SYMBOL_SIZE, SYMBOL_WIDTH, SYMBOL_INFO_MAP, BOARD_DIMENSIONS, bagLevelFor } from './constants';
 import { eventEmitter } from './eventEmitter';
 import { stateGame } from './stateGame.svelte';
 import type { Bet, BookEventOfType } from './typesBookEvent';
-import { bookEventHandlerMap } from './bookEventHandlerMap';
-import type { Position, RawSymbol, SymbolState } from './types';
+import { bookEventHandlerMap, bagItemsAfter } from './bookEventHandlerMap';
+import { BAG_KEYS, type Position, type RawSymbol, type SymbolState } from './types';
+import { loadBags, saveBags } from './bagProgress';
 
 // general utils
 export const { getEmptyBoard } = createGetEmptyPaddedBoard({ reelsDimensions: BOARD_DIMENSIONS });
 export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
 
+/** a round's id as the RGS gives it (`roundID` in its schema, `betID` in what it sends) */
+const roundIdOf = (bet: Bet | null | undefined) => {
+	const id = (bet as { roundID?: unknown; betID?: unknown } | null | undefined)?.roundID ?? (bet as { betID?: unknown } | null | undefined)?.betID;
+	return id === undefined || id === null ? undefined : String(id);
+};
+/**
+ * Was this round bought? The server marks a bought trigger (freeSpinTrigger.bought); else the round's own mode (a
+ * resumed round too), else the mode selected when it was played. Known before the book plays, so not one of its
+ * pot symbols counts (Bags bagTake)
+ */
+const isBought = (bet: Bet) => {
+	if (bet.state.some((bookEvent) => bookEvent.type === 'freeSpinTrigger' && bookEvent.bought === true)) return true;
+	const mode = String((bet as { mode?: unknown }).mode ?? stateBet.activeBetModeKey ?? '').toLowerCase();
+	const known = config.betModes[mode as keyof typeof config.betModes];
+	return known ? known.buyBonus : stateBetDerived.activeBetMode()?.type === 'buy';
+};
+
 export const playBet = async (bet: Bet) => {
 	stateBet.winBookEventAmount = 0;
 	stateGame.roundActive = true;
+	stateGame.roundBought = isBought(bet);
+	// the bags' progress is saved as the round starts, with what the round will do to it (bagProgress.ts)
+	const keep = !stateUrlDerived.replay();
+	if (keep) {
+		const start = { ...stateGame.bagItems };
+		const id = roundIdOf(bet);
+		saveBags({ items: bagItemsAfter(bet.state, start, stateGame.roundBought), round: id ? { id, start } : undefined });
+	}
 	try {
 		await playBookEvents(bet.state);
 	} finally {
 		stateGame.roundActive = false;
 	}
+	// ... and once it is over, as the bags show it (a round that failed keeps the start-of-round record)
+	if (keep) saveBags({ items: { ...stateGame.bagItems } });
+	stateGame.roundBought = false;
 	eventEmitter.broadcast({ type: 'stopButtonEnable' });
+};
+
+/**
+ * The bags as the last session left them (bagProgress.ts), on entering the game (Game.svelte startGame, after
+ * /authenticate, before the board mounts). A round Stake is resuming that the save was made for, and that replays
+ * from its start, goes back to the counts it started from: its pots fly again and are counted then. A round
+ * resumed inside its free spins does not replay its base-game spin, so it takes the counts the round ends on.
+ */
+export const restoreBagProgress = () => {
+	if (stateUrlDerived.replay()) return;
+	const saved = loadBags();
+	if (!saved) return;
+	const resume = stateBet.betToResume as Bet | null;
+	const replaysFromStart = !!saved.round && !!resume?.active && roundIdOf(resume) === saved.round.id && getResumingIndex(resume) === 0;
+	const items = replaysFromStart && saved.round ? saved.round.start : saved.items;
+	for (const bag of BAG_KEYS) {
+		stateGame.bagItems[bag] = items[bag];
+		stateGame.bagLevels[bag] = bagLevelFor(items[bag]);
+	}
 };
 
 // resume bet
@@ -130,6 +179,8 @@ const unknownSymbol = (name: string) => {
 /** the roaming Collector's cell (MEASURED: name 'R', roaming true): Collector.svelte draws it, the board nothing */
 export const isRoaming = (rawSymbol: RawSymbol | undefined) =>
 	!!rawSymbol && (rawSymbol.roaming === true || (rawSymbol.name as string) === 'R');
+/** P1 / P2 / P3: the symbols that fly to the loot bags (MEASURED: `{ name: 'P2', pot: true }`) */
+export const isPotSymbol = (rawSymbol: RawSymbol | undefined) => !!rawSymbol && /^P[123]$/.test(String(rawSymbol.name));
 const NOTHING = () => ({ ...SYMBOL_INFO_MAP.A.static, sizeRatios: { width: 0, height: 0 } });
 export const getSymbolInfo = ({
 	rawSymbol,

@@ -1,7 +1,7 @@
 import _ from 'lodash';
 import { Tween } from 'svelte/motion';
 
-import { stateBet, stateBetDerived } from 'state-shared';
+import { stateBet, stateBetDerived, stateUrlDerived } from 'state-shared';
 import { waitForTimeout } from 'utils-shared/wait';
 import { createEnhanceBoard, createReelForSpinning } from 'utils-slots';
 import { createGetWinLevelDataByWinLevelAlias } from 'utils-shared/winLevel';
@@ -31,6 +31,10 @@ import {
 	INITIAL_SYMBOL_STATE,
 	REEL_LAND_RATES,
 	ladderRate,
+	FS_COUNTER,
+	FS_LOGO_WIDE,
+	TOTAL_ON_FRAME,
+	TOTAL_WIN_PLACE,
 } from './constants';
 
 /**
@@ -40,6 +44,22 @@ import {
  * holds [top padding, its rows, bottom padding]; the 6x6 board is drawn EXPAND_ROWS
  * higher (BoardBase), so its lower four rows are the base game's cells.
  */
+// One landing sound of a kind a reel, whatever number of Coins or pot symbols it brings (its symbols land in
+// the same instant): the Coin's, the pot symbols' and the Collect's are three sounds and may play together.
+const landSounds: Record<string, number> = {};
+const specialLandSound = (reelIndex: number, name: 'sfx_ph_coin_land' | 'sfx_ph_special_land' | 'sfx_ph_collect_land') => {
+	const key = `${name}.${reelIndex}`;
+	const now = performance.now();
+	if (now - (landSounds[key] ?? -1e9) < 120) return;
+	landSounds[key] = now;
+	eventEmitter.broadcast({ type: 'soundOnce', name, forcePlay: !stateBet.isTurbo });
+};
+
+// The reel spin loop: on from the moment the reels start turning (reelsStart) until the last reel comes down
+// (its onReelStopping). When reel 6 is waited for, Anticipation.svelte stops it and plays the wait in its place
+// (the same sound, running faster and higher). Stopped as well wherever the reels are put at rest.
+const spinSoundStop = () => eventEmitter.broadcast({ type: 'soundStop', name: 'sfx_ph_reel_spin' });
+
 const createBoard = (rows: Rows, initial: RawSymbol[][]) =>
 	_.range(BOARD_DIMENSIONS.x).map((reelIndex) => {
 		const reel = createReelForSpinning({
@@ -48,22 +68,28 @@ const createBoard = (rows: Rows, initial: RawSymbol[][]) =>
 			initialSymbols: initial[reelIndex],
 			initialSymbolState: INITIAL_SYMBOL_STATE,
 			onReelStopping: () => {
+				// the spin loop ends as the last reel comes down
+				if (reelIndex === BOARD_DIMENSIONS.x - 1) spinSoundStop();
 				eventEmitter.broadcast({
 					type: 'soundOnce',
-					name: 'sfx_bs_reel_land',
+					name: 'sfx_ph_reel_land',
 					forcePlay: !stateBet.isTurbo,
 					rate: ladderRate(REEL_LAND_RATES, reelIndex),
 				});
 			},
 			// symbolIndex: the index in the reel's strip when it lands. Only the cells of the
 			// window count; the padding cells above and below land with the reel unseen.
-			// No landing stings yet: the game has no sound set of its own. A Coin in view starts
+			// A Collect, a Coin and a pot symbol in view each land with their own sound (specialLandSound: one
+			// of a kind a reel). A Coin in view starts
 			// its reveal (its rig takes the crown off and the value pops in): collectCoins waits for it.
 			// A Coin or a pot symbol landing in view shakes the board (Evtim, 2026-12-02: "there should be some
 			// earthquake on landing of special symbols - bags symbols or coins"); several on one reel are one quake.
 			onSymbolLand: ({ rawSymbol, symbolIndex }) => {
 				if (symbolIndex < 1 || symbolIndex > rows) return;
 				if (rawSymbol.name === 'C') coinLanded();
+				if (rawSymbol.name === 'X') specialLandSound(reelIndex, 'sfx_ph_collect_land');
+				else if (rawSymbol.name === 'C') specialLandSound(reelIndex, 'sfx_ph_coin_land');
+				else if (/^P[123]$/.test(rawSymbol.name)) specialLandSound(reelIndex, 'sfx_ph_special_land');
 				if (rawSymbol.name === 'C' || /^P[123]$/.test(rawSymbol.name)) eventEmitter.broadcast({ type: 'sceneShake', preset: 'specialLand' });
 			},
 		});
@@ -124,10 +150,22 @@ export const stateGame = $state({
 	gameType: 'basegame' as GameType,
 	// true while a bet's book is playing (playBet)
 	roundActive: false,
+	/**
+	 * the round in play was BOUGHT (a buy_* mode; playBet): it leaves the bags alone, no pot symbol counts and the
+	 * bags it opens are not emptied (Evtim, 2026-12-07: "Buy features dont interfere with the progress on the bags")
+	 */
+	roundBought: false,
 	// how full each loot bag is, 1 (empty) to 5 (overflowing): the rigs' levels
 	bagLevels: { cash: 1, gem: 1, gold: 1 } as Record<BagKey, number>,
 	/** a win is marked on the board (WinMarks: the shade is up): symbols that do not win rest under it */
 	winShade: false,
+	/**
+	 * the pot symbols in view have landed and not yet flown to their bags: they wait in their `pending` loop
+	 * (ReelSymbol) while the spin's wins are shown first. Base game only; set by the reveal, cleared by the fly.
+	 */
+	potsPending: false,
+	/** free spins still to be played while the feature runs, undefined outside it: the count inside Spin (FreeSpinCounter writes it) */
+	freeSpinsLeft: undefined as number | undefined,
 	/** pot symbols each bag has collected since it last opened: what its level follows (constants.ts BAG_LEVEL_ITEMS) */
 	bagItems: { cash: 0, gem: 0, gold: 0 } as Record<BagKey, number>,
 	features: { ...NO_FEATURES } as Features,
@@ -205,7 +243,9 @@ const GENERIC_UI = {
 const STAGE_TOP = 8; // the screen's top -> the stack
 const STAGE_UI_GAP = 6; // the stack -> the UI below it
 const STAGE_SIDE = 12; // the frame -> the screen's edge / the buttons beside it
-const STAGE_MAX_SCALE = 1.5;
+// the board group is never drawn larger than this: the base game, and free spins (where the room over the frame
+// goes to the board: constants.ts FS_LOGO_WIDE)
+const STAGE_MAX_SCALE = { base: 1.5, free: 1.8 };
 // frame.png: its last opaque row (heistArt, measured by the install script)
 const FRAME_INK_BOTTOM = FRAME_ART.ink.bottom;
 const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
@@ -216,15 +256,34 @@ const lerp = (from: number, to: number, t: number) => from + (to - from) * t;
  * stack keeps for it (so the board is smaller there than it was with nothing over the frame).
  */
 const FS_LOGO = { height: 112, gap: 10, room: 112 + 10 * 2 };
+// ... except on a wide screen, where the logo stands beside the frame (constants.ts FS_LOGO_WIDE): the stack starts
+// this far over the frame's top, and the logo wants this width (main units) left of it
+const FS_SIDE = { top: 4, logo: 330 };
+/**
+ * TOTAL WIN under the frame in free spins (constants.ts TOTAL_WIN_PLACE), board-local units: the brush stroke's
+ * height, the gap between the frame's foot and it, the room the stack keeps for it, the lettering's size and the
+ * widest the line may be.
+ */
+export const TOTAL_BELOW = { height: 70, gap: 2, room: 76, size: 38, maxWidth: 400, swashMin: 380 };
+const wideLayout = (type: string) => type === 'desktop' || type === 'landscape';
+/** how far TOTAL WIN is pulled up onto the frame right now (constants.ts TOTAL_ON_FRAME): free spins on a wide screen only */
+const totalOnFrame = (type = stateLayoutDerived.layoutType()) =>
+	wideLayout(type) ? TOTAL_ON_FRAME * (1 - stageProgress.bags.current) : 0;
 // the stack right now, board-local units (see stageProgress)
-const stack = () => {
+const stack = (type: string) => {
 	// bags 1 (the base game): room for the tallest loot pile a bag can hold. bags 0 (free spins): the bags are
 	// off the screen (Evtim, 2026-12-02: "During free spins remove the top three bags from the screen, we dont
 	// need them"), so the stack starts at the frame's own top and the board grows into their room
 	const frameTop = FRAME_BOX.y + FRAME_ART.ink.top / FRAME_UNIT;
+	const topRoom = FS_LOGO_WIDE === 'side' && wideLayout(type) ? FS_SIDE.top : FS_LOGO.room;
+	const frameBottom = FRAME_BOX.y + FRAME_INK_BOTTOM / FRAME_UNIT;
+	// what hangs under the frame: the win counter on its brush stroke (the base game's WIN, the free spins' TOTAL
+	// WIN). The room is kept whether a win is up or not, so the board never moves when one comes
+	const tail = TOTAL_WIN_PLACE === 'below' ? TOTAL_BELOW.room - totalOnFrame(type) : 0;
 	return {
-		top: lerp(frameTop - FS_LOGO.room, BAGS_TOP, stageProgress.bags.current) - EXPAND_HEIGHT * stageProgress.expand.current,
-		bottom: FRAME_BOX.y + FRAME_INK_BOTTOM / FRAME_UNIT,
+		top: lerp(frameTop - topRoom, BAGS_TOP, stageProgress.bags.current) - EXPAND_HEIGHT * stageProgress.expand.current,
+		bottom: frameBottom + tail,
+		tail,
 		left: FRAME_BOX.x,
 		right: FRAME_BOX.x + FRAME_BOX.width + MULT_LAYOUT.reach * stageProgress.mult.current,
 	};
@@ -243,46 +302,67 @@ const stage = () => {
 	const right = left + visibleWidth;
 	const bottomEdge = (main.height + visibleHeight) / 2;
 	const centre = main.width / 2;
-	const STACK = stack();
+	const STACK = stack(type);
 	const STACK_SIZE = { width: STACK.right - STACK.left, height: STACK.bottom - STACK.top };
+	const free = 1 - stageProgress.bags.current;
+	const stacked = type === 'portrait' || type === 'tablet';
 
-	type Room = { left: number; right: number; bottom: number };
-	const scaleIn = (room: Room) =>
-		Math.min(
-			STAGE_MAX_SCALE,
+	// `frameBottom`: the FRAME may come down only this far (Spin stands beside it there), while what hangs under
+	// the frame's middle (TOTAL WIN) may go on down to `bottom`; `between`: what hangs there must stay between
+	// these two x (the cat's button and Spin)
+	type Room = { left: number; right: number; bottom: number; frameBottom?: number; between?: [number, number] };
+	const place = (room: Room) => {
+		const scale = Math.min(
+			lerp(STAGE_MAX_SCALE.base, STAGE_MAX_SCALE.free, free),
 			(room.right - room.left) / STACK_SIZE.width,
 			(room.bottom - top) / STACK_SIZE.height,
+			room.frameBottom === undefined ? Infinity : (room.frameBottom - top) / (STACK_SIZE.height - STACK.tail),
 		);
-	let room: Room;
+		const bottom = Math.min(room.bottom, room.frameBottom === undefined ? Infinity : room.frameBottom + STACK.tail * scale);
+		// centred sideways in its room ...
+		const centred = (room.left + room.right - STACK_SIZE.width * scale) / 2;
+		let stackLeft = centred;
+		// ... but in free spins on a wide screen the two-row logo stands left of the frame (FS_LOGO_WIDE): where the
+		// centred stack leaves it too little, logo and stack are centred TOGETHER (or the stack goes as far right as
+		// its room lets it)
+		if (free > 0 && FS_LOGO_WIDE === 'side' && wideLayout(type)) {
+			const want = FS_SIDE.logo + LOGO_GAP * 2;
+			if (centred - left < want) {
+				const both = want + STACK_SIZE.width * scale;
+				const target = Math.min(room.right - STACK_SIZE.width * scale, (left + room.right - both) / 2 + want);
+				stackLeft = lerp(centred, Math.max(centred, target), free);
+			}
+		}
+		// standing on the UI when stacked, else centred between the screen's top and the UI
+		const stackTop = stacked ? bottom - STACK_SIZE.height * scale : (top + bottom - STACK_SIZE.height * scale) / 2;
+		// what hangs under the frame is centred on the whole stack (see counterLine's `below`)
+		const tailCentre = stackLeft + (counterLine().below.x - STACK.left) * scale;
+		const reach = (TOTAL_BELOW.swashMin / 2) * scale;
+		const fits = !room.between || STACK.tail === 0 || (tailCentre - reach >= room.between[0] && tailCentre + reach <= room.between[1]);
+		return { room, scale, stackLeft, stackTop, bottom, fits };
+	};
+	let rooms: Room[];
 	if (type === 'desktop') {
 		const ui = GENERIC_UI.desktop;
-		const rooms: Room[] = [
-			{
-				left: centre - ui.sideLeft * k + STAGE_SIDE,
-				right: centre + ui.sideLeft * k - STAGE_SIDE,
-				bottom: bottomEdge - ui.barTop * k - STAGE_UI_GAP,
-			},
-			{ left: left + STAGE_SIDE, right: right - STAGE_SIDE, bottom: bottomEdge - ui.spinTop * k - STAGE_UI_GAP },
+		const bar = bottomEdge - ui.barTop * k - STAGE_UI_GAP;
+		const spin = bottomEdge - ui.spinTop * k - STAGE_UI_GAP;
+		const plate: [number, number] = [centre - ui.sideLeft * k + STAGE_SIDE, centre + ui.sideLeft * k - STAGE_SIDE];
+		rooms = [
+			// between the cat's button and Spin, down to the bar
+			{ left: plate[0], right: plate[1], bottom: bar },
+			// the whole width: the frame stops above Spin, TOTAL WIN hangs on down to the bar between the buttons ...
+			{ left: left + STAGE_SIDE, right: right - STAGE_SIDE, bottom: bar, frameBottom: spin, between: plate },
+			// ... or, where it would not stay between them, everything stops above Spin
+			{ left: left + STAGE_SIDE, right: right - STAGE_SIDE, bottom: spin },
 		];
-		room = _.maxBy(rooms, scaleIn) as Room;
 	} else if (type === 'landscape') {
 		const ui = GENERIC_UI.landscape;
-		room = {
-			left: left + STAGE_SIDE,
-			right: centre + ui.columnLeft * k - STAGE_SIDE,
-			bottom: bottomEdge - ui.stripTop * k - STAGE_UI_GAP,
-		};
+		rooms = [{ left: left + STAGE_SIDE, right: centre + ui.columnLeft * k - STAGE_SIDE, bottom: bottomEdge - ui.stripTop * k - STAGE_UI_GAP }];
 	} else {
-		room = { left, right, bottom: bottomEdge - GENERIC_UI.stacked.top * k - STAGE_UI_GAP };
+		rooms = [{ left, right, bottom: bottomEdge - GENERIC_UI.stacked.top * k - STAGE_UI_GAP }];
 	}
-	const scale = scaleIn(room);
-	// centred sideways in its room; standing on the UI when stacked, else centred between
-	// the screen's top and the UI
-	const stackLeft = (room.left + room.right - STACK_SIZE.width * scale) / 2;
-	const stacked = type === 'portrait' || type === 'tablet';
-	const stackTop = stacked
-		? room.bottom - STACK_SIZE.height * scale
-		: (top + room.bottom - STACK_SIZE.height * scale) / 2;
+	const placed = _.maxBy(rooms.map(place).filter((candidate) => candidate.fits), 'scale')!;
+	const { scale, stackLeft, stackTop } = placed;
 	return {
 		scale,
 		// the board's centre (the four base rows: the board's origin never moves)
@@ -294,7 +374,7 @@ const stage = () => {
 		box: { left: stackLeft, top: stackTop, right: stackLeft + STACK_SIZE.width * scale, bottom: stackTop + STACK_SIZE.height * scale },
 		view: { left, top: top - STAGE_TOP, right, bottom: bottomEdge },
 		/** where the UI under the stage begins (the bar's top, or Spin's where the board stands beside it), main units */
-		uiTop: room.bottom + STAGE_UI_GAP,
+		uiTop: placed.bottom + STAGE_UI_GAP,
 	};
 };
 
@@ -313,10 +393,12 @@ const LOGO_ROW_MIN = 36;
 const logoLayout = () => {
 	const now = stage();
 	const ratio = (art: { width: number; height: number }) => art.width / art.height;
-	// free spins, every layout: the one-row logo in the room the stack keeps over the frame, centred on the whole
-	// stack: the frame AND the multiplier reel beside it when it is out (Evtim, 2026-12-02: "logo in free spins
-	// should be centered ... you should also consider the multiplier reel"); it slides over as the reel comes out
-	if (stateGame.gameType === 'freegame') {
+	const free = stateGame.gameType === 'freegame';
+	// free spins on a tablet or an upright screen (and on a wide one with FS_LOGO_WIDE 'top'): the one-row logo in
+	// the room the stack keeps over the frame, centred on the whole stack: the frame AND the multiplier reel beside
+	// it when it is out (Evtim, 2026-12-02: "logo in free spins should be centered ... you should also consider the
+	// multiplier reel"); it slides over as the reel comes out
+	if (free && (now.stacked || FS_LOGO_WIDE === 'top')) {
 		const height = FS_LOGO.height * now.scale;
 		return {
 			key: 'phLogoRow',
@@ -327,18 +409,28 @@ const logoLayout = () => {
 		};
 	}
 	if (!now.stacked) {
+		// a wide screen: the two-row logo left of the frame, in the base game and (since 2026-12-03) in free spins
 		const room = { left: now.view.left + LOGO_GAP, right: now.box.left - LOGO_GAP };
 		const width = Math.min(room.right - room.left, LOGO_SIDE_MAX);
-		if (width < LOGO_SIDE_MIN) return null;
-		const height = width / ratio(LOGO_ART.stack);
-		const boardTop = now.y - (BOARD_SIZES.height / 2) * now.scale;
-		return {
-			key: 'phLogoStack',
-			x: (room.left + room.right) / 2,
-			y: Math.max(now.view.top + LOGO_GAP + height / 2, boardTop + BOARD_SIZES.height * 0.22 * now.scale),
-			width,
-			height,
-		};
+		if (width >= LOGO_SIDE_MIN) {
+			const height = width / ratio(LOGO_ART.stack);
+			const boardTop = now.y - (BOARD_SIZES.height / 2) * now.scale;
+			return {
+				key: 'phLogoStack',
+				x: (room.left + room.right) / 2,
+				// level with the base rows' upper part; in free spins with the frame's own upper part (it may be six rows)
+				y: Math.max(now.view.top + LOGO_GAP + height / 2, free ? now.box.top + (now.box.bottom - now.box.top) * 0.3 : boardTop + BOARD_SIZES.height * 0.22 * now.scale),
+				width,
+				height,
+			};
+		}
+		if (!free) return null;
+		// free spins with no room beside the frame (a narrow window: the board is as wide as the screen and room is
+		// left over it): the one-row logo over the stack
+		const above = { top: now.view.top + LOGO_GAP / 2, bottom: now.box.top - LOGO_GAP / 2 };
+		const k = Math.min(((now.box.right - now.box.left) * 0.8) / LOGO_ART.row.width, (above.bottom - above.top) / LOGO_ART.row.height);
+		if (LOGO_ART.row.height * k < LOGO_ROW_MIN) return null;
+		return { key: 'phLogoRow', x: (now.box.left + now.box.right) / 2, y: (above.top + above.bottom) / 2, width: LOGO_ART.row.width * k, height: LOGO_ART.row.height * k };
 	}
 	// Upright and tablet screens, base game: the ONE-ROW logo over the bags (Evtim, 2026-12-02: "I dont see the
 	// logo in tablet and in portrait views ... it should go on top of the bags and be the one row logo").
@@ -376,6 +468,12 @@ const boardLayout = () => ({
  * shrinks. The WIN line is centred; in free spins the two share the bar.
  */
 const COUNTER_SIZE = SYMBOL_SIZE * 0.24;
+/**
+ * is FREE SPINS n / total drawn on the frame's steel? Not while the count is inside Spin (FS_COUNTER). A replay has no
+ * Spin: there the spins left are a column of the replay strip (ReplayHud; Evtim, 2026-12-08: "in replay - can you move
+ * the free spins left counter somewhere and make it more visible").
+ */
+export const freeSpinsOnFrame = () => FS_COUNTER !== 'button';
 const counterLine = () => {
 	// frame.png's bottom steel ends at row 865 of his own file (FRAME_ART.rise = the rows the taller top bar added)
 	const steel = { top: FRAME_ART.cells.y + FRAME_ART.cells.height, bottom: 865 + FRAME_ART.rise };
@@ -386,7 +484,28 @@ const counterLine = () => {
 		left: BOARD_SIZES.width * 0.25,
 		right: BOARD_SIZES.width * 0.75,
 		maxWidth: BOARD_SIZES.width * 0.44,
+		// FREE SPINS n / total (when it is on the frame): the left half beside TOTAL WIN, the middle when alone
+		free: TOTAL_WIN_PLACE === 'below' ? BOARD_SIZES.width / 2 : BOARD_SIZES.width * 0.25,
+		// TOTAL WIN on the steel: the right half beside FREE SPINS, the middle when it has the steel to itself
+		total: freeSpinsOnFrame() ? BOARD_SIZES.width * 0.75 : BOARD_SIZES.width / 2,
+		// TOTAL WIN under the frame, on its brush stroke (TOTAL_WIN_PLACE 'below'): the line's middle, centred on the
+		// whole stack: the frame AND the multiplier reel beside it while it is out (Evtim, 2026-12-07: "total win
+		// should be centered if we have a multiplier reel"); it slides over with the reel, as the logo does
+		below: {
+			x: BOARD_SIZES.width / 2 + (MULT_LAYOUT.reach * stageProgress.mult.current) / 2,
+			y: FRAME_BOX.y + FRAME_INK_BOTTOM / FRAME_UNIT + TOTAL_BELOW.gap + TOTAL_BELOW.height / 2 - totalOnFrame(),
+		},
 	};
+};
+/** where TOTAL WIN's line stands in free spins, board-local: under the frame, or on its steel (TOTAL_WIN_PLACE) */
+const totalWinAt = () => {
+	const line = counterLine();
+	return TOTAL_WIN_PLACE === 'below' ? line.below : { x: line.total, y: line.y };
+};
+/** where the base game's WIN line stands, board-local: under the frame like TOTAL WIN, or in the middle of its steel */
+const winAt = () => {
+	const line = counterLine();
+	return TOTAL_WIN_PLACE === 'below' ? line.below : { x: line.centre, y: line.y };
 };
 export type CounterLine = ReturnType<typeof counterLine>;
 
@@ -502,6 +621,7 @@ const reelsStart = async (gameType: GameType) => {
 	stopPressed = false;
 	reelTurning.fill(true);
 	coinsBack();
+	eventEmitter.broadcast({ type: 'soundLoop', name: 'sfx_ph_reel_spin' });
 	await enhancedBoard().preSpin({ paddingBoard: config.paddingReels[gameType] });
 };
 /** ... and land on the reveal's board, reel by reel */
@@ -510,11 +630,13 @@ const reelsLand = async (revealEvent: BookEventOfType<'reveal'>) => {
 		await enhancedBoard().spin({ revealEvent, paddingBoard: config.paddingReels[revealEvent.gameType] });
 	} finally {
 		reelsStarted = false;
+		spinSoundStop();
 	}
 };
 /** put a board up at once (resume, a failed bet); no board = the reels as they stand */
 const reelsSettle = (rawBoard?: RawSymbol[][]) => {
 	reelsStarted = false;
+	spinSoundStop();
 	reelsAtRest();
 	coinsBack();
 	enhancedBoard().settle(rawBoard);
@@ -530,6 +652,8 @@ export const stateGameDerived = {
 	boardLayout,
 	zoomOn,
 	counterLine,
+	totalWinAt,
+	winAt,
 	logoLayout,
 	boardRaw,
 	enhancedBoard,

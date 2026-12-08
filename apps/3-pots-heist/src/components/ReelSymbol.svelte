@@ -1,7 +1,7 @@
 <script lang="ts">
 	import Symbol from './Symbol.svelte';
 	import SymbolWrap from './SymbolWrap.svelte';
-	import { getCellKey, getSymbolInfo, getSymbolX, getSymbolZIndex } from '../game/utils';
+	import { getCellKey, getSymbolInfo, getSymbolX, getSymbolZIndex, isPotSymbol } from '../game/utils';
 	import { stateGame, reelTurning, coinsTaken, stageProgress, winFramed } from '../game/stateGame.svelte';
 	import type { ReelSymbol } from '../game/stateGame.svelte';
 	import { eventEmitter } from '../game/eventEmitter';
@@ -19,11 +19,31 @@
 	 * that the shared reel leaves 'static'. Shown as such they would be sharp among blurred
 	 * ones, and every thief among them would mount an idle rig only to fly past.
 	 */
-	const state = $derived(
+	const spinState = $derived(
 		props.reelSymbol.symbolState === 'static' && stateGame.board[props.reelIndex]?.reelState.motion === 'spinning'
 			? 'spin'
 			: props.reelSymbol.symbolState,
 	);
+	/**
+	 * A pot symbol WAITS for its fly (Evtim, 2026-12-03: "pending/idle animations of the three pots symbols to be
+	 * played on idle while any eventual win ways are being played first"): from the end of its landing until
+	 * potTrigger makes it grab (`win`), while the spin's collect, ways wins and big win are shown, it plays its
+	 * rig's `pending` loop, drawn over the win shade (onTop below) so it is seen to be waiting. Only in view, on a
+	 * reel at rest, in the base game (stateGame.potsPending: in free spins no pot flies).
+	 */
+	const potWaits = $derived(
+		stateGame.potsPending &&
+			isPotSymbol(props.reelSymbol.rawSymbol) &&
+			props.reelSymbol.symbolIndex >= 1 &&
+			props.reelSymbol.symbolIndex <= stateGame.rows &&
+			!reelTurning[props.reelIndex],
+	);
+	const state = $derived(potWaits && spinState === 'static' ? 'pending' : spinState);
+	// a pot symbol on the last reel is still in its landing (0.55 s) when a win's shade comes on: its landing ends
+	// there, or it would go dark under the shade for a moment and then light up again as it starts to wait
+	$effect(() => {
+		if (potWaits && stateGame.winShade && props.reelSymbol.symbolState === 'land') props.reelSymbol.symbolState = 'static';
+	});
 	const symbolInfo = $derived(getSymbolInfo({ rawSymbol: props.reelSymbol.rawSymbol, state }));
 	// a turning reel's symbols sort under the frame's grid lines (FrameGrid), resting ones over them
 	const zIndex = $derived(getSymbolZIndex({ rawSymbol: props.reelSymbol.rawSymbol, moving: reelTurning[props.reelIndex] }));
@@ -49,6 +69,7 @@
 		!growing &&
 			(props.reelSymbol.symbolState === 'win' ||
 				(framed && !reelTurning[props.reelIndex]) ||
+				state === 'pending' ||
 				((state === 'static' || state === 'postWinStatic') &&
 					symbolInfo.type === 'spine' &&
 					inWindow &&
