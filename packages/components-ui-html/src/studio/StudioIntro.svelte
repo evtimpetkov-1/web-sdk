@@ -171,9 +171,11 @@
 		display: grid;
 		place-items: center;
 		background: var(--bg);
-		/* nothing under it takes a press yet, and a late script must not leave an
-		   invisible sheet over the game */
-		pointer-events: none;
+		/* a press on the ident is the ident's: it must not reach the game's intro under it and skip
+		   that (Evtim, 2026-12-09). No invisible sheet is left behind by a late script: rc-out ends
+		   on visibility: hidden, which takes no presses. */
+		pointer-events: auto;
+		touch-action: none;
 		animation: rc-out 380ms 3050ms ease-in both;
 
 		&.still {

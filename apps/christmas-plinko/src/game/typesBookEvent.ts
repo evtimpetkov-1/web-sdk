@@ -1,26 +1,33 @@
 import type { BetType } from 'rgs-requests';
 
 /**
- * The book contract. MADE UP by the front end on 2026-12-08, before the math spec:
- * replace with the measured shapes once the partner's books arrive.
- *
- * `drop`: one ball. `path` holds one entry per row, 0 = the ball goes left of the peg, 1 = right;
- * the slot is the number of rights (0 .. rows). The path is IN THE BOOK so a replay shows the exact
- * drop the player saw (Engine: replays render the recorded round). `pinHits`: the multiplier pins
- * it touched (row, offset from the centre in peg gaps, multiplier). `multiplier` = what the ball
- * pays in all; `amount` in book units (100 = 1x the bet), as every amount in the book.
+ * The book contract, from the math spec (Christmas Plinko — Game Spec.docx, 2026-12-08) and the first real
+ * /wallet/play answer (2026-12-09). Every round is ONE `plinkoDrop` with all its balls (1, or 100 in a 100-ball
+ * mode), then setWin (only when it pays), setTotalWin and finalWin. Amounts in hundredths of the base bet (5x = 500).
  */
-type BookEventDrop = {
-	index: number;
-	type: 'drop';
-	/** 0-based ball number within the round (several balls may drop in one round) */
-	ball: number;
-	rows: number;
-	path: (0 | 1)[];
-	slot: number;
-	pinHits?: { row: number; x: number; multiplier: number }[];
+export type PlinkoBall = {
+	/** 16 bounces, row 1 first: 'L' / 'R' */
+	path: string;
+	/** 0 to 16 = the number of R */
+	bucket: number;
+	/** the bucket's prize */
+	prize: number;
+	/** the multiplier pins touched, in row order; row 1-based, index from the row's left pin; ante value already x5 */
+	pins: { row: number; index: number; multiplier: number }[];
+	/** the product of the touched pins (1 if none) */
 	multiplier: number;
-	amount: number;
+	/** prize x multiplier */
+	win: number;
+};
+
+type BookEventPlinkoDrop = {
+	index: number;
+	type: 'plinkoDrop';
+	risk: 'base' | 'high' | 'extreme';
+	ante: boolean;
+	numBalls: number;
+	balls: PlinkoBall[];
+	totalWin: number;
 };
 
 type BookEventSetWin = {
@@ -50,7 +57,7 @@ type BookEventCreateBonusSnapshot = {
 };
 
 export type BookEvent =
-	| BookEventDrop
+	| BookEventPlinkoDrop
 	| BookEventSetWin
 	| BookEventSetTotalWin
 	| BookEventFinalWin

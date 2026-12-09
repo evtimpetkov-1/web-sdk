@@ -1,0 +1,61 @@
+/* The info page's own look (win table + rules), shared by PayTable.svelte and GameRules.svelte (Evtim, 2026-12-09:
+   "game rules needs to look better ... nothing centered, no emotion"): centred sections under a gold title between two
+   lines, soft cards, the game's own pictures. */
+.title {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.8rem;
+	margin: 0 0 0.9rem;
+	font-size: 1.08rem;
+	font-weight: 900;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	text-align: center;
+	color: #ffd766;
+
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		max-width: 8rem;
+		height: 2px;
+		border-radius: 2px;
+		background: linear-gradient(90deg, transparent, rgba(255, 215, 102, 0.75));
+	}
+	&::after {
+		transform: scaleX(-1);
+	}
+}
+.block {
+	margin: 0 0 1.9rem;
+}
+.card {
+	box-sizing: border-box;
+	padding: 1.1rem 1.1rem 1.2rem;
+	border-radius: 1rem;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.025));
+	box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+	text-align: center;
+}
+.lead {
+	max-width: 42rem;
+	margin: 0 auto 1rem;
+	text-align: center;
+	line-height: 1.5;
+	color: rgba(255, 255, 255, 0.86);
+}
+.pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.28rem 0.85rem;
+	border-radius: 99px;
+	background: var(--tone, #ffc83d);
+	color: var(--ink, #1a1205);
+	font-size: 0.8rem;
+	font-weight: 900;
+	letter-spacing: 0.1em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}

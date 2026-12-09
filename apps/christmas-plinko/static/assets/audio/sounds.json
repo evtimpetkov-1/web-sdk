@@ -1,0 +1,130 @@
+{
+	"sprite": {
+		"sfx_cp_burst": [
+			0,
+			1000
+		],
+		"sfx_cp_confirm": [
+			2000,
+			1000
+		],
+		"sfx_cp_drop": [
+			4000,
+			480
+		],
+		"sfx_cp_firework": [
+			5480,
+			1360
+		],
+		"sfx_cp_intro_pop": [
+			7840,
+			164.69400000000002
+		],
+		"sfx_cp_intro_slam": [
+			9005,
+			698.481
+		],
+		"sfx_cp_land": [
+			10703,
+			364.24
+		],
+		"sfx_cp_land_yellow": [
+			12067,
+			888.05
+		],
+		"sfx_cp_pin": [
+			13955,
+			480
+		],
+		"sfx_cp_pin_mult": [
+			15435,
+			800
+		],
+		"sfx_cp_pour": [
+			17235,
+			3000,
+			true
+		],
+		"sfx_cp_pressure": [
+			21235,
+			1100
+		],
+		"sfx_cp_round_end": [
+			23335,
+			1480
+		],
+		"sfx_cp_switch": [
+			25815,
+			124.785
+		],
+		"sfx_cp_ui": [
+			26940,
+			224.55800000000002
+		],
+		"sfx_cp_win_orange": [
+			28165,
+			2560
+		],
+		"sfx_cp_win_red": [
+			31725,
+			3821.383
+		]
+	},
+	"src": [
+		"./assets/audio/sounds.ogg",
+		"./assets/audio/sounds.m4a"
+	],
+	"config": {
+		"sfx_cp_burst": {
+			"volume": 1
+		},
+		"sfx_cp_confirm": {
+			"volume": 1
+		},
+		"sfx_cp_drop": {
+			"volume": 1
+		},
+		"sfx_cp_firework": {
+			"volume": 1
+		},
+		"sfx_cp_intro_pop": {
+			"volume": 1
+		},
+		"sfx_cp_intro_slam": {
+			"volume": 1
+		},
+		"sfx_cp_land": {
+			"volume": 1
+		},
+		"sfx_cp_land_yellow": {
+			"volume": 1
+		},
+		"sfx_cp_pin": {
+			"volume": 1
+		},
+		"sfx_cp_pin_mult": {
+			"volume": 1
+		},
+		"sfx_cp_pour": {
+			"volume": 1
+		},
+		"sfx_cp_pressure": {
+			"volume": 1
+		},
+		"sfx_cp_round_end": {
+			"volume": 1
+		},
+		"sfx_cp_switch": {
+			"volume": 1
+		},
+		"sfx_cp_ui": {
+			"volume": 1
+		},
+		"sfx_cp_win_orange": {
+			"volume": 1
+		},
+		"sfx_cp_win_red": {
+			"volume": 1
+		}
+	}
+}

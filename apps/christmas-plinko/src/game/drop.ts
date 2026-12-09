@@ -12,17 +12,21 @@
  * shows the balance WITHOUT the wins of balls still in the air (`pending`), and each ball adds its own
  * win as it lands (creditLanding).
  *
+ * Ending the round at once is CONFIRMED (Evtim, 2026-12-09, after a few hours with the round kept open until its
+ * ball landed: "it should be sent right away after the response is received ... We've checked anouther plinko on
+ * stake and this is how it works"). Do not move end-round to the landing again.
+ *
  * This is the createPrimaryMachines `onRequestBet` hook: with it the shared machine does not call
  * /wallet/end-round itself, so this module owns the whole money side of a drop, including the errors
  * the shared request handler would have shown.
  */
 import { requestBet, requestEndRound } from 'rgs-requests';
-import { stateBet, stateModal, stateUrlDerived } from 'state-shared';
+import { stateBet, stateBetDerived, stateModal, stateUrlDerived } from 'state-shared';
 import { API_AMOUNT_MULTIPLIER } from 'constants-shared/bet';
 import { waitForTimeout } from 'utils-shared/wait';
 
-import { DROP_GAP_MS, MAX_BALLS_IN_AIR } from './constants';
-import { stateGame } from './stateGame.svelte';
+import { AUTO_DROP_GAP_MS, DROP_GAP_MS, MAX_BALLS_IN_AIR, SPAM_TURBO } from './constants';
+import { modeKey, parseMode, stateGame } from './stateGame.svelte';
 import { mockRequestBet } from '../stories/data/mockRound';
 
 type RgsRound = {
@@ -65,21 +69,60 @@ const endNow = async () => {
 	}
 };
 
+/**
+ * SPAMMED DROPS turn turbo on for as long as they last (SPAM_TURBO). Before this a press that landed while the
+ * bar's button was a STOP set the shared temporary turbo (a slam stop), which nothing in a plinko round ever handed
+ * back, so balls kept falling fast after the spamming stopped (Evtim, 2026-12-08). The calm timer always hands turbo
+ * back to the player's own setting.
+ */
+const presses: number[] = [];
+let calm: ReturnType<typeof setTimeout> | undefined;
+const notePress = () => {
+	if (stateBet.autoSpinsCounter > 0 || stateBet.isSpaceHold) return;
+	const now = Date.now();
+	presses.push(now);
+	while (presses.length > SPAM_TURBO.presses) presses.shift();
+	if (presses.length === SPAM_TURBO.presses && now - presses[0] <= SPAM_TURBO.windowMs) stateBet.isTurbo = true;
+	clearTimeout(calm);
+	calm = setTimeout(() => {
+		presses.length = 0;
+		stateBet.isTurbo = stateBet.isTurboPersistent;
+	}, SPAM_TURBO.calmMs);
+};
+
+/**
+ * 100 BALLS (the spec's _100 modes) is a switch like the ante (Evtim, 2026-12-09: "100 balls should be active for a
+ * next spin, we just need the first confirmation, once they fall down the feature should remain active"): while it is
+ * on, stateBet.activeBetModeKey IS the _100 mode and every drop is one 100-ball round. Such a round is played to its
+ * last ball before the bet flow is idle again (actor.ts), so the in-air cap and the spam turbo are for single balls.
+ */
+/** the RGS mode 100 BALLS of the current choice is, e.g. HIGH_ANTE_100 */
+export const hundredMode = () => {
+	const { risk, ante } = parseMode(stateBet.activeBetModeKey);
+	return modeKey(risk, ante, true);
+};
+
 export const requestDrop = async (): Promise<PlayResponse | undefined> => {
-	if (stateGame.ballsInFlight >= MAX_BALLS_IN_AIR) return undefined;
-	const wait = lastRequest + DROP_GAP_MS - Date.now();
+	const mode = stateBet.activeBetModeKey;
+	const hundred = parseMode(mode).hundred;
+	if (!hundred && stateGame.ballsInFlight >= MAX_BALLS_IN_AIR) return undefined;
+	stateGame.dropCount += 1;
+	if (!hundred) notePress();
+	// autoplay releases its balls further apart than a player's own presses may come
+	const gap = stateBet.autoSpinsCounter > 0 ? AUTO_DROP_GAP_MS / stateBetDerived.timeScale() : DROP_GAP_MS;
+	const wait = lastRequest + gap - Date.now();
 	if (wait > 0) await waitForTimeout(wait);
 	lastRequest = Date.now();
 
 	let data: PlayResponse;
 	try {
 		data = devMock()
-			? ((await mockRequestBet()) as PlayResponse)
+			? ((await mockRequestBet(mode)) as PlayResponse)
 			: ((await requestBet({
 					rgsUrl: stateUrlDerived.rgsUrl(),
 					sessionID: stateUrlDerived.sessionID(),
 					currency: stateBet.currency,
-					mode: stateBet.activeBetModeKey,
+					mode,
 					amount: stateBet.betAmount,
 				})) as PlayResponse);
 		if (data?.error) throw data;

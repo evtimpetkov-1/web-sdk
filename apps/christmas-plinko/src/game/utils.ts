@@ -7,13 +7,16 @@ import { bookEventHandlerMap } from './bookEventHandlerMap';
 
 export const { playBookEvent, playBookEvents } = createPlayBookUtils({ bookEventHandlerMap });
 
+/** how many balls a round drops (100 in a 100 BALLS round) */
+export const ballCount = (bet: Bet) => bet.state.reduce((sum, event) => sum + (event.type === 'plinkoDrop' ? event.balls.length : 0), 0);
+
 /**
  * Plays one round's balls. Several rounds can be in the air at once (rapid drops: drop.ts), so this is
  * started without being awaited by the bet flow; the round's win joins the shown balance when its last
  * ball lands. The WIN readout is NOT cleared on a new drop: it holds the last landed round's win.
  */
 export const playBet = async (bet: Bet) => {
-	const balls = bet.state.filter((event) => event.type === 'drop').length;
+	const balls = ballCount(bet);
 	stateGame.ballsInFlight += balls;
 	try {
 		await playBookEvents(bet.state);

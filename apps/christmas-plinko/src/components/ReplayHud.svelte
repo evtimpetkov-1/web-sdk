@@ -2,7 +2,6 @@
 	import { Container, Rectangle } from 'pixi-svelte';
 	import { ResponsiveText } from 'components-pixi';
 	import { MainContainer } from 'components-layout';
-	import { stateUiTheme } from 'components-ui-pixi';
 	import { stateBet } from 'state-shared';
 	import { bookEventAmountToWinCurrencyString, numberToCurrencyString } from 'utils-shared/amount';
 
@@ -36,21 +35,25 @@
 	// Portrait / Landscape / Tablet in components-ui-pixi). The plate is BarStrip.
 	const rowY = $derived(isDesktop ? h - 58 : h - 65);
 
+	// The generic bar's lettering (Inter 700, dim captions, white amounts, the standing REPLAY marker in the accent
+	// gold): stateUiTheme's faces are another game's and are not loaded here, so the strip drew in a fallback serif
+	// (the same was found and fixed in 3 Pot Heist, 2026-12-08).
+	const FACE = ['Inter', 'Arial', 'sans-serif'];
 	const labelStyle = $derived({
-		fontFamily: stateUiTheme.labelFont,
-		fontSize: isDesktop ? 26 : 34,
-		fontWeight: stateUiTheme.labelWeight,
-		fill: stateUiTheme.labelFill,
-		letterSpacing: stateUiTheme.labelLetterSpacing,
+		fontFamily: FACE,
+		fontSize: isDesktop ? 24 : 31,
+		fontWeight: '700' as const,
+		fill: 0x9aa3b8,
+		letterSpacing: 2,
 	});
+	const markerStyle = $derived({ ...labelStyle, fill: 0xffc83d });
 
 	const valueStyle = $derived({
-		fontFamily: stateUiTheme.valueFont,
+		fontFamily: FACE,
 		fontSize: isDesktop ? 33 : 44,
 		fontWeight: '700' as const,
-		fill: stateUiTheme.valueFill,
-		letterSpacing: 1,
-		dropShadow: { color: 0x000000, blur: 3, distance: 2, alpha: 0.5 },
+		fill: 0xffffff,
+		letterSpacing: 0,
 	});
 
 	/**
@@ -90,7 +93,7 @@
 	<Container x={markerX} y={rowY}>
 		<ResponsiveText
 			text={i18nDerived.replay()}
-			style={labelStyle}
+			style={markerStyle}
 			anchor={0.5}
 			maxWidth={markerMaxWidth}
 		/>

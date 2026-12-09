@@ -1,91 +1,51 @@
 <script lang="ts" module>
-	import { sound, type MusicName, type SoundEffectName, type SoundName } from '../game/sound';
+	import { sound, SOUNDS_OFF_FOR_NOW, type SoundEffectName, type SoundName } from '../game/sound';
 
 	export type EmitterEventSound =
-		| { type: 'soundMusic'; name: MusicName }
 		| { type: 'soundOnce'; name: SoundEffectName; forcePlay?: boolean; rate?: number }
-		| { type: 'soundLoop'; name: SoundEffectName }
+		| { type: 'soundLoop'; name: SoundEffectName; rate?: number }
 		| { type: 'soundStop'; name: SoundName }
-		| { type: 'soundFade'; name: SoundName; from: number; to: number; duration: number }
-		| { type: 'soundScatterCounterIncrease' }
-		| { type: 'soundScatterCounterClear' };
+		| { type: 'soundFade'; name: SoundName; from: number; to: number; duration: number };
 </script>
 
 <script lang="ts">
-	import { onMount } from 'svelte';
-
 	import { getContext } from '../game/context';
-	import { BOARD_DIMENSIONS } from '../game/constants';
-
-	const context = getContext();
-
-	context.eventEmitter.subscribeOnMount({
-		// ui
-		// Every mode is played from the base game; free-spin music is started by the
-		// book's freeSpinTrigger. (The sample's SUPERSPIN branch could never fire.)
-		soundBetMode: () => { sound.players?.music.play({ name: 'bgm_dg_main' }); },
-		soundPressGeneral: () => { sound.players?.once.play({ name: 'sfx_dg_ui_click' }); },
-		// The same button starts a spin and slams it to a stop — opposite actions;
-		// only the state machine knows which just happened.
-		soundPressBet: () => {
-			const starting = context.stateXstateDerived.isIdle();
-			sound.players?.once.play({ name: starting ? 'sfx_dg_ui_spin' : 'sfx_dg_ui_stop', forcePlay: true });
-		},
-		// scatterCounter
-		soundScatterCounterIncrease: () => (context.stateGame.scatterCounter = context.stateGame.scatterCounter + 1), // prettier-ignore
-		soundScatterCounterClear: () => (context.stateGame.scatterCounter = 0),
-		// game
-		soundMusic: ({ name }) => { sound.players?.music.play({ name }); },
-		soundLoop: ({ name }) => { sound.players?.loop.play({ name }); },
-		// `rate` drives the pitch ladders (REEL_LAND_RATES, BONUS_LAND_RATES,
-		// CASCADE_STEP_RATES). play() registers the new sound id synchronously, so
-		// rating it straight after is safe; a forced replay gets a fresh id at rate 1.
-		soundOnce: ({ name, forcePlay, rate }) => {
-			sound.players?.once.play({ name, forcePlay });
-			if (rate !== undefined) sound.rate({ name, rate });
-		},
-		soundStop: ({ name }) => { sound.players && sound.stop({ name }); },
-		soundFade: async ({ name, duration, from, to }) => { if (sound.players) await sound.fade({ name, duration, from, to }); },
-	});
 
 	/**
-	 * The armed bomb's fuse loops while a bomb waits on the board during a round:
-	 * from the moment its reel stops (not while it is still falling in) until the
-	 * last bomb starts to explode (its tumble cell enters 'explode') or the round
-	 * ends. Mid-tumble the tumble board is the truth, otherwise the reel board's
-	 * visible rows.
+	 * The game's sound player: mounted on the intro's press (the gesture browsers want before audio). Everything the
+	 * game plays goes through the events above, so `?sounds=log` shows every cue as it is asked for, with the time
+	 * since the page loaded (test browsers are muted: tools/stake-review/play.mjs --sounds prints these lines).
 	 */
-	const bombArmed = $derived.by(() => {
-		const { stateGame } = context;
-		if (!stateGame.roundActive) return false;
-		if (stateGame.tumbleBoardBase.length) {
-			return stateGame.tumbleBoardBase.some((reel) =>
-				reel.some(
-					(cell) =>
-						cell.rawSymbol.name === 'B' &&
-						cell.symbolState !== 'explode' &&
-						cell.symbolState !== 'explodeWild',
-				),
-			);
-		}
-		return stateGame.board.some(
-			(reel) =>
-				reel.reelState.motion === 'stopped' &&
-				reel.reelState.symbols.some(
-					(cell, row) => row > 0 && row <= BOARD_DIMENSIONS.y && cell.rawSymbol.name === 'B',
-				),
-		);
-	});
-	// runs on each change of bombArmed, so a true run is the fuse starting: the armed
-	// bombs' heartbeat loop locks to that moment (BombHeartbeatLock)
-	$effect(() => {
-		if (bombArmed) {
-			sound.players?.loop.play({ name: 'sfx_dg_bomb_fuse' });
-			context.stateGame.bombFuseStartedAt = performance.now();
-		} else if (sound.players) sound.stop({ name: 'sfx_dg_bomb_fuse' });
+	const context = getContext();
+	// a sound that is waiting for Evtim's pick is not in the sprite: its triggers are dropped here (sound.ts)
+	const on = (name: SoundName) => !SOUNDS_OFF_FOR_NOW.has(name);
+	const logging = new URLSearchParams(window.location.search).get('sounds') === 'log';
+	const log = (kind: string, name: string, more = '') => {
+		if (logging) console.log(`[sound] ${(performance.now() / 1000).toFixed(2)} ${kind} ${name}${on(name as SoundName) ? '' : ' (off for now)'}${more}`);
+	};
+	const once = (name: SoundEffectName, rate?: number, forcePlay = true) => {
+		log('once', name, rate !== undefined && rate !== 1 ? ` x${rate}` : '');
+		if (!on(name)) return;
+		sound.players?.once.play({ name, forcePlay });
+		// play() registers the new sound id synchronously, so rating it straight after is safe
+		if (rate !== undefined && rate !== 1) sound.rate({ name, rate });
+	};
+
+	context.eventEmitter.subscribeOnMount({
+		// the bar (shared GenericUI): any of its buttons, and DROP / STOP
+		soundBetMode: () => undefined,
+		soundPressGeneral: () => once('sfx_cp_ui'),
+		soundPressBet: () => once('sfx_cp_ui'),
+		// the game
+		soundLoop: ({ name, rate }) => {
+			log('loop', name, rate !== undefined && rate !== 1 ? ` x${rate}` : '');
+			if (!on(name)) return;
+			sound.players?.loop.play({ name });
+			if (rate !== undefined && rate !== 1) sound.rate({ name, rate });
+		},
+		soundOnce: ({ name, forcePlay, rate }) => once(name, rate, forcePlay ?? true),
+		soundStop: ({ name }) => { log('stop', name); if (on(name) && sound.players) sound.stop({ name }); },
+		soundFade: async ({ name, duration, from, to }) => { log('fade', name, ` ${from} -> ${to} in ${duration} ms`); if (on(name) && sound.players) await sound.fade({ name, duration, from, to }); },
 	});
 
-	onMount(() => {
-		sound.players?.music.play({ name: 'bgm_dg_main' });
-	});
 </script>

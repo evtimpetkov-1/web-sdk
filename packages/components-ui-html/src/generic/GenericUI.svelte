@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import {
 		stateBet,
 		stateBetDerived,
@@ -55,6 +56,8 @@
 	 * - side  (phone landscape, Stake's popouts): readouts in a strip, buttons in a
 	 *         column on the right
 	 * - stack (portrait, tablet): readouts in a strip, buttons in a row over it
+	 * - rail  (desktop and phone landscape, only for a game that asks: `rail`): everything in one column at the
+	 *         right edge of the window, so the game has the full height
 	 *
 	 * Mount it OUTSIDE the Pixi <App>, while the game is on screen and not in replay.
 	 */
@@ -62,13 +65,73 @@
 		/** false hides the bonus button (a game with no modes to offer) */
 		bonus?: boolean;
 		/**
+		 * How long after it is mounted the bar comes in, in ms. The default (350, then a 220 ms fade) leaves a game's
+		 * own opening (curtains, a fade) its moment. 0 = on screen from the first frame, with no fade: for a game whose
+		 * board simply appears (Christmas Plinko, 2026-12-09, Evtim: "I dont like that the UI is appearing with a delay
+		 * after the tree"). Read once, at mount.
+		 */
+		enterDelay?: number;
+		/** false leaves the Music switch out of the menu: for a game that has no music (Christmas Plinko, 2026-12-09) */
+		music?: boolean;
+		/**
 		 * A count shown INSIDE Spin, in place of its arrows and its stop square: the free spins left (3 Pot Heist, 2026-12-03,
 		 * Evtim: "I want the free spins counter for the free spins left embedded in the spin button"). The game
 		 * owns the number and hands it in while its feature runs; undefined (the default) = Spin as it always was.
 		 */
 		spinCount?: number;
+		/**
+		 * A game's own face for Spin, drawn in place of its arrows and its stop square (Christmas Plinko,
+		 * 2026-12-08: a DROP button). A press does what Spin's press does. undefined = Spin as it always was.
+		 */
+		spinFace?: Snippet;
+		/** Spin's rim in a game's colour (Christmas Plinko: the risk mode's); undefined = the bar's white */
+		spinTone?: string;
+		/**
+		 * A game setting of a few choices INSIDE the bar (Christmas Plinko's RISK: BASE / HIGH / EXTREME,
+		 * 2026-12-08, Evtim picked "in the bar" over the tree or the DROP button). Desktop: a segmented switch
+		 * before BET in the plate; phone landscape and popouts: the same in the strip; portrait and tablet:
+		 * one button beside the menu that names the current choice and opens the list over the bar.
+		 * The game owns the value and what a pick does; undefined = no such control.
+		 */
+		picker?: Picker;
+		/**
+		 * The whole bar in ONE COLUMN at the right edge on desktop and phone landscape (Christmas Plinko,
+		 * 2026-12-08, Evtim: "move the whole UI to the right, this way we will free some space to make the tree
+		 * ... bigger"): menu, balance, win, the picker, the bet stepper, then Turbo / Spin / Autoplay; the game
+		 * keeps the full height and the width left of it (its stage must leave RAIL_W units + the margin, below).
+		 * Portrait and tablet keep their stack. undefined / false = the bar as it always was.
+		 */
+		rail?: boolean;
+		/**
+		 * A game's own panel in the rail's upper half, under BALANCE and WIN, just above the Spin row (Christmas
+		 * Plinko, 2026-12-09: the last balls' history, Evtim: "implement the history inside the bar too"). Only
+		 * drawn in the rail; undefined = nothing there. It may use the bar's variables (--u, --fs-label, --gui-*).
+		 */
+		railInfo?: Snippet;
+		/**
+		 * A game's own action buttons (Christmas Plinko, 2026-12-09: ANTE and 100 BALLS): in the rail's lower band under
+		 * the picker, and upright (portrait, tablet) as a row over the Spin row (the game's stage keeps its height:
+		 * ACTIONS_ROW units). The game owns what they do. undefined = nothing there.
+		 */
+		actions?: Snippet;
+		/**
+		 * What the Turbo button shows as on. undefined = the player's own setting (isTurboPersistent), as always;
+		 * Christmas Plinko hands in stateBet.isTurbo, so a turbo it switches on by itself while drops are spammed
+		 * lights the button too.
+		 */
+		turboShown?: boolean;
+	};
+	type Picker = {
+		label: string;
+		value: string;
+		options: { key: string; text: string; tone?: string; ink?: string }[];
+		/** the switch is shown but cannot change (e.g. while a round is in play) */
+		locked?: boolean;
+		onpick: (key: string) => void;
 	};
 	const props: Props = $props();
+	// read once: how the bar ARRIVES cannot change afterwards
+	const ENTER_MS = (() => props.enterDelay ?? 350)();
 
 	const context = {
 		...getContextEventEmitter<EmitterEventGenericUi>(),
@@ -80,6 +143,7 @@
 	// ------------------------------------------------------------------ layout
 	const mode = $derived.by(() => {
 		const type = stateLayoutDerived.layoutType();
+		if (props.rail && (type === 'desktop' || type === 'landscape')) return 'rail' as const;
 		if (type === 'desktop') return 'row' as const;
 		if (type === 'landscape') return 'side' as const;
 		return 'stack' as const;
@@ -87,10 +151,12 @@
 	const main = $derived(stateLayoutDerived.mainLayoutStandard());
 
 	// ------------------------------------------------------------------ show / hide
-	let shown = $state(false);
+	// (0 = there from the first frame, with the game: no wait and no fade)
+	let shown = $state(ENTER_MS <= 0);
 	$effect(() => {
+		if (ENTER_MS <= 0) return;
 		// in after the game's own opening (curtains, fade) has had its moment
-		const timer = setTimeout(() => (shown = true), 350);
+		const timer = setTimeout(() => (shown = true), ENTER_MS);
 		return () => clearTimeout(timer);
 	});
 	const FADE_MS = 220;
@@ -104,6 +170,7 @@
 			if (!shown) return;
 			shown = false;
 			menuOpen = false;
+			pickerOpen = false;
 			await waitForTimeout(FADE_MS);
 		},
 		// a slam stop plays the rest of the round in turbo, then hands the setting back
@@ -156,7 +223,7 @@
 	const counting = $derived(props.spinCount !== undefined);
 
 	// ------------------------------------------------------------------ turbo
-	const turboOn = $derived(stateBet.isTurboPersistent);
+	const turboOn = $derived(props.turboShown ?? stateBet.isTurboPersistent);
 	const toggleTurbo = () => {
 		if (stateBet.isSpaceHold) return;
 		press();
@@ -201,6 +268,7 @@
 	let menuOpen = $state(false);
 	const toggleMenu = () => {
 		press();
+		pickerOpen = false;
 		menuOpen = !menuOpen;
 	};
 	$effect(() => {
@@ -208,7 +276,30 @@
 	});
 	// a popup opened from anywhere closes the menu under it
 	$effect(() => {
-		if (stateModal.modal) menuOpen = false;
+		if (stateModal.modal) {
+			menuOpen = false;
+			pickerOpen = false;
+		}
+	});
+
+	// ------------------------------------------------------------------ a game's picker (props.picker)
+	let pickerOpen = $state(false);
+	const pickerCurrent = $derived(props.picker?.options.find((option) => option.key === props.picker?.value));
+	const pick = (key: string) => {
+		const picker = props.picker;
+		pickerOpen = false;
+		if (!picker || picker.locked || key === picker.value) return;
+		press();
+		picker.onpick(key);
+	};
+	const togglePicker = () => {
+		if (props.picker?.locked) return;
+		press();
+		menuOpen = false;
+		pickerOpen = !pickerOpen;
+	};
+	$effect(() => {
+		if (props.picker?.locked) pickerOpen = false;
 	});
 	const VOLUME_ON = 75;
 	const soundOn = $derived(stateSound.volumeValueMaster > 0);
@@ -291,12 +382,14 @@
 	hotkey="Escape"
 	onpress={() => {
 		menuOpen = false;
+		pickerOpen = false;
 		if (autoOpen) stateModal.modal = null;
 	}}
 />
 
-{#snippet readout(label: string, value: string, kind: string)}
-	<div class="readout {kind}">
+{#snippet readout(label: string, value: string, kind: string, fit = false)}
+	<!-- fit: the amount shrinks with its length to stay in the room it has (the rail's top row, between its corners) -->
+	<div class="readout {kind}" class:fit style={fit ? `--len: ${Math.max(6, value.length)}` : undefined}>
 		<span class="label">{label}</span>
 		<span class="value amount">{value}</span>
 	</div>
@@ -339,6 +432,8 @@
 		class:dim={spinLocked || spinKey === 'spin_disabled' || spinKey === 'stop_disabled'}
 		class:paid={paidMode}
 		class:counting
+		class:faced={!!props.spinFace}
+		style={props.spinTone ? `--spin-rim: ${props.spinTone}` : undefined}
 		data-test="spin-button"
 		aria-label={counting ? `${i18nDerived.bet()} (${props.spinCount})` : i18nDerived.bet()}
 		onclick={spinPress}
@@ -354,6 +449,10 @@
 					data-test="spin-count">{props.spinCount}</span
 				>
 			{/key}
+		{:else if props.spinFace && !(autoRunning && spinKey === 'stop_default')}
+			<!-- a game's own face (props.spinFace): no arrows and no stop square, except while autoplay runs, when a
+			     press stops it; a press always does Spin's press -->
+			{@render props.spinFace()}
 		{:else if spinKey === 'stop_default'}
 			<GenericIcon name="stop" size="34%" />
 		{:else}
@@ -438,11 +537,13 @@
 					<span>{i18nDerived.sound()}</span>
 					<i class="state" class:on={soundOn}></i>
 				</button>
-				<button class="item" role="menuitemcheckbox" aria-checked={musicOn} onclick={toggleMusic}>
-					<GenericIcon name={musicOn ? 'music' : 'musicOff'} size="1.5em" />
-					<span>{i18nDerived.music()}</span>
-					<i class="state" class:on={musicOn}></i>
-				</button>
+				{#if props.music !== false}
+					<button class="item" role="menuitemcheckbox" aria-checked={musicOn} onclick={toggleMusic}>
+						<GenericIcon name={musicOn ? 'music' : 'musicOff'} size="1.5em" />
+						<span>{i18nDerived.music()}</span>
+						<i class="state" class:on={musicOn}></i>
+					</button>
+				{/if}
 				<button class="item" role="menuitem" onclick={openInfo}>
 					<GenericIcon name="info" size="1.5em" />
 					<span>{i18nDerived.info()}</span>
@@ -460,6 +561,74 @@
 			</button>
 		{/each}
 	</div>
+{/snippet}
+
+{#snippet pickerSwitch()}
+	<!-- a game's picker as a segmented switch with its caption (desktop plate, phone-landscape strip) -->
+	{#if props.picker}
+		<div
+			class="picker"
+			class:locked={props.picker.locked}
+			data-test="picker"
+			style={`--chars: ${props.picker.options.reduce((sum, option) => sum + option.text.length, 0)}; --n: ${props.picker.options.length}`}
+		>
+			<span class="label">{props.picker.label}</span>
+			<div class="segments" role="radiogroup" aria-label={props.picker.label}>
+				{#each props.picker.options as option (option.key)}
+					{@const on = option.key === props.picker.value}
+					<button
+						class="segment"
+						class:on
+						role="radio"
+						aria-checked={on}
+						disabled={props.picker.locked && !on}
+						style={on && option.tone ? `--tone: ${option.tone}; --ink: ${option.ink ?? 'var(--gui-on-accent)'}` : undefined}
+						onclick={() => pick(option.key)}
+					>
+						{option.text}
+					</button>
+				{/each}
+			</div>
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet pickerButton()}
+	<!-- a game's picker on the touch layouts: one button naming the choice, the list opens over the bar -->
+	{#if props.picker}
+		<div class="picker-wrap">
+			<button
+				class="btn picker-btn"
+				disabled={props.picker.locked}
+				aria-label={`${props.picker.label}: ${pickerCurrent?.text ?? ''}`}
+				aria-expanded={pickerOpen}
+				data-test="picker-button"
+				style={pickerCurrent?.tone ? `--tone: ${pickerCurrent.tone}` : undefined}
+				onclick={togglePicker}
+			>
+				<span class="label">{props.picker.label}</span>
+				<span class="picked" style={`--len: ${Math.max(5, (pickerCurrent?.text ?? '').length)}`}>{pickerCurrent?.text ?? ''}</span>
+			</button>
+			{#if pickerOpen}
+				<div class="picker-list" role="radiogroup" aria-label={props.picker.label}>
+					{#each props.picker.options as option (option.key)}
+						{@const on = option.key === props.picker.value}
+						<button
+							class="item"
+							class:on
+							role="radio"
+							aria-checked={on}
+							style={option.tone ? `--tone: ${option.tone}` : undefined}
+							onclick={() => pick(option.key)}
+						>
+							<i class="dot"></i>
+							<span>{option.text}</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet autoPanel()}
@@ -491,26 +660,65 @@
 		event.preventDefault();
 	}}
 >
-	{#if menuOpen || autoOpen}
+	{#if menuOpen || autoOpen || pickerOpen}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<div
 			class="away"
 			onclick={() => {
 				menuOpen = false;
+				pickerOpen = false;
 				if (autoOpen) stateModal.modal = null;
 			}}
 		></div>
 	{/if}
 
-	<div class="main">
-		{#if mode === 'row'}
+	{#if mode === 'rail'}
+		<!--
+			Three bands, Spin in the exact vertical middle (Evtim, 2026-12-09: "for sure the button should be in the
+			middle"), in his order (same day): a game's panel on top (Christmas Plinko: its ball history), WIN with the
+			menu in the right corner under it; Turbo / Spin / Autoplay; then the picker, the bet and BALANCE downwards.
+			The two outer bands are equal, so Spin stays centred whatever they hold.
+		-->
+		<div class="rail" class:touch={stateLayoutDerived.layoutType() === 'landscape'}>
+			<div class="rail-head">
+				<!-- the game's panel on top, then WIN centred with the menu in the right corner, just above the Spin row
+				     (Evtim, 2026-12-09: "HISTORY TO be on top, then menu button below history on right corner, then WIN
+				     below history"; WIN shares the menu's row: on a row of its own the band did not fit) -->
+				{#if props.railInfo}
+					<div class="rail-info">{@render props.railInfo()}</div>
+				{/if}
+				<div class="rail-top">
+					<span class="rail-corner">{@render bonusButton()}</span>
+					{@render readout(i18nDerived.win(), win, 'win', true)}
+					<span class="rail-corner end">{@render menu()}</span>
+				</div>
+			</div>
+			<div class="rail-spin">
+				{@render turboButton()}
+				{@render spinButton()}
+				{@render autoButton()}
+			</div>
+			<div class="rail-foot">
+				{@render pickerSwitch()}
+				{#if props.actions}{@render props.actions()}{/if}
+				{@render betBlock(true)}
+				{@render readout(i18nDerived.balance(), balance, 'balance')}
+			</div>
+			{@render autoPanel()}
+		</div>
+	{/if}
+	<div class="main" class:gone={mode === 'rail'}>
+		{#if mode === 'rail'}
+			<!-- the column above is the whole bar -->
+		{:else if mode === 'row'}
 			<div class="row">
 				{@render bonusButton()}
-				<div class="plate">
+				<div class="plate" class:wide={!!props.picker}>
 					{@render menu()}
 					{@render readout(i18nDerived.balance(), balance, 'balance')}
 					{@render readout(i18nDerived.win(), win, 'win')}
 					<span class="spacer"></span>
+					{@render pickerSwitch()}
 					{@render betBlock(false)}
 					{@render turboButton()}
 					<div class="spin-slot">{@render spinButton()}</div>
@@ -520,9 +728,10 @@
 			</div>
 		{:else}
 			<div class="strip">
-				<div class="strip-inner">
+				<div class="strip-inner" class:has-picker={!!props.picker && mode === 'side'}>
 					{@render readout(i18nDerived.balance(), balance, 'balance')}
 					{@render readout(i18nDerived.win(), win, 'win')}
+					{#if mode === 'side'}{@render pickerSwitch()}{/if}
 					{@render betBlock(true)}
 				</div>
 			</div>
@@ -535,9 +744,13 @@
 					{@render bonusButton()}
 				</div>
 			{:else}
+				{#if props.actions}
+					<div class="deck-actions">{@render props.actions()}</div>
+				{/if}
 				<div class="deck">
 					<div class="deck-side">
 						{@render menu()}
+						{@render pickerButton()}
 						{@render bonusButton()}
 					</div>
 					{@render spinButton()}
@@ -760,7 +973,7 @@
 		border-radius: 50%;
 		background: var(--gui-bg-solid);
 		box-shadow:
-			inset 0 0 0 calc(var(--spin) * 0.045) var(--gui-fg),
+			inset 0 0 0 calc(var(--spin) * 0.045) var(--spin-rim, var(--gui-fg)),
 			0 calc(var(--spin) * 0.03) calc(var(--spin) * 0.12) rgba(0, 0, 0, 0.55);
 		color: var(--gui-fg);
 		flex: none;
@@ -1136,6 +1349,120 @@
 		}
 	}
 
+	/* ---------------------------------------------------------------- a game's picker (props.picker) */
+	.picker {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: calc(var(--seg-h) * 0.12);
+		flex: none;
+	}
+
+	.segments {
+		display: flex;
+		gap: calc(var(--seg-h) * 0.06);
+		padding: calc(var(--seg-h) * 0.07);
+		border-radius: 99px;
+		background: var(--gui-raise);
+	}
+
+	.segment {
+		height: var(--seg-h);
+		padding: 0 var(--seg-pad);
+		border-radius: 99px;
+		font-size: var(--seg-fs);
+		font-weight: 800;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		white-space: nowrap;
+		color: var(--gui-dim);
+		transition:
+			background-color 140ms ease,
+			color 140ms ease,
+			transform 120ms ease;
+
+		@media (hover: hover) {
+			&:hover:not(:disabled):not(.on) {
+				color: var(--gui-fg);
+				background: var(--gui-raise);
+			}
+		}
+		&:active:not(:disabled) {
+			transform: scale(0.95);
+		}
+		&.on {
+			background: var(--tone, var(--gui-accent));
+			color: var(--ink, var(--gui-on-accent));
+			cursor: default;
+		}
+		&:disabled {
+			opacity: 0.3;
+		}
+	}
+	.picker.locked .segment.on {
+		cursor: default;
+	}
+
+	/* the touch layouts: one button that names the choice */
+	.picker-wrap {
+		position: relative;
+		flex: none;
+	}
+
+	.picker-btn {
+		width: var(--bonus);
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: calc(var(--fs-label) * 0.15);
+		box-shadow: inset 0 calc(var(--u) * -6) 0 var(--tone, var(--gui-accent));
+
+		.picked {
+			/* a long choice ("EXTREME", or a longer word in another language) must fit the button's width */
+			font-size: min(calc(var(--fs-value) * 0.78), calc(var(--bonus) * 0.88 / (var(--len, 7) * 0.74)));
+			font-weight: 800;
+			letter-spacing: 0.04em;
+			text-transform: uppercase;
+			line-height: 1;
+			white-space: nowrap;
+			color: var(--tone, var(--gui-accent));
+		}
+	}
+
+	/* centred over its button, over everything else of the bar (Spin, a game's actions row) and solid, so nothing
+	   shows through it (Evtim, 2026-12-09: it opened from the button's left edge, half under Spin and see-through
+	   over the ANTE / 100 BALLS row: "the pop-up menu should be centered above the risk button and ... on a higher
+	   level than the spin button") */
+	.picker-list {
+		position: absolute;
+		z-index: 6;
+		left: 50%;
+		transform: translateX(-50%);
+		bottom: calc(100% + var(--pop-gap));
+		display: flex;
+		flex-direction: column;
+		min-width: 11em;
+		padding: 0.35em;
+		border-radius: 0.6em;
+		background:
+			linear-gradient(var(--gui-bg), var(--gui-bg)),
+			#14161c;
+		font-size: var(--fs-menu);
+		pointer-events: auto;
+		box-shadow: 0 0.6em 1.8em rgba(0, 0, 0, 0.5);
+
+		.item.on {
+			background: var(--gui-raise);
+		}
+		.dot {
+			width: 0.75em;
+			height: 0.75em;
+			border-radius: 50%;
+			background: var(--tone, var(--gui-accent));
+			flex: none;
+		}
+	}
+
 	/* ---------------------------------------------------------------- autoplay panel */
 	.auto-panel {
 		position: absolute;
@@ -1241,6 +1568,9 @@
 		--bet-gap: calc(var(--u) * 16);
 		--bet-min: calc(var(--u) * 150);
 		--pop-gap: calc(var(--u) * 24);
+		--seg-h: calc(var(--u) * 44);
+		--seg-fs: calc(var(--u) * 20);
+		--seg-pad: calc(var(--u) * 18);
 
 		.row {
 			position: absolute;
@@ -1268,6 +1598,13 @@
 
 		.readout.balance {
 			min-width: calc(var(--u) * 200);
+		}
+
+		/* a game's picker makes the plate wider, by a FIXED amount: sized to its content, the plate grew and shrank
+		   with the amounts in it (Evtim, 2026-12-08: "The black UI bar changes its width on bigger wins"). 1640
+		   units hold an 8-figure balance and win with the picker; the spacer takes up the rest. */
+		.plate.wide {
+			width: calc(var(--u) * 1640);
 		}
 
 
@@ -1350,10 +1687,16 @@
 		--bet-gap: calc(var(--u) * 22);
 		--bet-min: calc(var(--u) * 190);
 		--pop-gap: calc(var(--u) * 20);
+		--seg-h: calc(var(--u) * 58);
+		--seg-fs: calc(var(--u) * 28);
+		--seg-pad: calc(var(--u) * 24);
 
 		.strip-inner {
 			grid-template-columns: 1fr 1fr auto;
 			padding-right: calc(var(--u) * 40);
+		}
+		.strip-inner.has-picker {
+			grid-template-columns: 1fr 1fr auto auto;
 		}
 
 		/* under Turbo in the column: room for his crown, which rises over the tile */
@@ -1428,6 +1771,19 @@
 			justify-content: space-between;
 		}
 
+		/* a game's actions (props.actions): as wide as the deck, over its SIDE buttons (they are lower than Spin, so the
+		   actions stand either side of Spin's top and take less height than a row of their own over it) */
+		.deck-actions {
+			position: absolute;
+			left: 50%;
+			bottom: calc(var(--strip) + var(--u) * 26 + var(--spin) / 2 + var(--btn) / 2 + var(--u) * 14);
+			width: calc(var(--u) * 1024);
+			max-width: 96vw;
+			transform: translateX(-50%);
+			display: flex;
+			justify-content: center;
+		}
+
 		.deck-side {
 			display: flex;
 			align-items: center;
@@ -1448,6 +1804,173 @@
 			max-height: calc(100dvh - var(--strip) - var(--spin) - var(--u) * 100);
 			transform: translateX(-50%);
 			box-sizing: border-box;
+		}
+	}
+	/* ================================================================ rail (props.rail: desktop + phone landscape) */
+	.main.gone {
+		display: none;
+	}
+
+	/* RAIL_W + RAIL_MARGIN: a game's stage keeps that many units free at the right (Christmas Plinko stateGame) */
+	[data-mode='rail'] {
+		--rail-w: calc(var(--u) * 420);
+		--rail-margin: calc(var(--u) * 14);
+		--fs-label: calc(var(--u) * 21);
+		--fs-value: calc(var(--u) * 33);
+		--fs-menu: calc(var(--u) * 22);
+		--fs-panel: calc(var(--u) * 22);
+		--btn: calc(var(--u) * 84);
+		--btn-icon: calc(var(--u) * 44);
+		--btn-radius: calc(var(--u) * 14);
+		--btn-bg: var(--gui-raise);
+		--spin: calc(var(--u) * 170);
+		--bonus: calc(var(--u) * 110);
+		--bonus-h: var(--btn);
+		--bonus-radius: var(--btn-radius);
+		--bonus-line: calc(var(--u) * 3);
+		--step-w: calc(var(--u) * 66);
+		--step-h: calc(var(--u) * 60);
+		--step-icon: calc(var(--u) * 28);
+		--step-radius: calc(var(--u) * 12);
+		--bet-gap: calc(var(--u) * 14);
+		--bet-min: calc(var(--u) * 170);
+		--pop-gap: calc(var(--u) * 18);
+		--seg-h: calc(var(--u) * 50);
+		--seg-fs: calc(var(--u) * 20);
+		--seg-pad: calc(var(--u) * 15);
+		--rail-gap: calc(var(--u) * 30);
+
+		.rail {
+			position: absolute;
+			top: var(--rail-margin);
+			bottom: var(--rail-margin);
+			right: var(--rail-margin);
+			width: var(--rail-w);
+			box-sizing: border-box;
+			--rail-pad: calc(var(--u) * 18);
+			padding: calc(var(--u) * 22) var(--rail-pad);
+			border-radius: calc(var(--u) * 18);
+			background: var(--gui-bg);
+			pointer-events: auto;
+			/* two equal outer bands round the Spin row: Spin is at the column's exact middle */
+			display: grid;
+			grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+			row-gap: var(--rail-gap);
+		}
+
+		/* phone landscape and Stake's popouts: the touch sizes */
+		.rail.touch {
+			--rail-w: calc(var(--u) * 500);
+			--fs-label: calc(var(--u) * 30);
+			--fs-value: calc(var(--u) * 42);
+			--fs-menu: calc(var(--u) * 38);
+			--fs-panel: max(calc(var(--u) * 34), 9px);
+			--btn: calc(var(--u) * 112);
+			--btn-icon: calc(var(--u) * 60);
+			--btn-radius: calc(var(--u) * 24);
+			--spin: calc(var(--u) * 210);
+			--bonus: calc(var(--u) * 140);
+			--step-w: calc(var(--u) * 92);
+			--step-h: calc(var(--u) * 84);
+			--step-icon: calc(var(--u) * 40);
+			--step-radius: calc(var(--u) * 16);
+			--bet-min: calc(var(--u) * 190);
+			--seg-h: calc(var(--u) * 62);
+			--seg-fs: calc(var(--u) * 26);
+			--seg-pad: calc(var(--u) * 18);
+			--rail-gap: calc(var(--u) * 16);
+			--rail-pad: calc(var(--u) * 16);
+			padding: calc(var(--u) * 20) var(--rail-pad);
+		}
+
+		/* the upper band: the menu at the top edge, the game's panel down by the Spin row */
+		.rail-head,
+		.rail-foot {
+			min-height: 0;
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			justify-content: space-between;
+			gap: var(--rail-gap);
+		}
+
+		/* the bonus button (if any) in the left corner, WIN centred on the column, the menu in the right */
+		.rail-top {
+			display: grid;
+			grid-template-columns: 1fr auto 1fr;
+			align-items: center;
+		}
+		.rail-corner {
+			display: flex;
+			justify-self: start;
+		}
+		.rail-corner.end {
+			justify-self: end;
+		}
+		/* the room between the corners, ~0.6em a character: a long amount shrinks instead of running under the menu */
+		.readout.fit .value {
+			font-size: min(var(--fs-value), calc((var(--rail-w) - var(--btn) * 2 - var(--u) * 70) / (var(--len) * 0.6)));
+		}
+		/* the menu opens LEFT OF THE COLUMN beside its button (positioned on the row), not over the column */
+		.rail-top {
+			position: relative;
+		}
+		.rail-corner .menu-wrap {
+			position: static;
+		}
+
+		.rail-spin {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: calc(var(--u) * 14);
+		}
+
+		/* the picker's words shrink to the column's width (three long words in another language ran out of it:
+		   Russian БАЗОВЫЙ / ВЫСОКИЙ / ЭКСТРИМ, 2026-12-09); the English ones keep their size */
+		.segment {
+			font-size: min(
+				var(--seg-fs),
+				calc((var(--rail-w) - var(--rail-pad) * 2 - var(--n, 3) * var(--seg-pad) * 2 - var(--seg-h) * 0.4) / (var(--chars, 15) * 0.82))
+			);
+		}
+
+		/* the lower band, from Spin down: the picker, the bet, BALANCE */
+		.rail-foot {
+			align-items: center;
+			gap: calc(var(--rail-gap) * 0.8);
+		}
+		.rail.touch .rail-foot {
+			gap: calc(var(--u) * 8);
+		}
+
+		.bet.flank {
+			align-self: stretch;
+			justify-content: space-between;
+		}
+
+		.step {
+			width: var(--step-w);
+			height: var(--step-h);
+		}
+
+		/* the menu opens to the left of the column, level with its button's row */
+		.menu {
+			left: auto;
+			right: calc(100% + var(--pop-gap) + var(--rail-pad));
+			bottom: auto;
+			top: 0;
+		}
+
+		.auto-panel {
+			right: calc(100% + var(--pop-gap));
+			bottom: 0;
+			width: calc(var(--u) * 620);
+			max-height: calc(100dvh - var(--rail-margin) * 2);
+			box-sizing: border-box;
+		}
+		.rail.touch .auto-panel {
+			width: calc(var(--u) * 900);
 		}
 	}
 </style>

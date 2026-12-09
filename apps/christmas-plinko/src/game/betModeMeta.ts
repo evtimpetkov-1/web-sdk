@@ -2,6 +2,8 @@ import { stateMeta, stateUrlDerived, type BetModeData, type BetModeMeta } from '
 
 import config from './config';
 import { ANTE_OPTIONS, BUY_OPTIONS, type ShopOffer } from './buyOptions';
+import { modeName } from './modeNames';
+import { parseMode } from './stateGame.svelte';
 
 const NO_ASSETS = { icon: '', dialogImage: '', dialogVolatility: '', volatility: '', button: '' };
 const NO_TEXT = { title: '', dialog: '', button: '', betAmountLabel: '', tickerIdle: '', tickerSpin: '' };
@@ -35,23 +37,28 @@ const buildBetModeMeta = (): BetModeMeta => {
 		},
 	];
 	return {
-		// the three risk modes (Evtim, 2026-12-08: "three modes ... base high extreme"): each its own RGS
-		// mode at 1x, type 'default' so the shared bar treats them like the base game (no paid-mode rim,
-		// no bonus button); ModeSwitch.svelte picks one
+		// the spec's 12 modes (risk x ante x 1 / 100 balls). Single ball without ante = type 'default' (the base game:
+		// no paid-mode marks); ante and 100 balls are SWITCHES = 'activate' (confirmed once when switched on, then every
+		// drop costs the mode's multiplier: the bar's BET shows the cost and DROP wears the paid-mode rim and cost box).
+		// Not 'buy': the generic bar would ask to confirm an armed buy again before every round (Evtim, 2026-12-09: "100
+		// balls should be active for a next spin, we just need the first confirmation")
 		...Object.fromEntries(
-			(['base', 'high', 'extreme'] as const).map((key) => [
-				key.toUpperCase(),
-				{
-					mode: key.toUpperCase(),
-					costMultiplier: config.betModes[key].cost,
-					type: 'default' as const,
-					parent: '',
-					children: '',
-					assets: NO_ASSETS,
-					text: NO_TEXT,
-					maxWin: config.betModes[key].max_win,
-				},
-			]),
+			(Object.keys(config.betModes) as (keyof typeof config.betModes)[]).map((key) => {
+				const { ante, hundred } = parseMode(key);
+				return [
+					key.toUpperCase(),
+					{
+						mode: key.toUpperCase(),
+						costMultiplier: config.betModes[key].cost,
+						type: hundred || ante ? ('activate' as const) : ('default' as const),
+						parent: '',
+						children: '',
+						assets: NO_ASSETS,
+						text: { ...NO_TEXT, title: modeName(key) ?? key },
+						maxWin: config.betModes[key].max_win,
+					},
+				];
+			}),
 		),
 		// betAmountLabel only shows through the SDK's LabelBet, which the
 		// layouts don't use: the bar reads "BET" plus bet x cost

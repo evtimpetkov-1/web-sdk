@@ -3,7 +3,7 @@
 	 * The game's own boot loader, from the first frame (no Stake Engine loader: Engine
 	 * rule [275]). HTML, so it paints while the Pixi app and every asset load; tied to
 	 * the real load (stateApp.loadingProgress / loaded). Placeholder look until the game
-	 * has its own: his snowy night and marquee, a bar, falling snow.
+	 * has its own: the village painting and his logo, a bar, falling snow.
 	 */
 	import { fade } from 'svelte/transition';
 	import { onMount } from 'svelte';
@@ -11,7 +11,10 @@
 
 	import { stateApp } from '../game/stateApp';
 
-	const bgImg = new URL('../../assets/plinko/bg.webp', import.meta.url).href;
+	// the village the game then shows (its wide painting, the upright one on an upright screen); his first night
+	// background, which stood here until 2026-12-09, is parked with the other unused pictures
+	const bgImg = new URL('../../assets/plinko/village/wide.webp', import.meta.url).href;
+	const bgTallImg = new URL('../../assets/plinko/village/upright.webp', import.meta.url).href;
 	const logoImg = new URL('../../assets/plinko/logo.webp', import.meta.url).href;
 
 	let visible = $state(true);
@@ -43,7 +46,7 @@
 </script>
 
 {#if visible}
-	<div class="loader-wrap" style="--bg: url({bgImg});" transition:fade={{ duration: 400 }}>
+	<div class="loader-wrap" style="--bg: url({bgImg}); --bg-tall: url({bgTallImg});" transition:fade={{ duration: 400 }}>
 		<div class="vignette"></div>
 		{#each FLAKES as flake, i (i)}
 			<span
@@ -123,5 +126,11 @@
 		border-radius: 999px;
 		background: linear-gradient(90deg, #c8102e, #ffc94a);
 		transition: width 0.35s ease-out;
+	}
+	/* an upright screen: the upright painting (a rule of its own: no nesting in plain CSS, for older browsers) */
+	@media (orientation: portrait) {
+		.loader-wrap {
+			background-image: var(--bg-tall);
+		}
 	}
 </style>
